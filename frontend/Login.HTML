@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hikari — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #f5c842;
+    --gold-dark: #c9a020;
+    --teal: #4ecdc4;
+    --teal-dark: #3ab5ac;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --red: #e74c3c;
+    --orange: #f39c12;
+    --bg: #0a0e18;
+    --card: #111827;
+    --card2: #161f30;
+    --text: #f0f4f8;
+    --muted: #8b95a9;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards;
+  }
+
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 62px;
+    background: rgba(8,12,22,0.97);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    z-index: 1000;
+  }
+
+  .nav-logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    text-decoration: none;
+    letter-spacing: 1px;
+  }
+
+  .nav-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .step-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    border: 2px solid var(--muted);
+    transition: all 0.3s;
+  }
+
+  .step-dot.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-link {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-link:hover { color: var(--text); }
+
+  /* ── PAGE BG (pixel art style via CSS) ── */
+  .page-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      linear-gradient(to bottom, rgba(10,14,24,0.82) 0%, rgba(10,14,24,0.70) 60%, rgba(10,14,24,0.90) 100%),
+      radial-gradient(ellipse at 20% 50%, rgba(78,205,196,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 30%, rgba(167,139,250,0.08) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 80%, rgba(245,200,66,0.05) 0%, transparent 50%);
+    background-color: var(--bg);
+  }
+
+  /* Pixel stars */
+  .pixel-stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: #fff;
+    image-rendering: pixelated;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  /* ── FLOATING PIXEL ELEMENTS ── */
+  .pixel-deco {
+    position: fixed;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.18;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .page-wrapper {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    padding-top: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 40px;
+  }
+
+  .login-container {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    max-width: 900px;
+    margin: 40px 24px;
+  }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(78,205,196,0.08) 0%, rgba(167,139,250,0.06) 100%);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: 20px 0 0 20px;
+    padding: 48px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .left-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(78,205,196,0.04), rgba(167,139,250,0.04));
+    border-radius: inherit;
+  }
+
+  .left-brand {
+    position: relative;
+    z-index: 1;
+  }
+
+  .left-brand .logo-text {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 16px;
+    text-shadow: 0 0 20px rgba(245,200,66,0.5);
+  }
+
+  .left-brand .tagline {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--teal);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    line-height: 1.8;
+  }
+
+  .left-stats {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .stat-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .stat-pill .icon {
+    font-size: 22px;
+    width: 36px;
+    text-align: center;
+  }
+
+  .stat-pill .stat-info .val {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--text);
+  }
+
+  .stat-pill .stat-info .lbl {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .stat-pill.gold-pill .val { color: var(--gold); }
+  .stat-pill.teal-pill .val { color: var(--teal); }
+  .stat-pill.purple-pill .val { color: var(--purple); }
+
+  /* Pixel character on left */
+  .left-character {
+    position: absolute;
+    bottom: 32px;
+    right: 24px;
+    z-index: 1;
+  }
+
+  /* ── RIGHT PANEL (Login Card) ── */
+  .right-panel {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-left: none;
+    border-radius: 0 20px 20px 0;
+    padding: 48px 44px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .right-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--teal), var(--purple));
+    border-radius: 0 20px 0 0;
+  }
+
+  .form-header {
+    margin-bottom: 32px;
+  }
+
+  .form-sec-tag {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--teal);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .form-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  .form-sub {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  /* ── FORM FIELDS ── */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .field label span.req {
+    color: var(--gold);
+    margin-left: 3px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  .input-wrap input {
+    width: 100%;
+    background: var(--card2);
+    border: 1.5px solid rgba(255,255,255,0.10);
+    border-radius: 10px;
+    padding: 13px 14px 13px 42px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .input-wrap input::placeholder {
+    color: var(--muted);
+    font-weight: 600;
+    opacity: 0.7;
+  }
+
+  .input-wrap input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(78,205,196,0.12);
+  }
+
+  .input-wrap input.error {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(231,76,60,0.12);
+    animation: shake 0.4s ease;
+  }
+
+  .toggle-pw {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--muted);
+    transition: color 0.2s;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .toggle-pw:hover { color: var(--teal); }
+
+  .field-error {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red);
+    display: none;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .field-error.show { display: flex; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* ── REMEMBER + FORGOT ── */
+  .form-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .remember-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .remember-wrap input[type="checkbox"] {
+    display: none;
+  }
+
+  .custom-check {
+    width: 20px; height: 20px;
+    background: var(--card2);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .remember-wrap input:checked ~ .custom-check {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+
+  .custom-check::after {
+    content: '✓';
+    font-size: 12px;
+    font-weight: 900;
+    color: #0a0f17;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .remember-wrap input:checked ~ .custom-check::after { opacity: 1; }
+
+  .remember-wrap .check-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .forgot-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--teal);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .forgot-link:hover { color: var(--gold); }
+
+  /* ── SUBMIT BUTTON ── */
+  .btn-login {
+    width: 100%;
+    background: var(--gold);
+    color: #111;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    font-weight: 900;
+    border: none;
+    border-radius: 9px;
+    padding: 16px 24px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--gold-dark);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .btn-login::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--gold-dark);
+  }
+
+  .btn-login:hover::after { transform: translateX(100%); }
+
+  .btn-login:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--gold-dark);
+  }
+
+  .btn-login.loading {
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .divider span {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ── SOCIAL BUTTONS ── */
+  .social-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .btn-social {
+    flex: 1;
+    background: var(--card2);
+    border: 1.5px solid rgba(255,255,255,0.10);
+    border-radius: 9px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  }
+
+  .btn-social:hover {
+    border-color: rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.04);
+    transform: translateY(-2px);
+  }
+
+  .btn-social .s-icon { font-size: 18px; }
+
+  /* ── SIGNUP LINK ── */
+  .signup-prompt {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .signup-prompt a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 800;
+    transition: color 0.2s;
+  }
+
+  .signup-prompt a:hover { color: var(--teal); }
+
+  /* ── XP TOAST ── */
+  .xp-toast {
+    position: fixed;
+    top: 80px;
+    right: 24px;
+    background: var(--card);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 9999;
+    transform: translateX(150%);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 4px 20px rgba(245,200,66,0.2);
+  }
+
+  .xp-toast.show { transform: translateX(0); }
+
+  /* ── ZENO CHARACTER ── */
+  .zeno-wrap {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 500;
+    transform: translateY(160px);
+    transition: transform 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .zeno-wrap.visible { transform: translateY(0); }
+
+  .zeno-bubble {
+    background: #fff;
+    border: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 12px 16px;
+    max-width: 240px;
+    position: relative;
+    margin-bottom: 4px;
+  }
+
+  .zeno-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -14px;
+    left: 24px;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 12px solid var(--gold);
+  }
+
+  .zeno-bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 26px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 10px solid #fff;
+    z-index: 1;
+  }
+
+  .zeno-bubble .speaker {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--purple);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .zeno-bubble .msg {
+    font-size: 12px;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.5;
+    min-height: 18px;
+  }
+
+  /* ── SUCCESS FLASH ── */
+  .success-flash {
+    position: fixed;
+    inset: 0;
+    background: var(--gold);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .success-flash.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 10;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--gold);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--text); }
+
+  .footer-made {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .login-container { flex-direction: column; max-width: 480px; }
+    .left-panel { border-radius: 20px 20px 0 0; border-right: 1px solid var(--border); border-bottom: none; padding: 32px 28px; }
+    .left-character { display: none; }
+    .right-panel { border-radius: 0 0 20px 20px; border-left: 1px solid var(--border); border-top: none; padding: 32px 28px; }
+    .right-panel::before { border-radius: 0; }
+    nav { padding: 0 24px; }
+    footer { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Flash overlay -->
+<div class="success-flash" id="successFlash"></div>
+
+<!-- XP Toast -->
+<div class="xp-toast" id="xpToast">⚡ +20 XP — WELCOME BACK!</div>
+
+<!-- Pixel Stars BG -->
+<div class="page-bg"></div>
+<div class="pixel-stars" id="stars"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-logo">☀️ Hikari</a>
+  <div class="nav-steps">
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="nav-right">
+    <a href="signup.html" class="nav-link">New here?</a>
+    <a href="signup.html" style="background:var(--teal);color:#0a0f17;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;border:none;border-radius:9px;padding:8px 18px;cursor:pointer;text-decoration:none;">Sign Up</a>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page-wrapper">
+  <div class="login-container">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="left-brand">
+        <span class="logo-text">☀️ Hikari</span>
+        <span class="tagline">WELCOME BACK,<br>ADVENTURER.</span>
+      </div>
+
+      <div class="left-stats">
+        <div class="stat-pill gold-pill">
+          <div class="icon">⚡</div>
+          <div class="stat-info">
+            <div class="val">12,400+</div>
+            <div class="lbl">Active Learners</div>
+          </div>
+        </div>
+        <div class="stat-pill teal-pill">
+          <div class="icon">🗺️</div>
+          <div class="stat-info">
+            <div class="val">4 WORLDS</div>
+            <div class="lbl">To Explore</div>
+          </div>
+        </div>
+        <div class="stat-pill purple-pill">
+          <div class="icon">🏆</div>
+          <div class="stat-info">
+            <div class="val">500+</div>
+            <div class="lbl">Quests Available</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZENO pixel character -->
+      <div class="left-character">
+        <svg width="64" height="80" viewBox="0 0 64 80" style="image-rendering:pixelated;" xmlns="http://www.w3.org/2000/svg">
+          <g id="zeno-left" style="animation: zenoLeftBob 2s ease-in-out infinite;">
+            <!-- hat -->
+            <rect x="20" y="2" width="24" height="4" fill="#a78bfa"/>
+            <rect x="16" y="6" width="32" height="4" fill="#7c5cbf"/>
+            <rect x="24" y="0" width="4" height="4" fill="#f5c842"/>
+            <rect x="26" y="2" width="2" height="2" fill="#fff"/>
+            <!-- head -->
+            <rect x="18" y="10" width="28" height="20" fill="#f5c18e"/>
+            <!-- beard -->
+            <rect x="18" y="28" width="4" height="8" fill="#e8e8e8"/>
+            <rect x="22" y="30" width="4" height="10" fill="#e8e8e8"/>
+            <rect x="26" y="28" width="4" height="12" fill="#e8e8e8"/>
+            <rect x="30" y="30" width="4" height="10" fill="#e8e8e8"/>
+            <rect x="34" y="28" width="4" height="8" fill="#e8e8e8"/>
+            <!-- eyes -->
+            <rect x="22" y="16" width="4" height="4" fill="#4a3728"/>
+            <rect x="38" y="16" width="4" height="4" fill="#4a3728"/>
+            <rect x="23" y="17" width="2" height="2" fill="#fff" opacity=".5"/>
+            <rect x="39" y="17" width="2" height="2" fill="#fff" opacity=".5"/>
+            <!-- body/robes -->
+            <rect x="14" y="40" width="36" height="28" fill="#7c5cbf"/>
+            <rect x="18" y="40" width="28" height="4" fill="#a78bfa"/>
+            <!-- belt/design -->
+            <rect x="20" y="52" width="24" height="4" fill="#5b3fa0"/>
+            <rect x="28" y="52" width="8" height="4" fill="#f5c842"/>
+            <!-- arms -->
+            <rect x="8" y="42" width="8" height="20" fill="#7c5cbf"/>
+            <rect x="48" y="42" width="8" height="20" fill="#7c5cbf"/>
+            <!-- hands -->
+            <rect x="6" y="60" width="10" height="8" fill="#f5c18e"/>
+            <rect x="48" y="60" width="10" height="8" fill="#f5c18e"/>
+            <!-- staff (right hand) -->
+            <rect x="54" y="20" width="4" height="48" fill="#8b6914"/>
+            <!-- orb -->
+            <rect x="50" y="12" width="12" height="12" rx="6" fill="#a78bfa"/>
+            <rect x="52" y="14" width="8" height="8" fill="#c4a3fa" opacity=".8"/>
+            <rect x="54" y="15" width="4" height="4" fill="#fff" opacity=".6"/>
+            <!-- legs -->
+            <rect x="18" y="68" width="12" height="10" fill="#5b3fa0"/>
+            <rect x="34" y="68" width="12" height="10" fill="#5b3fa0"/>
+            <!-- shoes -->
+            <rect x="16" y="76" width="14" height="4" fill="#2d1f5e"/>
+            <rect x="34" y="76" width="14" height="4" fill="#2d1f5e"/>
+          </g>
+        </svg>
+        <style>
+          @keyframes zenoLeftBob {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+          }
+        </style>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="form-header">
+        <span class="form-sec-tag">⚔️ PLAYER LOGIN</span>
+        <div class="form-title">CONTINUE<br>YOUR QUEST</div>
+        <p class="form-sub">Your adventure awaits. Sign in to resume your journey.</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <div class="field-group">
+
+          <!-- Email -->
+          <div class="field">
+            <label>MAGIC SCROLL <span class="req">✦</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">📜</span>
+              <input
+                type="email"
+                id="emailInput"
+                placeholder="your@email.com"
+                autocomplete="email"
+                onfocus="onFieldFocus('email')"
+                onblur="onFieldBlur()"
+                oninput="clearErr('emailInput', 'emailErr')"
+              />
+            </div>
+            <div class="field-error" id="emailErr">⚠ Enter a valid email address</div>
+          </div>
+
+          <!-- Password -->
+          <div class="field">
+            <label>SECRET SPELL <span class="req">✦</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">🔮</span>
+              <input
+                type="password"
+                id="pwInput"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                onfocus="onFieldFocus('password')"
+                onblur="onFieldBlur()"
+                oninput="clearErr('pwInput', 'pwErr')"
+              />
+              <button type="button" class="toggle-pw" id="togglePw" onclick="togglePassword()" title="Show/Hide">👁</button>
+            </div>
+            <div class="field-error" id="pwErr">⚠ Password must be at least 6 characters</div>
+          </div>
+
+        </div><!-- /field-group -->
+
+        <!-- Remember + Forgot -->
+        <div class="form-meta">
+          <label class="remember-wrap">
+            <input type="checkbox" id="rememberMe" />
+            <span class="custom-check"></span>
+            <span class="check-label">Remember me</span>
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-login" id="loginBtn">
+          ⚔ ENTER THE REALM →
+        </button>
+      </form>
+
+      <div class="divider"><span>or continue with</span></div>
+
+      <div class="social-row">
+        <button class="btn-social" onclick="socialLogin('Google')">
+          <span class="s-icon">🌐</span> Google
+        </button>
+        <button class="btn-social" onclick="socialLogin('GitHub')">
+          <span class="s-icon">🐙</span> GitHub
+        </button>
+      </div>
+
+      <div class="signup-prompt">
+        New adventurer? <a href="signup.html">Create your account →</a>
+      </div>
+    </div><!-- /right-panel -->
+
+  </div><!-- /login-container -->
+</div><!-- /page-wrapper -->
+
+<!-- ZENO guide -->
+<div class="zeno-wrap" id="zenoWrap">
+  <div class="zeno-bubble" id="zenoBubble">
+    <span class="speaker">🧙 ZENO</span>
+    <span class="msg" id="zenoMsg">Welcome back, brave one!</span>
+  </div>
+  <!-- Zeno character SVG -->
+  <svg width="72" height="90" viewBox="0 0 72 90" style="image-rendering:pixelated;" xmlns="http://www.w3.org/2000/svg">
+    <g style="animation: zenoBob 2s ease-in-out infinite;">
+      <rect x="22" y="2" width="28" height="5" fill="#a78bfa"/>
+      <rect x="18" y="7" width="36" height="5" fill="#7c5cbf"/>
+      <rect x="27" y="0" width="5" height="4" fill="#f5c842"/>
+      <rect x="29" y="1" width="3" height="3" fill="#fff"/>
+      <rect x="20" y="12" width="32" height="22" fill="#f5c18e"/>
+      <rect x="20" y="32" width="5" height="9" fill="#e8e8e8"/>
+      <rect x="25" y="34" width="5" height="11" fill="#e8e8e8"/>
+      <rect x="30" y="32" width="5" height="13" fill="#e8e8e8"/>
+      <rect x="35" y="34" width="5" height="11" fill="#e8e8e8"/>
+      <rect x="40" y="32" width="5" height="9" fill="#e8e8e8"/>
+      <rect x="24" y="18" width="5" height="5" fill="#4a3728"/>
+      <rect x="43" y="18" width="5" height="5" fill="#4a3728"/>
+      <rect x="25" y="19" width="3" height="3" fill="#fff" opacity=".5"/>
+      <rect x="44" y="19" width="3" height="3" fill="#fff" opacity=".5"/>
+      <rect x="16" y="45" width="40" height="30" fill="#7c5cbf"/>
+      <rect x="20" y="45" width="32" height="5" fill="#a78bfa"/>
+      <rect x="22" y="58" width="28" height="5" fill="#5b3fa0"/>
+      <rect x="31" y="58" width="10" height="5" fill="#f5c842"/>
+      <rect x="8" y="47" width="10" height="22" fill="#7c5cbf"/>
+      <rect x="54" y="47" width="10" height="22" fill="#7c5cbf"/>
+      <rect x="6" y="67" width="12" height="9" fill="#f5c18e"/>
+      <rect x="54" y="67" width="12" height="9" fill="#f5c18e"/>
+      <rect x="60" y="24" width="5" height="52" fill="#8b6914"/>
+      <rect x="56" y="14" width="14" height="14" rx="7" fill="#a78bfa"/>
+      <rect x="58" y="16" width="10" height="10" fill="#c4a3fa" opacity=".8"/>
+      <rect x="61" y="18" width="5" height="5" fill="#fff" opacity=".6"/>
+      <rect x="20" y="75" width="14" height="12" fill="#5b3fa0"/>
+      <rect x="38" y="75" width="14" height="12" fill="#5b3fa0"/>
+      <rect x="18" y="85" width="16" height="5" fill="#2d1f5e"/>
+      <rect x="38" y="85" width="16" height="5" fill="#2d1f5e"/>
+    </g>
+  </svg>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">☀️ Hikari</span>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+  </div>
+  <span class="footer-made">Made with ❤️ in India</span>
+</footer>
+
+<style>
+  @keyframes zenoBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+</style>
+
+<script>
+  // ── STARS ──
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.setProperty('--d', (2 + Math.random() * 4) + 's');
+    s.style.setProperty('--delay', (Math.random() * 4) + 's');
+    s.style.opacity = Math.random() * 0.5 + 0.1;
+    starsEl.appendChild(s);
+  }
+
+  // ── ZENO ──
+  const zenoWrap = document.getElementById('zenoWrap');
+  const zenoMsg = document.getElementById('zenoMsg');
+
+  setTimeout(() => zenoWrap.classList.add('visible'), 700);
+
+  const zenoMessages = {
+    default: "Welcome back, brave one! Enter your magic scroll (email) to continue.",
+    email: "Ah, your Magic Scroll! Use the same email you registered with. 📜",
+    password: "Your Secret Spell keeps your realm safe. Never share it! 🔮",
+    error: "Hmm, those credentials don't match our records. Try again, champion! ⚠️",
+    loading: "Checking the sacred scrolls of authentication... ✨"
+  };
+
+  let typeTimer;
+  function setZenoMsg(key) {
+    const msg = zenoMessages[key] || zenoMessages.default;
+    clearTimeout(typeTimer);
+    zenoMsg.textContent = '';
+    let i = 0;
+    function type() {
+      if (i < msg.length) {
+        zenoMsg.textContent += msg[i++];
+        typeTimer = setTimeout(type, 20);
+      }
+    }
+    type();
+  }
+
+  setZenoMsg('default');
+
+  function onFieldFocus(field) {
+    setZenoMsg(field);
+  }
+
+  function onFieldBlur() {
+    setTimeout(() => setZenoMsg('default'), 400);
+  }
+
+  // ── TOGGLE PASSWORD ──
+  function togglePassword() {
+    const pw = document.getElementById('pwInput');
+    const btn = document.getElementById('togglePw');
+    if (pw.type === 'password') {
+      pw.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      pw.type = 'password';
+      btn.textContent = '👁';
+    }
+  }
+
+  // ── CLEAR ERROR ──
+  function clearErr(inputId, errId) {
+    document.getElementById(inputId).classList.remove('error');
+    document.getElementById(errId).classList.remove('show');
+  }
+
+  // ── SOCIAL LOGIN ──
+  function socialLogin(provider) {
+    setZenoMsg('loading');
+    const btn = event.target.closest('.btn-social');
+    btn.textContent = '⏳ Connecting...';
+    setTimeout(() => {
+      btn.innerHTML = `<span class="s-icon">${provider === 'Google' ? '🌐' : '🐙'}</span> ${provider}`;
+      setZenoMsg('default');
+    }, 1500);
+  }
+
+  // ── LOGIN FORM ──
+  async function handleLogin(e) {
+    e.preventDefault();
+
+    const email = document.getElementById('emailInput').value.trim();
+    const pw = document.getElementById('pwInput').value;
+    let valid = true;
+
+    // validate email
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('emailInput').classList.add('error');
+      document.getElementById('emailErr').classList.add('show');
+      valid = false;
+    }
+
+    // validate password
+    if (!pw || pw.length < 6) {
+      document.getElementById('pwInput').classList.add('error');
+      document.getElementById('pwErr').classList.add('show');
+      valid = false;
+    }
+
+    if (!valid) {
+      setZenoMsg('error');
+      return;
+    }
+
+    // Loading state
+    const btn = document.getElementById('loginBtn');
+    btn.classList.add('loading');
+    btn.textContent = '⏳ AUTHENTICATING...';
+    setZenoMsg('loading');
+
+    try {
+      const res = await fetch('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: email, password: pw })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setZenoMsg('error');
+        btn.classList.remove('loading');
+        btn.innerHTML = '⚔ ENTER THE REALM →';
+        return;
+      }
+
+      // Save to sessionStorage
+      sessionStorage.setItem('hikari_email', data.user.email);
+      sessionStorage.setItem('hikari_name', data.user.username || email.split('@')[0]);
+      sessionStorage.setItem('hikari_xp', data.user.xp || 0);
+      sessionStorage.setItem('hikari_userid', data.user.id);
+      sessionStorage.setItem('hikari_streak', data.user.streak_days || 1);
+
+      // Show XP toast
+      const toast = document.getElementById('xpToast');
+      if (toast) toast.classList.add('show');
+
+      // Flash and redirect
+      setTimeout(() => {
+        const flash = document.getElementById('successFlash');
+        if (flash) flash.classList.add('active');
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 500);
+      }, 1200);
+
+    } catch (err) {
+      console.error("Login failed:", err);
+      setZenoMsg('error');
+      btn.classList.remove('loading');
+      btn.innerHTML = '⚔ ENTER THE REALM →';
+    }
+  }
+</script>
+</body>
+</html>

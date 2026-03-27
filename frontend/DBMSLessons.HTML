@@ -1,0 +1,3870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikari — DBMS Lesson</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <style>
+        :root {
+            --gold: #f5c842;
+            --gold-dark: #c9a020;
+            --teal: #4ecdc4;
+            --teal-dark: #3ab5ac;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --bg: #0a0e18;
+            --card: #111827;
+            --card2: #161f30;
+            --text: #f0f4f8;
+            --muted: #8b95a9;
+            --border: rgba(255, 255, 255, 0.07);
+            --accent: #f39c12;
+            --accent-dim: rgba(243, 156, 18, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            opacity: 0;
+            animation: fadeIn .6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 62px;
+            background: rgba(8, 12, 22, .97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 16px;
+        }
+
+        .nav-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: var(--gold);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-sep {
+            color: var(--border);
+            font-size: 18px;
+        }
+
+        .nav-breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-breadcrumb a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav-breadcrumb a:hover {
+            color: var(--orange);
+        }
+
+        .nav-breadcrumb span {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .xp-chip {
+            background: rgba(245, 200, 66, .12);
+            border: 1px solid rgba(245, 200, 66, .3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange), var(--gold));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #111;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        /* HERO — Desert Ruins / amber theme for DBMS */
+        .lesson-hero {
+            margin-top: 62px;
+            padding: 32px 48px 24px;
+            background: linear-gradient(135deg, #120800 0%, #1e0e00 40%, #3d2000 75%, #1a0e00 100%);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hero-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatP linear infinite;
+            opacity: .5;
+        }
+
+        @keyframes floatP {
+            0% {
+                transform: translateY(100%) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .5;
+            }
+
+            90% {
+                opacity: .3;
+            }
+
+            100% {
+                transform: translateY(-100px) translateX(20px);
+                opacity: 0;
+            }
+        }
+
+        /* Desert ruin decorations */
+        .ruin-pillar {
+            position: absolute;
+            background: rgba(243, 156, 18, .07);
+            border: 1px solid rgba(243, 156, 18, .1);
+        }
+
+        .ruin-glow {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--orange);
+            filter: blur(40px);
+            animation: ruinGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes ruinGlow {
+
+            0%,
+            100% {
+                opacity: .05;
+            }
+
+            50% {
+                opacity: .18;
+            }
+        }
+
+        .torch-flicker {
+            position: absolute;
+            width: 4px;
+            height: 10px;
+            background: var(--orange);
+            border-radius: 2px 2px 0 0;
+            animation: flicker .3s ease-in-out infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% {
+                opacity: .6;
+                transform: scaleY(1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scaleY(1.3);
+                box-shadow: 0 0 8px var(--orange);
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .subject-tag {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .lesson-number {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: rgba(243, 156, 18, .6);
+            margin-bottom: 6px;
+        }
+
+        .lesson-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 17px;
+            color: #fff;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .meta-badge {
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-badge.xp {
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .meta-badge.diff {
+            color: var(--orange);
+            background: rgba(243, 156, 18, .08);
+            border-color: rgba(243, 156, 18, .25);
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .prog-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .prog-outer {
+            flex: 1;
+            max-width: 320px;
+            height: 8px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-inner {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--orange), var(--gold));
+            transition: width .8s ease;
+        }
+
+        .prog-pct {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--orange);
+        }
+
+        /* LAYOUT */
+        .lesson-layout {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 32px 48px 100px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media(max-width:920px) {
+            .lesson-layout {
+                grid-template-columns: 1fr;
+                padding: 20px 20px 80px;
+            }
+
+            .lesson-hero {
+                padding: 24px 20px 20px;
+            }
+        }
+
+        /* LEFT COLUMN */
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* CONTENT CARD */
+        .lcard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .lcard-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lcard-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            background: rgba(243, 156, 18, .1);
+            flex-shrink: 0;
+        }
+
+        .lcard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .lcard-body {
+            padding: 22px;
+        }
+
+        /* THEORY */
+        .theory p {
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.85;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .theory p:last-child {
+            margin-bottom: 0;
+        }
+
+        .theory strong {
+            color: var(--accent);
+            font-weight: 900;
+        }
+
+        .theory h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+            margin: 22px 0 10px;
+            line-height: 1.7;
+        }
+
+        .theory ul {
+            margin: 0 0 14px 20px;
+        }
+
+        .theory ul li {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.75;
+            margin-bottom: 5px;
+        }
+
+        .theory ul li::marker {
+            color: var(--accent);
+        }
+
+        .theory code {
+            background: rgba(243, 156, 18, .1);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--orange);
+        }
+
+        .tip-box {
+            background: rgba(243, 156, 18, .06);
+            border: 1px solid rgba(243, 156, 18, .18);
+            border-left: 4px solid var(--orange);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.75;
+            font-weight: 700;
+        }
+
+        .tip-box.warn {
+            background: rgba(231, 76, 60, .06);
+            border-color: rgba(231, 76, 60, .18);
+            border-left-color: var(--red);
+        }
+
+        .tip-box.info {
+            background: rgba(78, 205, 196, .06);
+            border-color: rgba(78, 205, 196, .18);
+            border-left-color: var(--teal);
+        }
+
+        .tip-box.purple {
+            background: rgba(167, 139, 250, .06);
+            border-color: rgba(167, 139, 250, .18);
+            border-left-color: var(--purple);
+        }
+
+        .tip-box .tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--orange);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .tip-box.warn .tip-label {
+            color: var(--red);
+        }
+
+        .tip-box.info .tip-label {
+            color: var(--teal);
+        }
+
+        .tip-box.purple .tip-label {
+            color: var(--purple);
+        }
+
+        /* TABLE STYLES (for DBMS) */
+        .theory table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 13px;
+        }
+
+        .theory th {
+            background: rgba(243, 156, 18, .12);
+            color: var(--orange);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 10px 14px;
+            text-align: left;
+            border: 1px solid rgba(243, 156, 18, .2);
+        }
+
+        .theory td {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .theory tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        /* CODE EDITOR */
+        .editor-wrap {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(243, 156, 18, .2);
+        }
+
+        .editor-topbar {
+            background: #161b22;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .editor-lang {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--orange);
+        }
+
+        .editor-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-run {
+            background: var(--orange);
+            color: #111;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-run:hover {
+            background: #e08e00;
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        #monaco-editor {
+            height: 240px;
+            width: 100%;
+        }
+
+        .editor-output {
+            background: #0d1117;
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            min-height: 56px;
+        }
+
+        .output-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .output-text {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #fbd38d;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .output-text.err {
+            color: #f87171;
+        }
+
+        /* ASK ZENO */
+        .zeno-ask-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(243, 156, 18, .12), rgba(245, 200, 66, .08));
+            border: 1px solid rgba(243, 156, 18, .3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: .25s;
+            text-align: left;
+        }
+
+        .zeno-ask-btn:hover {
+            border-color: var(--orange);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(243, 156, 18, .15);
+        }
+
+        .zeno-ask-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .zeno-ask-text strong {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--orange);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .zeno-ask-text span {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .zeno-ask-arrow {
+            margin-left: auto;
+            color: var(--orange);
+            font-size: 18px;
+        }
+
+        .zeno-response {
+            display: none;
+            background: var(--card2);
+            border: 1px solid rgba(243, 156, 18, .25);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 12px;
+        }
+
+        .zeno-response.show {
+            display: block;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-resp-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .zeno-resp-head span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--orange);
+        }
+
+        .zeno-resp-body {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        .zeno-resp-body code {
+            background: rgba(243, 156, 18, .1);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--orange);
+        }
+
+        .zeno-typing {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .zeno-typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--orange);
+            border-radius: 50%;
+            animation: bounce .8s infinite;
+        }
+
+        .zeno-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .zeno-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* NAV BUTTONS */
+        .lesson-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-prev {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            transition: .25s;
+            text-decoration: none;
+            border: 2px solid rgba(255, 255, 255, .15);
+            color: var(--muted);
+            background: transparent;
+        }
+
+        .btn-prev:hover {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+
+        .btn-complete {
+            flex: 1;
+            background: var(--gold);
+            color: #111;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 5px 0 var(--gold-dark);
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--gold-dark);
+        }
+
+        .btn-complete:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--gold-dark);
+        }
+
+        .btn-complete:disabled {
+            background: #555;
+            color: #888;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-next-only {
+            background: var(--orange);
+            color: #111;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            transition: .2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+        }
+
+        .btn-next-only:hover {
+            background: #e08e00;
+            transform: translateY(-2px);
+        }
+
+        /* RIGHT SIDEBAR */
+        .lesson-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 82px;
+        }
+
+        .scard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .scard-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .scard-body {
+            padding: 16px;
+        }
+
+        /* LESSON LIST */
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .lesson-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lesson-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .lesson-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .ll-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+            text-decoration: none;
+        }
+
+        .ll-item:hover {
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .ll-item.active {
+            background: rgba(243, 156, 18, .08);
+            border: 1px solid rgba(243, 156, 18, .25);
+        }
+
+        .ll-item.completed .ll-num {
+            background: rgba(243, 156, 18, .15);
+            color: var(--orange);
+        }
+
+        .ll-item.locked {
+            opacity: .4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ll-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .ll-item.active .ll-num {
+            background: rgba(245, 200, 66, .15);
+            color: var(--gold);
+        }
+
+        .ll-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ll-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ll-item.active .ll-name {
+            color: var(--orange);
+        }
+
+        .ll-dur {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ll-status {
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* ZENO SIDEBAR */
+        .zeno-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .zeno-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            border: 5px solid transparent;
+            border-top-color: var(--gold);
+        }
+
+        .zeno-tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--orange);
+            margin-bottom: 4px;
+        }
+
+        /* STATS */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .stat-val.gold {
+            color: var(--gold);
+        }
+
+        .stat-val.orange {
+            color: var(--orange);
+        }
+
+        /* TOASTS */
+        .xp-toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--orange), var(--gold));
+            color: #111;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: .4s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 8px 32px rgba(243, 156, 18, .4);
+        }
+
+        .xp-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .unlock-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--orange), var(--gold));
+            color: #111;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            opacity: 0;
+            transition: .5s cubic-bezier(.34, 1.56, .64, 1);
+            text-align: center;
+            white-space: nowrap;
+            font-weight: 900;
+        }
+
+        .unlock-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* MODULE DIVIDER */
+        .mod-div {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            padding: 8px 12px 4px;
+            letter-spacing: 2px;
+        }
+
+        /* FLOATING ZENO */
+        .zeno-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .zeno-float-svg {
+            animation: zenoBob 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes zenoBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .zeno-float-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px 14px 14px 2px;
+            padding: 10px 14px;
+            max-width: 230px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+            animation: slideUpB .4s ease;
+        }
+
+        @keyframes slideUpB {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-speaker {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--orange);
+            margin-bottom: 4px;
+        }
+
+        @media(max-width:600px) {
+            .lesson-nav {
+                flex-wrap: wrap;
+            }
+
+            .btn-complete {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">☀️ Hikari</a>
+        <span class="nav-sep">›</span>
+        <div class="nav-breadcrumb">
+            <a href="courses.html">Courses</a>
+            <span>›</span>
+            <a href="dbms.html">Database Management</a>
+            <span>›</span>
+            <span id="nav-lesson-name">Lesson</span>
+        </div>
+        <div class="nav-right">
+            <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+            <a href="profile.html" class="nav-avatar" id="nav-avatar">?</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="lesson-hero">
+        <div class="hero-particles" id="hero-particles"></div>
+        <!-- Desert ruin decorations -->
+        <div class="ruin-pillar" style="width:18px;height:80px;left:6%;bottom:0;border-radius:2px 2px 0 0;"></div>
+        <div class="ruin-pillar" style="width:14px;height:55px;left:8%;bottom:0;border-radius:2px 2px 0 0;"></div>
+        <div class="ruin-pillar" style="width:20px;height:90px;right:8%;bottom:0;border-radius:2px 2px 0 0;"></div>
+        <div class="ruin-pillar" style="width:16px;height:65px;right:6%;bottom:0;border-radius:2px 2px 0 0;"></div>
+        <div class="ruin-pillar" style="width:60px;height:8px;left:5.5%;bottom:80px;"></div>
+        <div class="ruin-pillar" style="width:54px;height:8px;right:5.5%;bottom:90px;"></div>
+        <!-- Torches -->
+        <div class="torch-flicker" style="left:7.5%;bottom:82px;"></div>
+        <div class="torch-flicker" style="right:7.5%;bottom:92px;animation-delay:.15s;"></div>
+        <div class="ruin-glow" style="width:120px;height:80px;left:2%;bottom:0;"></div>
+        <div class="ruin-glow" style="width:100px;height:70px;right:3%;bottom:0;animation-delay:2s;"></div>
+
+        <div class="hero-content">
+            <span class="subject-tag">🗄️ DATABASE MANAGEMENT · DESERT RUINS</span>
+            <div class="lesson-number" id="hero-lesson-num">LESSON 01</div>
+            <div class="lesson-title" id="hero-title">Loading...</div>
+            <div class="lesson-meta">
+                <span class="meta-badge">⏱ <span id="hero-dur">–</span></span>
+                <span class="meta-badge xp">⚡ +50 XP</span>
+                <span class="meta-badge diff" id="hero-mod">Module I</span>
+            </div>
+            <div class="progress-row">
+                <span class="prog-label">PROGRESS</span>
+                <div class="prog-outer">
+                    <div class="prog-inner" id="prog-bar" style="width:0%"></div>
+                </div>
+                <span class="prog-pct" id="prog-pct">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="lesson-layout">
+
+        <!-- LEFT: MAIN CONTENT -->
+        <div class="lesson-main">
+
+            <!-- THEORY CARD -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">📖</div>
+                    <div class="lcard-title">LESSON CONTENT</div>
+                </div>
+                <div class="lcard-body">
+                    <div class="theory" id="theory-content">Loading lesson content...</div>
+                </div>
+            </div>
+
+            <!-- CODE CARD -->
+            <div class="lcard" id="editor-card">
+                <div class="lcard-head">
+                    <div class="lcard-icon">💻</div>
+                    <div class="lcard-title">TRY IT YOURSELF</div>
+                </div>
+                <div class="lcard-body" style="padding:0;">
+                    <div class="editor-wrap">
+                        <div class="editor-topbar">
+                            <span class="editor-lang">🗄️ SQL / PYTHON</span>
+                            <div class="editor-btns">
+                                <button class="btn-reset" onclick="resetCode()">↺ RESET</button>
+                                <button class="btn-run" onclick="runCode()">▶ RUN</button>
+                            </div>
+                        </div>
+                        <div id="monaco-editor"></div>
+                        <div class="editor-output">
+                            <div class="output-label">OUTPUT</div>
+                            <div class="output-text" id="output-text">// Click ▶ RUN to execute your code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASK ZENO -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">🧙</div>
+                    <div class="lcard-title">ASK ZENO FOR A HINT</div>
+                </div>
+                <div class="lcard-body">
+                    <button class="zeno-ask-btn" onclick="askZeno()">
+                        <span class="zeno-ask-icon">🔮</span>
+                        <div class="zeno-ask-text">
+                            <strong>SUMMON ZENO</strong>
+                            <span>Get an AI-powered explanation of this database concept</span>
+                        </div>
+                        <span class="zeno-ask-arrow">›</span>
+                    </button>
+                    <div class="zeno-response" id="zeno-resp">
+                        <div class="zeno-resp-head"><span>🧙 ZENO SAYS</span></div>
+                        <div class="zeno-resp-body" id="zeno-resp-body">
+                            <div class="zeno-typing"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAV BUTTONS -->
+            <div class="lesson-nav">
+                <button class="btn-prev" id="btn-prev" onclick="goLesson(-1)">← PREV</button>
+                <button class="btn-complete" id="btn-complete" onclick="completeLesson()">✅ COMPLETE & CONTINUE
+                    →</button>
+                <button class="btn-next-only" id="btn-next" onclick="goLesson(1)" style="display:none;">NEXT →</button>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: SIDEBAR -->
+        <div class="lesson-sidebar">
+
+            <!-- COURSE PROGRESS -->
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📊 YOUR PROGRESS</div>
+                </div>
+                <div class="scard-body">
+                    <div class="stat-row"><span class="stat-label">Lessons Done</span><span class="stat-val orange"
+                            id="stat-done">0 / 18</span></div>
+                    <div class="stat-row"><span class="stat-label">XP Earned</span><span class="stat-val gold"
+                            id="stat-xp">0 XP</span></div>
+                    <div class="stat-row"><span class="stat-label">Current Module</span><span class="stat-val"
+                            id="stat-mod">Module I</span></div>
+                    <div class="stat-row"><span class="stat-label">Completion</span><span class="stat-val"
+                            id="stat-pct">0%</span></div>
+                </div>
+            </div>
+
+            <!-- LESSON LIST -->
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📋 ALL LESSONS</div>
+                </div>
+                <div class="scard-body" style="padding:8px;">
+                    <div class="lesson-list" id="lesson-list"></div>
+                </div>
+            </div>
+
+            <!-- ZENO TIP -->
+            <div class="scard">
+                <div class="scard-body">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                        <svg width="64" height="80" viewBox="0 0 64 80"
+                            style="image-rendering:pixelated;animation:zenoBob 2s ease-in-out infinite;">
+                            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+                            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+                            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+                            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+                            <rect x="20" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="42" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+                            <rect x="24" y="22" width="16" height="2" fill="#d4a076" />
+                            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+                            <rect x="18" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="40" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="16" y="30" width="4" height="8" fill="#7c3aed" />
+                            <rect x="44" y="30" width="4" height="8" fill="#7c3aed" />
+                            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+                            <rect x="46" y="40" width="4" height="2" fill="#c4b5fd" />
+                            <rect x="48" y="42" width="2" height="2" fill="#f0abfc" />
+                            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+                            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+                        </svg>
+                        <div class="zeno-bubble">
+                            <div class="zeno-tip-label">🧙 ZENO'S TIP</div>
+                            <span id="zeno-sidebar-tip">Loading tip...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FLOATING ZENO -->
+    <div class="zeno-float" id="zeno-float" style="display:none;">
+        <div class="zeno-float-bubble" id="zeno-float-bubble">
+            <div class="zeno-speaker">🧙 ZENO</div>
+            <span id="zeno-float-text"></span>
+        </div>
+        <svg width="56" height="70" viewBox="0 0 64 80" class="zeno-float-svg" onclick="dismissFloat()">
+            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="44" y="30" width="4" height="8" fill="#7c3aed" />
+            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+            <rect x="46" y="40" width="4" height="4" fill="#c4b5fd" />
+            <rect x="48" y="44" width="2" height="2" fill="#f0abfc" />
+            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+        </svg>
+    </div>
+
+    <!-- TOASTS -->
+    <div class="xp-toast" id="xp-toast">⚡ +50 XP EARNED!</div>
+    <div class="unlock-banner" id="unlock-banner">🔓 NEW LESSON UNLOCKED!</div>
+
+    <script>
+        // ════════════════════════════════════════════
+        // LESSON DATA — All 18 DBMS Lessons
+        // ════════════════════════════════════════════
+        const LESSONS = [
+
+            // ── MODULE I: FOUNDATIONS ──────────────────────────────
+            {
+                id: 1, title: "What is DBMS?", emoji: "🏛", dur: "10 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>Welcome to the <strong>Desert Ruins</strong> of Database Management! A <strong>Database Management System (DBMS)</strong> is software that stores, organizes, and retrieves data efficiently. Think of it as the master archivist of the digital world.</p>
+      <h3>📜 WHY NOT JUST USE FILES?</h3>
+      <p>Before DBMS, data was stored in plain files. This caused serious problems:</p>
+      <ul>
+        <li><strong>Data Redundancy</strong> — same data stored in multiple files (student name repeated everywhere)</li>
+        <li><strong>Data Inconsistency</strong> — one file updated, others forgotten</li>
+        <li><strong>No Security</strong> — anyone with file access sees everything</li>
+        <li><strong>No Concurrent Access</strong> — two programs editing the same file = corruption!</li>
+        <li><strong>No Query Language</strong> — finding specific data required custom programs</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏛 DESERT LORE</span>The first commercial DBMS was IBM's IMS (1968), used for the Apollo space program. It managed the 2 million parts of the Saturn V rocket — proving DBMS could handle real complexity! The relational model came later with E.F. Codd's seminal 1970 paper.</div>
+      <h3>⚙️ WHAT DBMS PROVIDES</h3>
+      <ul>
+        <li><strong>Data Definition</strong> — define structure (tables, types, constraints)</li>
+        <li><strong>Data Manipulation</strong> — insert, update, delete, query data</li>
+        <li><strong>Data Control</strong> — user access, permissions, security</li>
+        <li><strong>Transaction Management</strong> — ACID properties, rollback on failure</li>
+        <li><strong>Concurrent Access</strong> — multiple users simultaneously, safely</li>
+      </ul>
+      <h3>🗃️ POPULAR DBMS SYSTEMS</h3>
+      <ul>
+        <li><strong>PostgreSQL</strong> — open-source, powerful, used by Supabase (Hikari uses this!)</li>
+        <li><strong>MySQL / MariaDB</strong> — the classic web-app database</li>
+        <li><strong>SQLite</strong> — embedded, serverless, great for mobile and apps</li>
+        <li><strong>Oracle DB</strong> — enterprise-grade, banks and large corporations</li>
+        <li><strong>MongoDB</strong> — NoSQL, document-based, JSON-like storage</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 DBMS vs DATABASE</span>A <strong>database</strong> is the actual collection of data. A <strong>DBMS</strong> is the software managing it. "MySQL" is the DBMS; the tables inside are the database. People often use them interchangeably (incorrectly)!</div>
+    `,
+                code: `# DBMS Concepts — Python simulation using SQLite
+import sqlite3
+
+# SQLite is a DBMS built into Python — no server needed!
+# Connect to an in-memory database
+conn = sqlite3.connect(':memory:')
+cursor = conn.cursor()
+
+print("=== DBMS DEMO WITH SQLITE ===\n")
+
+# 1. DATA DEFINITION — Create structure
+cursor.execute("""
+    CREATE TABLE students (
+        id      INTEGER PRIMARY KEY,
+        name    TEXT    NOT NULL,
+        email   TEXT    UNIQUE,
+        grade   INTEGER DEFAULT 0
+    )
+""")
+print("✅ Table 'students' created")
+
+# 2. DATA MANIPULATION — Insert data
+students_data = [
+    (1, 'Arjun Sharma',  'arjun@hikari.edu',  88),
+    (2, 'Priya Patel',   'priya@hikari.edu',  95),
+    (3, 'Shaurya Singh', 'shaurya@hikari.edu', 91),
+    (4, 'Meera Iyer',    'meera@hikari.edu',  78),
+]
+cursor.executemany(
+    "INSERT INTO students VALUES (?, ?, ?, ?)",
+    students_data
+)
+print(f"✅ Inserted {len(students_data)} students")
+
+# 3. QUERY — Retrieve data
+print("\n📋 All students:")
+for row in cursor.execute("SELECT * FROM students ORDER BY grade DESC"):
+    print(f"  [{row[0]}] {row[1]:20} Grade: {row[3]}")
+
+# 4. UPDATE
+cursor.execute("UPDATE students SET grade = grade + 2 WHERE grade < 90")
+print(f"\n✅ Updated {cursor.rowcount} records (grade boost!)")
+
+# 5. AGGREGATION
+result = cursor.execute("SELECT AVG(grade), MAX(grade), MIN(grade) FROM students").fetchone()
+print(f"\n📊 Stats — Avg: {result[0]:.1f}, Max: {result[1]}, Min: {result[2]}")
+
+conn.commit()
+conn.close()
+print("\n✅ Database closed safely")`,
+                zenoHint: "Welcome to the Desert Ruins, adventurer! A DBMS is like a master librarian who not only stores every scroll in the library, but also creates an index system, enforces rules about who can read what, and ensures that if two people try to modify the same scroll simultaneously, chaos doesn't ensue! The key insight: a DBMS is SOFTWARE that manages DATA — it's the guardian between applications and raw stored information. 🏛",
+                tips: ["DBMS vs flat files: DBMS adds structure, security, concurrent access, and query capability.", "SQLite is a DBMS embedded directly in Python — no installation needed, great for learning!", "Every major app (Instagram, Gmail, Zomato) uses a DBMS to manage millions of records."]
+            },
+
+            // ── MODULE I ─────────────────────────────────────────────
+            {
+                id: 2, title: "Database Models", emoji: "🗂", dur: "14 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>A <strong>data model</strong> defines how data is organized, stored, and related within a database. Different models suit different problems — understanding them helps you choose the right tool!</p>
+      <h3>🔗 HIERARCHICAL MODEL</h3>
+      <p>Data organized in a <strong>tree structure</strong> — one parent, many children. Like a company org chart. IBM's IMS used this. Fast for top-down queries but rigid — can't easily represent many-to-many relationships:</p>
+      <ul><li>Pros: Fast reads for known hierarchy, simple structure</li><li>Cons: Inflexible, data duplication for many-to-many</li></ul>
+      <h3>🕸️ NETWORK MODEL</h3>
+      <p>Extension of hierarchical — nodes can have <strong>multiple parents</strong> (a directed graph). CODASYL standard. More flexible but complex navigational queries:</p>
+      <h3>📊 RELATIONAL MODEL (RDBMS)</h3>
+      <p>Data stored in <strong>tables (relations)</strong> with rows and columns. Relationships via <strong>foreign keys</strong>. Query with SQL. E.F. Codd invented it in 1970. Dominates modern systems:</p>
+      <ul>
+        <li><strong>Tables</strong> — like spreadsheets; rows=records, columns=attributes</li>
+        <li><strong>Keys</strong> — uniquely identify rows and link tables</li>
+        <li><strong>SQL</strong> — declarative query language (tell WHAT, not HOW)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 WHY RELATIONAL DOMINATES</span>The relational model is mathematically rigorous (based on set theory and predicate logic), flexible, and SQL is universal. 90%+ of production databases are relational. MySQL, PostgreSQL, Oracle, SQL Server are all RDBMS!</div>
+      <h3>📄 OBJECT-ORIENTED MODEL</h3>
+      <p>Data stored as <strong>objects</strong> (like in OOP). Supports inheritance, encapsulation. Used when data is complex (CAD drawings, multimedia). ObjectDB, db4o:</p>
+      <h3>🌐 NoSQL MODELS</h3>
+      <ul>
+        <li><strong>Document</strong>: JSON-like docs (MongoDB) — flexible schema</li>
+        <li><strong>Key-Value</strong>: dictionary store (Redis) — ultra-fast caching</li>
+        <li><strong>Column-family</strong>: Cassandra — massive distributed writes</li>
+        <li><strong>Graph</strong>: Neo4j — social networks, recommendation engines</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 SQL vs NoSQL</span>SQL = structured, ACID, great for complex queries and relationships. NoSQL = flexible schema, horizontal scaling, great for huge volumes of simple data. Neither is universally better — pick based on your use case!</div>
+    `,
+                code: `import sqlite3, json
+
+# Comparing data models using Python examples
+
+# ── 1. RELATIONAL MODEL (SQLite) ──
+print("=== RELATIONAL MODEL ===")
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+
+# Separate tables, linked by foreign key
+cur.execute("CREATE TABLE dept (id INT PRIMARY KEY, name TEXT)")
+cur.execute("""CREATE TABLE emp (
+    id INT PRIMARY KEY, name TEXT,
+    dept_id INT REFERENCES dept(id)
+)""")
+cur.executemany("INSERT INTO dept VALUES (?,?)",
+    [(1,'Engineering'),(2,'Marketing'),(3,'DBMS Research')])
+cur.executemany("INSERT INTO emp VALUES (?,?,?)",
+    [(1,'Arjun',1),(2,'Priya',1),(3,'Shaurya',3),(4,'Meera',2)])
+
+# JOIN to combine tables
+print("Employees with departments:")
+for row in cur.execute("""
+    SELECT e.name, d.name AS dept
+    FROM emp e JOIN dept d ON e.dept_id = d.id
+"""):
+    print(f"  {row[0]:12} → {row[1]}")
+conn.close()
+
+# ── 2. DOCUMENT MODEL (simulated with Python dict) ──
+print("\n=== DOCUMENT MODEL (NoSQL style) ===")
+# Flexible schema — each document can have different fields
+documents = [
+    {"_id": 1, "name": "Arjun",
+     "skills": ["Python","SQL","Docker"],
+     "address": {"city": "Delhi", "pincode": "110001"}},
+    {"_id": 2, "name": "Priya",
+     "skills": ["ML","TensorFlow"],
+     "certifications": ["AWS-ML","GCP-DE"]},  # extra field!
+]
+for doc in documents:
+    print(f"  Doc {doc['_id']}: {doc['name']} — {json.dumps(doc, indent=2)[:60]}...")
+
+# ── 3. KEY-VALUE MODEL ──
+print("\n=== KEY-VALUE MODEL (Redis-like) ===")
+cache = {}
+cache['user:1:profile'] = json.dumps({"name":"Arjun","level":5})
+cache['session:abc123']  = json.dumps({"user_id":1,"expires":9999})
+cache['counter:logins']  = '42'
+
+print(f"  user:1:profile  → {cache['user:1:profile']}")
+print(f"  counter:logins  → {cache['counter:logins']}")
+
+print("\n✅ Each model serves different use cases!")`,
+                zenoHint: "The relational model is the undisputed champion of data organization! E.F. Codd's 1970 paper is one of the most cited in computer science. The beauty of relations (tables): set theory guarantees the mathematical correctness of SQL operations. NoSQL models sacrifice structure for scale — neither is wrong, they're different tools for different treasure vaults! 🗂",
+                tips: ["90% of production DBs are relational (SQL). Learn SQL first — it's universal!", "NoSQL = 'Not Only SQL' — not anti-SQL, just different models for different scale needs.", "The relational model is based on mathematical set theory — SQL queries are set operations!"]
+            },
+
+            // ── MODULE I ─────────────────────────────────────────────
+            {
+                id: 3, title: "ER Diagrams", emoji: "📐", dur: "20 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>An <strong>Entity-Relationship (ER) Diagram</strong> is the blueprint of a database. Before writing a single SQL statement, a good developer draws an ER diagram to plan the structure. Think of it as the architect's plan before building the ruins!</p>
+      <h3>🏗️ KEY COMPONENTS</h3>
+      <ul>
+        <li><strong>Entity</strong> — a real-world object or concept (Student, Course, Teacher). Drawn as a rectangle.</li>
+        <li><strong>Attribute</strong> — a property of an entity (Student has: name, email, roll_no). Drawn as an ellipse.</li>
+        <li><strong>Relationship</strong> — association between entities (Student ENROLLS IN Course). Drawn as a diamond.</li>
+        <li><strong>Primary Key</strong> — attribute that uniquely identifies an entity. Underlined in ER diagrams.</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">📐 ATTRIBUTE TYPES</span>
+        <strong>Simple</strong>: atomic, indivisible (age, name). 
+        <strong>Composite</strong>: can be divided (address → street + city + pin). 
+        <strong>Derived</strong>: computed from other attributes (age from DOB). 
+        <strong>Multi-valued</strong>: can have multiple values (phone numbers). Drawn with double ellipse.
+      </div>
+      <h3>🔢 CARDINALITY (THE MOST IMPORTANT CONCEPT)</h3>
+      <p>Cardinality defines how many instances of one entity relate to another:</p>
+      <ul>
+        <li><strong>One-to-One (1:1)</strong> — Person ↔ Passport (one person has one passport)</li>
+        <li><strong>One-to-Many (1:N)</strong> — Teacher → Student (one teacher teaches many students)</li>
+        <li><strong>Many-to-Many (M:N)</strong> — Student ↔ Course (student takes many courses, course has many students)</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ M:N REQUIRES A JUNCTION TABLE</span>Many-to-many relationships CANNOT be directly stored in two tables. You need a third <strong>junction/bridge table</strong>! Student-Course → needs Enrollment(student_id, course_id) as the bridge.</div>
+      <h3>🔍 WEAK ENTITIES</h3>
+      <p>A <strong>weak entity</strong> cannot be uniquely identified by its own attributes alone — it depends on another (strong) entity. Example: OrderItem depends on Order. Drawn with double rectangle and double diamond for its relationship:</p>
+      <div class="tip-box info"><span class="tip-label">💡 ER → RELATIONAL MAPPING</span>
+        Entity → Table. Attribute → Column. Primary Key → PRIMARY KEY constraint. 
+        1:N → Foreign key in the 'many' side. M:N → Junction table with two foreign keys.
+      </div>
+    `,
+                code: `import sqlite3
+
+# ER Diagram → Actual Database Implementation
+# Scenario: University Database
+# Entities: Student, Course, Professor
+# Relationships:
+#   Student ENROLLS Course (M:N)
+#   Professor TEACHES Course (1:N)
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+conn.execute("PRAGMA foreign_keys = ON")
+
+# ── STRONG ENTITIES → TABLES ──
+cur.execute("""
+CREATE TABLE Professor (
+    prof_id   INTEGER PRIMARY KEY,
+    name      TEXT NOT NULL,
+    dept      TEXT,
+    email     TEXT UNIQUE
+)""")
+
+cur.execute("""
+CREATE TABLE Course (
+    course_id TEXT PRIMARY KEY,
+    title     TEXT NOT NULL,
+    credits   INTEGER DEFAULT 3,
+    prof_id   INTEGER,          -- FK for 1:N (Professor TEACHES Course)
+    FOREIGN KEY (prof_id) REFERENCES Professor(prof_id)
+)""")
+
+cur.execute("""
+CREATE TABLE Student (
+    roll_no   TEXT PRIMARY KEY,
+    name      TEXT NOT NULL,
+    email     TEXT UNIQUE,
+    year      INTEGER
+)""")
+
+# ── M:N RELATIONSHIP → JUNCTION TABLE ──
+cur.execute("""
+CREATE TABLE Enrollment (
+    roll_no   TEXT,
+    course_id TEXT,
+    grade     TEXT DEFAULT 'A',
+    semester  TEXT DEFAULT '2024-1',
+    PRIMARY KEY (roll_no, course_id),    -- Composite PK
+    FOREIGN KEY (roll_no)   REFERENCES Student(roll_no),
+    FOREIGN KEY (course_id) REFERENCES Course(course_id)
+)""")
+
+# ── INSERT SAMPLE DATA ──
+cur.executemany("INSERT INTO Professor VALUES (?,?,?,?)", [
+    (1,'Dr. Mehta','CS','mehta@uni.edu'),
+    (2,'Dr. Sharma','CS','sharma@uni.edu'),
+])
+cur.executemany("INSERT INTO Course VALUES (?,?,?,?)", [
+    ('CS301','DBMS',4,1),
+    ('CS302','Graph Theory',3,2),
+    ('CS303','Python',3,1),
+])
+cur.executemany("INSERT INTO Student VALUES (?,?,?,?)", [
+    ('23CS01','Arjun','arjun@uni.edu',2),
+    ('23CS02','Priya','priya@uni.edu',2),
+    ('23CS03','Shaurya','shaurya@uni.edu',2),
+])
+cur.executemany("INSERT INTO Enrollment (roll_no,course_id,grade) VALUES (?,?,?)", [
+    ('23CS01','CS301','A'),('23CS01','CS303','A+'),
+    ('23CS02','CS301','A+'),('23CS02','CS302','B+'),
+    ('23CS03','CS301','A'),('23CS03','CS302','A'),('23CS03','CS303','A+'),
+])
+
+# ── QUERY: Who teaches what, and how many students? ──
+print("Professor → Course → Enrollment count:")
+for row in cur.execute("""
+    SELECT p.name, c.title, COUNT(e.roll_no) as students
+    FROM Professor p
+    JOIN Course c ON p.prof_id = c.prof_id
+    LEFT JOIN Enrollment e ON c.course_id = e.course_id
+    GROUP BY p.name, c.title
+"""):
+    print(f"  {row[0]:12} → {row[1]:16} ({row[2]} students)")
+
+print("\nShaurya's courses:")
+for row in cur.execute("""
+    SELECT c.title, e.grade
+    FROM Enrollment e JOIN Course c ON e.course_id=c.course_id
+    WHERE e.roll_no='23CS03'
+"""):
+    print(f"  {row[0]:20} Grade: {row[1]}")
+
+conn.close()`,
+                zenoHint: "ER diagrams are the treasure map of database design! Before you ever write CREATE TABLE, draw the entities (rectangles) and relationships (diamonds). The M:N cardinality is the trickiest concept — two students can take many courses, and each course has many students. That's impossible with just two tables. The junction table (Enrollment) is the bridge that resolves the many-to-many! This pattern appears in EVERY real-world database. 📐",
+                tips: ["Always draw ER diagrams BEFORE coding. A bad schema is expensive to fix later!", "M:N relationships ALWAYS need a junction table with two foreign keys.", "Weak entities need the strong entity's PK as part of their own composite key."]
+            },
+
+            // ── MODULE I ─────────────────────────────────────────────
+            {
+                id: 4, title: "Relational Model", emoji: "🔗", dur: "16 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>The <strong>Relational Model</strong> is the mathematical foundation of SQL databases. Proposed by E.F. Codd in 1970, it uses <strong>relations (tables)</strong>, <strong>tuples (rows)</strong>, and <strong>attributes (columns)</strong>. Understanding it deeply helps you write better SQL!</p>
+      <h3>📊 FORMAL DEFINITIONS</h3>
+      <ul>
+        <li><strong>Relation</strong> — a table with a name, schema, and set of tuples</li>
+        <li><strong>Tuple</strong> — a row; one instance/record in the relation</li>
+        <li><strong>Attribute</strong> — a column; has a name and domain (allowed values)</li>
+        <li><strong>Domain</strong> — set of valid values for an attribute (INTEGER, VARCHAR(50), etc.)</li>
+        <li><strong>Degree</strong> — number of attributes (columns) in a relation</li>
+        <li><strong>Cardinality</strong> — number of tuples (rows) in a relation</li>
+      </ul>
+      <h3>🔑 KEYS — THE MOST IMPORTANT CONCEPT</h3>
+      <ul>
+        <li><strong>Super Key</strong> — any set of attributes that uniquely identifies a tuple</li>
+        <li><strong>Candidate Key</strong> — minimal super key (no redundant attributes)</li>
+        <li><strong>Primary Key (PK)</strong> — chosen candidate key; cannot be NULL, must be unique</li>
+        <li><strong>Foreign Key (FK)</strong> — attribute(s) referencing another table's PK; enforces referential integrity</li>
+        <li><strong>Alternate Key</strong> — candidate keys not chosen as PK</li>
+        <li><strong>Composite Key</strong> — primary key made of multiple attributes</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 INTEGRITY CONSTRAINTS</span>
+        <strong>Entity Integrity</strong>: PK cannot be NULL. 
+        <strong>Referential Integrity</strong>: FK value must exist in referenced PK (or be NULL). 
+        <strong>Domain Integrity</strong>: values must be within the attribute's domain.
+      </div>
+      <h3>🧮 RELATIONAL ALGEBRA</h3>
+      <p>The theoretical operations on relations that SQL is based on:</p>
+      <ul>
+        <li><strong>σ (Select)</strong> — filter rows: σ(condition)(R) → WHERE clause</li>
+        <li><strong>π (Project)</strong> — select columns: π(cols)(R) → SELECT columns</li>
+        <li><strong>⋈ (Join)</strong> — combine relations → JOIN clause</li>
+        <li><strong>∪ (Union)</strong> — combine rows → UNION</li>
+        <li><strong>- (Difference)</strong> — rows in R but not S → EXCEPT</li>
+        <li><strong>× (Cartesian Product)</strong> — all combinations → CROSS JOIN</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 WHY RELATIONAL ALGEBRA MATTERS</span>SQL is a HIGH-LEVEL language; the DBMS converts it into relational algebra operations internally. Understanding algebra helps you understand query optimization and write faster SQL!</div>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+conn.execute("PRAGMA foreign_keys = ON")
+
+# Create relations
+cur.execute("""CREATE TABLE R_Student(
+    roll_no TEXT PRIMARY KEY,     -- Primary Key
+    name    TEXT NOT NULL,
+    dept    TEXT,
+    gpa     REAL CHECK(gpa BETWEEN 0.0 AND 10.0)  -- Domain integrity
+)""")
+cur.execute("""CREATE TABLE R_Course(
+    course_id TEXT PRIMARY KEY,
+    title     TEXT,
+    dept      TEXT
+)""")
+cur.execute("""CREATE TABLE R_Enroll(
+    roll_no   TEXT REFERENCES R_Student(roll_no),
+    course_id TEXT REFERENCES R_Course(course_id),
+    grade     TEXT,
+    PRIMARY KEY(roll_no, course_id)  -- Composite PK
+)""")
+
+cur.executemany("INSERT INTO R_Student VALUES(?,?,?,?)",[
+    ('S1','Arjun','CS',8.9),('S2','Priya','CS',9.5),
+    ('S3','Shaurya','CS',9.1),('S4','Meera','IT',7.8),
+    ('S5','Ravi','IT',8.2),
+])
+cur.executemany("INSERT INTO R_Course VALUES(?,?,?)",[
+    ('C1','DBMS','CS'),('C2','Python','CS'),('C3','Networks','IT'),
+])
+cur.executemany("INSERT INTO R_Enroll VALUES(?,?,?)",[
+    ('S1','C1','A'),('S1','C2','A+'),
+    ('S2','C1','A+'),('S3','C1','A'),('S3','C2','A+'),
+    ('S4','C3','B+'),('S5','C3','A'),
+])
+
+print("=== RELATIONAL ALGEBRA IN SQL ===\n")
+
+# σ (SELECT) — filter tuples
+print("σ(gpa > 9.0)(Student):")
+for r in cur.execute("SELECT * FROM R_Student WHERE gpa > 9.0"):
+    print(f"  {r}")
+
+# π (PROJECT) — select attributes
+print("\nπ(name, dept)(Student):")
+for r in cur.execute("SELECT name, dept FROM R_Student"):
+    print(f"  {r}")
+
+# ⋈ (JOIN) — combine relations
+print("\nStudent ⋈ Enroll ⋈ Course (inner join):")
+for r in cur.execute("""
+    SELECT s.name, c.title, e.grade
+    FROM R_Student s
+    JOIN R_Enroll  e ON s.roll_no  = e.roll_no
+    JOIN R_Course  c ON c.course_id = e.course_id
+    ORDER BY s.name
+"""):
+    print(f"  {r[0]:10} | {r[1]:10} | {r[2]}")
+
+# ∪ (UNION) — combine rows
+print("\nAll depts in Student ∪ Course:")
+for r in cur.execute("""
+    SELECT dept FROM R_Student
+    UNION
+    SELECT dept FROM R_Course
+"""):
+    print(f"  {r[0]}")
+
+conn.close()`,
+                zenoHint: "The relational model is the mathematical bedrock under all of SQL! Every SELECT is a projection (π), every WHERE is a selection (σ), every JOIN is the natural join (⋈). Codd's genius was realizing that set theory — not pointers or tree traversals — was the perfect foundation for data. The key concept to nail: PRIMARY KEY = entity integrity guarantee. FOREIGN KEY = referential integrity guarantee. Break either and your data becomes unreliable! 🔗",
+                tips: ["Super Key → Candidate Key → Primary Key: each is a refinement of the previous.", "Composite keys: use when no single attribute uniquely identifies a row (like Enrollment).", "Referential integrity: FK value must exist in referenced table's PK — DB enforces this!"]
+            },
+
+            // ── MODULE II: SQL BASICS ─────────────────────────────────
+            {
+                id: 5, title: "DDL: CREATE, ALTER, DROP", emoji: "🏗", dur: "18 min", mod: "Module II — SQL Basics", modNum: 2,
+                theory: `
+      <p><strong>Data Definition Language (DDL)</strong> statements define the <em>structure</em> of the database — creating, modifying, and deleting tables, indexes, and schemas. DDL is the architect's toolkit: it shapes the vessel before you pour in the water.</p>
+      <h3>🏗️ CREATE TABLE</h3>
+      <p>Defines a new table with its columns, data types, and constraints:</p>
+      <ul>
+        <li><code>NOT NULL</code> — column must have a value</li>
+        <li><code>UNIQUE</code> — all values in column must be distinct</li>
+        <li><code>PRIMARY KEY</code> — NOT NULL + UNIQUE + indexed automatically</li>
+        <li><code>FOREIGN KEY</code> — references another table's PK</li>
+        <li><code>CHECK</code> — custom validation rule</li>
+        <li><code>DEFAULT</code> — value if not specified during insert</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">📋 COMMON SQL DATA TYPES</span>
+        <strong>INTEGER / INT</strong>: whole numbers. 
+        <strong>REAL / FLOAT</strong>: decimal numbers. 
+        <strong>TEXT / VARCHAR(n)</strong>: strings. 
+        <strong>BOOLEAN</strong>: true/false (SQLite stores as 0/1). 
+        <strong>DATE / DATETIME / TIMESTAMP</strong>: time values. 
+        <strong>BLOB</strong>: binary data (images, files).
+      </div>
+      <h3>✏️ ALTER TABLE</h3>
+      <p>Modifies an existing table structure. Common operations:</p>
+      <ul>
+        <li><code>ADD COLUMN</code> — add a new column</li>
+        <li><code>DROP COLUMN</code> — remove a column</li>
+        <li><code>RENAME COLUMN</code> — rename an existing column</li>
+        <li><code>RENAME TO</code> — rename the table itself</li>
+        <li><code>ADD CONSTRAINT</code> — add new constraint</li>
+      </ul>
+      <h3>💥 DROP TABLE</h3>
+      <p><code>DROP TABLE tablename</code> permanently deletes the table AND all its data. <code>DROP TABLE IF EXISTS</code> is safer — won't error if table doesn't exist. <code>TRUNCATE TABLE</code> (not SQLite) removes all rows but keeps structure:</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ DROP IS PERMANENT!</span>DROP TABLE cannot be undone (unless inside a transaction). Always use <strong>transactions</strong> when running destructive DDL in production. Never DROP a table with an active FOREIGN KEY reference — it will fail!</div>
+      <h3>🗂️ OTHER DDL</h3>
+      <ul>
+        <li><code>CREATE INDEX</code> — speed up queries on specific columns</li>
+        <li><code>CREATE VIEW</code> — virtual table from a SELECT query</li>
+        <li><code>CREATE SCHEMA</code> — namespace to group tables</li>
+        <li><code>CREATE DATABASE</code> — create a new database instance</li>
+      </ul>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+
+print("=== DDL OPERATIONS ===\n")
+
+# ── CREATE TABLE ──
+cur.execute("""
+CREATE TABLE employees (
+    emp_id    INTEGER  PRIMARY KEY AUTOINCREMENT,
+    name      TEXT     NOT NULL,
+    dept      TEXT     DEFAULT 'General',
+    salary    REAL     CHECK(salary > 0),
+    email     TEXT     UNIQUE,
+    joined    DATE     DEFAULT CURRENT_DATE,
+    active    INTEGER  DEFAULT 1  -- 0=False, 1=True
+)""")
+print("✅ CREATE TABLE employees")
+
+cur.execute("""
+CREATE TABLE departments (
+    dept_id   INTEGER PRIMARY KEY,
+    dept_name TEXT    NOT NULL UNIQUE,
+    budget    REAL    DEFAULT 100000.0
+)""")
+print("✅ CREATE TABLE departments")
+
+# ── INSERT some data ──
+cur.executemany("INSERT INTO employees(name,dept,salary,email) VALUES(?,?,?,?)",[
+    ('Arjun','Engineering',75000,'arjun@co.com'),
+    ('Priya','Engineering',85000,'priya@co.com'),
+    ('Shaurya','Research',90000,'shaurya@co.com'),
+])
+print("✅ Inserted 3 employees")
+
+# ── ALTER TABLE ──
+cur.execute("ALTER TABLE employees ADD COLUMN phone TEXT")
+print("\n✅ ALTER TABLE — added 'phone' column")
+cur.execute("ALTER TABLE employees RENAME COLUMN active TO is_active")
+print("✅ ALTER TABLE — renamed 'active' → 'is_active'")
+cur.execute("ALTER TABLE employees RENAME TO staff")
+print("✅ ALTER TABLE — renamed 'employees' → 'staff'")
+
+# ── CREATE INDEX ──
+cur.execute("CREATE INDEX idx_dept ON staff(dept)")
+print("✅ CREATE INDEX on dept column (speeds up WHERE dept=...)")
+
+# ── CREATE VIEW ──
+cur.execute("""
+CREATE VIEW engineering_staff AS
+    SELECT emp_id, name, salary, email
+    FROM   staff
+    WHERE  dept = 'Engineering'
+""")
+print("✅ CREATE VIEW 'engineering_staff'")
+
+# Query the view
+print("\n📋 From view 'engineering_staff':")
+for r in cur.execute("SELECT * FROM engineering_staff"):
+    print(f"  {r}")
+
+# ── DROP (careful!) ──
+cur.execute("DROP VIEW engineering_staff")
+print("\n✅ DROP VIEW")
+cur.execute("CREATE TABLE temp_data (x INT)")
+cur.execute("DROP TABLE IF EXISTS temp_data")
+print("✅ DROP TABLE IF EXISTS temp_data")
+
+# Show final schema
+print("\n📋 Tables remaining:")
+for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'"):
+    print(f"  {r[0]}")
+
+conn.close()`,
+                zenoHint: "DDL is the sculptor's art — you're defining the SHAPE of your data before it exists! The constraints (NOT NULL, UNIQUE, CHECK, FOREIGN KEY) are the rules carved into stone that the DBMS enforces automatically. You never need to write code to validate these — the database does it for you! The golden rule: define constraints at the database level, not just the application level. Applications can be bypassed; the DB cannot. 🏗",
+                tips: ["AUTOINCREMENT / SERIAL: let the DB auto-generate unique integer IDs for you.", "CREATE INDEX speeds up SELECT WHERE queries but slows INSERT/UPDATE slightly.", "FOREIGN KEY ON DELETE CASCADE: automatically delete child rows when parent is deleted."]
+            },
+
+            // ── MODULE II ────────────────────────────────────────────
+            {
+                id: 6, title: "DML: INSERT, UPDATE, DELETE", emoji: "✏️", dur: "16 min", mod: "Module II — SQL Basics", modNum: 2,
+                theory: `
+      <p><strong>Data Manipulation Language (DML)</strong> is the language of change — inserting new records, updating existing ones, and deleting data. Unlike DDL (structure), DML operates on the <em>content</em> of tables.</p>
+      <h3>➕ INSERT</h3>
+      <p>Adds new rows to a table. Three main forms:</p>
+      <ul>
+        <li><code>INSERT INTO t VALUES (v1,v2,...)</code> — all columns in order</li>
+        <li><code>INSERT INTO t (col1,col2) VALUES (v1,v2)</code> — specify columns (safer!)</li>
+        <li><code>INSERT INTO t SELECT ... FROM ...</code> — insert from query results</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 INSERT BEST PRACTICES</span>Always name columns explicitly: <code>INSERT INTO students (name, email)</code>. This makes code resilient to future schema changes. Never rely on column order in production code!</div>
+      <h3>📝 UPDATE</h3>
+      <p>Modifies existing rows. The <code>WHERE</code> clause is CRITICAL — without it, ALL rows are updated:</p>
+      <ul>
+        <li><code>UPDATE t SET col=val WHERE condition</code></li>
+        <li>Can update multiple columns: <code>SET col1=v1, col2=v2</code></li>
+        <li>Can use expressions: <code>SET salary = salary * 1.1</code></li>
+        <li>Can use subqueries: <code>SET dept = (SELECT dept FROM ...)</code></li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ ALWAYS USE WHERE WITH UPDATE/DELETE</span><code>UPDATE employees SET salary = 0</code> — this sets EVERYONE's salary to zero! Always test your WHERE clause with a SELECT first before running UPDATE or DELETE. Use transactions!</div>
+      <h3>🗑️ DELETE</h3>
+      <p>Removes rows from a table:</p>
+      <ul>
+        <li><code>DELETE FROM t WHERE condition</code> — remove matching rows</li>
+        <li><code>DELETE FROM t</code> (no WHERE) — removes ALL rows (keeps structure)</li>
+        <li><code>TRUNCATE TABLE t</code> — faster full delete (not available in SQLite)</li>
+      </ul>
+      <h3>🔄 UPSERT (INSERT OR REPLACE)</h3>
+      <p>Insert if row doesn't exist, update if it does. Different syntax per database:</p>
+      <ul>
+        <li>SQLite: <code>INSERT OR REPLACE INTO ...</code></li>
+        <li>PostgreSQL: <code>INSERT ... ON CONFLICT DO UPDATE</code></li>
+        <li>MySQL: <code>INSERT ... ON DUPLICATE KEY UPDATE</code></li>
+      </ul>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute("""
+CREATE TABLE products (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    name    TEXT    NOT NULL,
+    price   REAL    NOT NULL,
+    stock   INTEGER DEFAULT 0,
+    category TEXT   DEFAULT 'General'
+)""")
+
+print("=== DML OPERATIONS ===\n")
+
+# ── INSERT ──
+# Single row, explicit columns (best practice)
+cur.execute(
+    "INSERT INTO products (name, price, stock, category) VALUES (?, ?, ?, ?)",
+    ('Ancient Scroll', 299.99, 50, 'Books')
+)
+print(f"✅ INSERT single: id={cur.lastrowid}")
+
+# Multiple rows at once
+cur.executemany(
+    "INSERT INTO products (name, price, stock, category) VALUES (?,?,?,?)",
+    [('Stone Tablet',  150.00, 100, 'Artifacts'),
+     ('Mystic Potion',  49.99, 200, 'Potions'),
+     ('Desert Map',    499.99,  20, 'Books'),
+     ('Old Torch',      29.99, 300, 'Tools'),]
+)
+print("✅ INSERT multiple: 4 rows")
+
+# INSERT from SELECT
+cur.execute("""
+INSERT INTO products (name, price, stock, category)
+SELECT name || ' (Copy)', price * 0.9, 10, category
+FROM products WHERE category = 'Books'
+""")
+print(f"✅ INSERT from SELECT (book copies at 10% discount)")
+
+def show_all():
+    print("\n📋 Products table:")
+    for r in cur.execute("SELECT id,name,price,stock,category FROM products ORDER BY id"):
+        print(f"  [{r[0]}] {r[1]:20} ₹{r[2]:7.2f}  stock:{r[3]:3}  {r[4]}")
+
+show_all()
+
+# ── UPDATE ──
+# Always SELECT first to verify what you'll update!
+print("\n--- UPDATE ---")
+cur.execute("UPDATE products SET price = price * 1.15 WHERE category = 'Books'")
+print(f"✅ Updated {cur.rowcount} rows: 15% price increase on Books")
+
+cur.execute("UPDATE products SET stock = stock - 5, price = price - 10 WHERE name = 'Mystic Potion'")
+print(f"✅ Updated Mystic Potion: -5 stock, -₹10 price")
+
+# ── DELETE ──
+print("\n--- DELETE ---")
+cur.execute("DELETE FROM products WHERE stock < 15")
+print(f"✅ Deleted {cur.rowcount} low-stock products")
+
+# ── UPSERT ──
+cur.execute("""
+INSERT OR REPLACE INTO products (id, name, price, stock, category)
+VALUES (1, 'Ancient Scroll - Premium', 399.99, 75, 'Books')
+""")
+print(f"✅ UPSERT: updated existing scroll (id=1)")
+
+show_all()
+conn.close()`,
+                zenoHint: "DML is where databases come alive with data! The golden rule: always TEST your WHERE clause with a SELECT before running UPDATE or DELETE. Developers have dropped production databases by forgetting WHERE. Use transactions — wrap risky DML in BEGIN/COMMIT/ROLLBACK so you can undo mistakes. UPSERT is your friend for synchronization tasks: 'if exists update, else insert' is a pattern you'll use constantly! ✏️",
+                tips: ["Always use parameterized queries (?/%) instead of f-strings — prevents SQL injection!", "Test WHERE with SELECT before UPDATE/DELETE — what you SELECT is what you'll modify!", "RETURNING clause (PostgreSQL): INSERT...RETURNING id gives you the new row's ID back."]
+            },
+
+            // ── MODULE II ────────────────────────────────────────────
+            {
+                id: 7, title: "SELECT & WHERE", emoji: "🔍", dur: "15 min", mod: "Module II — SQL Basics", modNum: 2,
+                theory: `
+      <p><strong>SELECT</strong> is the most used SQL statement — you'll write thousands of them. It retrieves data matching specific conditions. Mastering SELECT is mastering SQL.</p>
+      <h3>📊 SELECT SYNTAX</h3>
+      <p>The logical order of processing (not the written order):</p>
+      <ul>
+        <li><strong>FROM</strong> — which table(s) to read from</li>
+        <li><strong>WHERE</strong> — filter rows (before grouping)</li>
+        <li><strong>GROUP BY</strong> — group rows with same values</li>
+        <li><strong>HAVING</strong> — filter groups (after grouping)</li>
+        <li><strong>SELECT</strong> — choose columns to return</li>
+        <li><strong>ORDER BY</strong> — sort the result</li>
+        <li><strong>LIMIT / OFFSET</strong> — pagination</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ WRITTEN ORDER ≠ EXECUTION ORDER</span>You write SELECT first, but the DB evaluates FROM first, then WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. This is why you can't use a SELECT alias in the WHERE clause — the alias doesn't exist yet when WHERE is evaluated!</div>
+      <h3>🔎 WHERE OPERATORS</h3>
+      <ul>
+        <li><strong>Comparison</strong>: =, !=, &lt;, &gt;, &lt;=, &gt;=</li>
+        <li><strong>Range</strong>: <code>BETWEEN 10 AND 20</code></li>
+        <li><strong>List</strong>: <code>IN ('CS', 'IT', 'EC')</code></li>
+        <li><strong>Pattern</strong>: <code>LIKE 'A%'</code> (starts with A), <code>LIKE '%@gmail%'</code></li>
+        <li><strong>Null check</strong>: <code>IS NULL</code>, <code>IS NOT NULL</code></li>
+        <li><strong>Logic</strong>: <code>AND</code>, <code>OR</code>, <code>NOT</code></li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 LIKE WILDCARDS</span>
+        <strong>%</strong> matches any sequence of characters (zero or more). 
+        <strong>_</strong> matches exactly one character. 
+        <code>'A%'</code> = starts with A. <code>'%@gmail.com'</code> = Gmail addresses. <code>'_3%'</code> = second char is 3.
+      </div>
+      <h3>📌 DISTINCT & ALIASES</h3>
+      <p><code>SELECT DISTINCT</code> removes duplicate rows. Column aliases (<code>AS</code>) rename output columns. Table aliases shorten JOIN syntax:</p>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute("""CREATE TABLE emp(
+    id INT PRIMARY KEY, name TEXT, dept TEXT,
+    salary REAL, city TEXT, email TEXT)""")
+cur.executemany("INSERT INTO emp VALUES(?,?,?,?,?,?)",[
+    (1,'Arjun Sharma','CS',75000,'Delhi','arjun@co.in'),
+    (2,'Priya Patel','CS',85000,'Mumbai','priya@gmail.com'),
+    (3,'Shaurya Singh','CS',90000,'Delhi','shaurya@co.in'),
+    (4,'Meera Iyer','IT',78000,'Bangalore','meera@co.in'),
+    (5,'Ravi Kumar','IT',65000,'Delhi','ravi@gmail.com'),
+    (6,'Sonal Gupta','HR',60000,'Mumbai','sonal@co.in'),
+    (7,'Amit Joshi','HR',55000,'Pune',None),
+    (8,'Kavya Nair','CS',92000,'Bangalore','kavya@co.in'),
+])
+
+print("=== SELECT & WHERE MASTERY ===\n")
+
+# Basic SELECT *
+print("All CS employees:")
+for r in cur.execute("SELECT * FROM emp WHERE dept='CS' ORDER BY salary DESC"):
+    print(f"  {r}")
+
+# SELECT specific columns + aliases
+print("\nName and salary with aliases:")
+for r in cur.execute("""
+    SELECT name AS employee_name,
+           salary AS annual_salary,
+           salary/12 AS monthly_salary
+    FROM emp ORDER BY salary DESC LIMIT 3
+"""):
+    print(f"  {r[0]:18} Annual:{r[1]:8.0f}  Monthly:{r[2]:7.1f}")
+
+# WHERE with multiple conditions
+print("\nCS or IT employees earning > 75000 in Delhi or Bangalore:")
+for r in cur.execute("""
+    SELECT name, dept, salary, city FROM emp
+    WHERE dept IN ('CS','IT')
+      AND salary > 75000
+      AND city IN ('Delhi','Bangalore')
+"""):
+    print(f"  {r}")
+
+# LIKE pattern matching
+print("\nGmail users:")
+for r in cur.execute("SELECT name, email FROM emp WHERE email LIKE '%@gmail.com'"):
+    print(f"  {r}")
+
+# BETWEEN
+print("\nSalary between 65000 and 80000:")
+for r in cur.execute("SELECT name, salary FROM emp WHERE salary BETWEEN 65000 AND 80000"):
+    print(f"  {r}")
+
+# IS NULL
+print("\nEmployees with no email:")
+for r in cur.execute("SELECT name, dept FROM emp WHERE email IS NULL"):
+    print(f"  {r}")
+
+# DISTINCT
+print("\nDistinct cities:", [r[0] for r in cur.execute("SELECT DISTINCT city FROM emp ORDER BY city")])
+print("Distinct depts:", [r[0] for r in cur.execute("SELECT DISTINCT dept FROM emp ORDER BY dept")])
+
+conn.close()`,
+                zenoHint: "SELECT is the most powerful word in SQL! The execution order insight is critical: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→LIMIT. This explains why aliases don't work in WHERE (alias is created in SELECT, but WHERE runs before SELECT!). LIKE with % is your pattern wizard — it can find emails, partial names, anything. Master SELECT and you've mastered 60% of SQL! 🔍",
+                tips: ["Execution order: FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→LIMIT.", "LIKE '%text%' is slow on large tables — use full-text search (FTS) or indexes for production.", "NULL is not zero or empty string. Use IS NULL / IS NOT NULL, not = NULL (always false)!"]
+            },
+
+            // ── MODULE II ────────────────────────────────────────────
+            {
+                id: 8, title: "ORDER BY & GROUP BY", emoji: "📊", dur: "14 min", mod: "Module II — SQL Basics", modNum: 2,
+                theory: `
+      <p><strong>ORDER BY</strong> sorts results and <strong>GROUP BY</strong> aggregates them. Together with aggregate functions (COUNT, SUM, AVG, MAX, MIN), they transform raw data into meaningful insights.</p>
+      <h3>📈 ORDER BY</h3>
+      <p>Sorts the result set. Must be the last clause (except LIMIT):</p>
+      <ul>
+        <li><code>ORDER BY col ASC</code> — ascending (default), A→Z, 0→9</li>
+        <li><code>ORDER BY col DESC</code> — descending, Z→A, 9→0</li>
+        <li><code>ORDER BY col1 ASC, col2 DESC</code> — multi-column sort</li>
+        <li><code>ORDER BY 2</code> — sort by 2nd column (avoid in production!)</li>
+      </ul>
+      <h3>🗃️ GROUP BY + AGGREGATE FUNCTIONS</h3>
+      <p><code>GROUP BY</code> collapses rows with the same value into a single row. Every column in SELECT must either be in GROUP BY or wrapped in an aggregate function:</p>
+      <ul>
+        <li><code>COUNT(*)</code> — count all rows in the group</li>
+        <li><code>COUNT(col)</code> — count non-NULL values</li>
+        <li><code>SUM(col)</code> — total of numeric values</li>
+        <li><code>AVG(col)</code> — arithmetic mean</li>
+        <li><code>MAX(col)</code> — largest value</li>
+        <li><code>MIN(col)</code> — smallest value</li>
+        <li><code>GROUP_CONCAT(col)</code> — concatenate strings (SQLite)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 WHERE vs HAVING</span>
+        <strong>WHERE</strong> filters individual rows BEFORE grouping.
+        <strong>HAVING</strong> filters groups AFTER aggregation.
+        Rule: can't use aggregate functions in WHERE — use HAVING!
+      </div>
+      <div class="tip-box info"><span class="tip-label">💡 WINDOW FUNCTIONS</span>Advanced SQL has window functions (ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD) that perform calculations across related rows without collapsing them. Essential for analytics queries in PostgreSQL/MySQL 8+!</div>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute("""CREATE TABLE sales(
+    id INT, rep TEXT, region TEXT,
+    product TEXT, amount REAL, month INT)""")
+cur.executemany("INSERT INTO sales VALUES(?,?,?,?,?,?)",[
+    (1,'Arjun','North','DBMS Book',2500,1),
+    (2,'Arjun','North','Python Guide',1800,1),
+    (3,'Priya','South','DBMS Book',3000,1),
+    (4,'Priya','South','AI Textbook',4500,2),
+    (5,'Shaurya','East','Python Guide',2200,1),
+    (6,'Shaurya','East','DBMS Book',2800,2),
+    (7,'Meera','West','AI Textbook',3500,2),
+    (8,'Meera','West','Python Guide',1900,2),
+    (9,'Arjun','North','AI Textbook',4000,2),
+    (10,'Ravi','South','Python Guide',2100,3),
+])
+
+print("=== ORDER BY & GROUP BY ===\n")
+
+# ORDER BY — sort by amount
+print("Top 5 sales by amount:")
+for r in cur.execute("""
+    SELECT rep, product, amount FROM sales
+    ORDER BY amount DESC LIMIT 5
+"""):
+    print(f"  {r[0]:10} | {r[1]:15} | ₹{r[2]:,.0f}")
+
+# GROUP BY — sales by rep
+print("\nTotal sales per rep:")
+for r in cur.execute("""
+    SELECT rep,
+           COUNT(*)        AS num_sales,
+           SUM(amount)     AS total,
+           AVG(amount)     AS avg_sale,
+           MAX(amount)     AS best_sale
+    FROM sales
+    GROUP BY rep
+    ORDER BY total DESC
+"""):
+    print(f"  {r[0]:10} | sales:{r[1]} | total:₹{r[2]:,.0f} | avg:₹{r[3]:,.0f} | best:₹{r[4]:,.0f}")
+
+# GROUP BY multiple columns
+print("\nSales by region & month:")
+for r in cur.execute("""
+    SELECT region, month, SUM(amount) AS revenue
+    FROM sales
+    GROUP BY region, month
+    ORDER BY region, month
+"""):
+    print(f"  {r[0]:6} | Month {r[1]} | ₹{r[2]:,.0f}")
+
+# HAVING — filter groups
+print("\nReps with total > ₹6000:")
+for r in cur.execute("""
+    SELECT rep, SUM(amount) AS total
+    FROM sales
+    GROUP BY rep
+    HAVING total > 6000
+    ORDER BY total DESC
+"""):
+    print(f"  {r[0]:10} | ₹{r[1]:,.0f}")
+
+# GROUP_CONCAT
+print("\nProducts sold per rep:")
+for r in cur.execute("""
+    SELECT rep, GROUP_CONCAT(DISTINCT product, ', ') AS products
+    FROM sales GROUP BY rep ORDER BY rep
+"""):
+    print(f"  {r[0]:10}: {r[1]}")
+
+conn.close()`,
+                zenoHint: "GROUP BY is the reporting wizard of SQL! The WHERE vs HAVING rule is tested in every DBMS exam: WHERE filters rows (before grouping), HAVING filters groups (after grouping). Here's the mnemonic: HAVING is for aggregate conditions (WHERE COUNT(*) > 5 is WRONG — use HAVING COUNT(*) > 5). Once you can write GROUP BY + HAVING queries, you can build entire analytics dashboards! 📊",
+                tips: ["WHERE runs before GROUP BY; HAVING runs after. Never use aggregates in WHERE!", "COUNT(*) counts all rows including NULLs. COUNT(col) skips NULLs. Know the difference!", "ORDER BY can reference column aliases defined in SELECT — it runs after SELECT!"]
+            },
+
+            // ── MODULE III: ADVANCED SQL ────────────────────────────
+            {
+                id: 9, title: "JOINs — INNER, LEFT, RIGHT", emoji: "🔀", dur: "22 min", mod: "Module III — Advanced SQL", modNum: 3,
+                theory: `
+      <p><strong>JOINs</strong> are the heart of relational databases — they combine data from multiple tables using related columns. Mastering JOINs is the single most important SQL skill for interviews and production work.</p>
+      <h3>🔀 TYPES OF JOINs</h3>
+      <ul>
+        <li><strong>INNER JOIN</strong> — only rows that match in BOTH tables. Most common!</li>
+        <li><strong>LEFT JOIN (LEFT OUTER)</strong> — all rows from left table + matching from right (NULL if no match)</li>
+        <li><strong>RIGHT JOIN (RIGHT OUTER)</strong> — all rows from right table + matching from left</li>
+        <li><strong>FULL OUTER JOIN</strong> — all rows from both tables (NULL where no match)</li>
+        <li><strong>CROSS JOIN</strong> — every row × every row (Cartesian product). Use rarely!</li>
+        <li><strong>SELF JOIN</strong> — table joined with itself (e.g., employee-manager hierarchy)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🎯 VISUAL GUIDE</span>
+        Think of two circles (Venn diagram):
+        INNER JOIN = the intersection (middle only).
+        LEFT JOIN = entire left circle + intersection.
+        RIGHT JOIN = entire right circle + intersection.
+        FULL OUTER = both circles entirely.
+      </div>
+      <h3>📝 JOIN SYNTAX</h3>
+      <p>Always specify the ON condition. Use table aliases to shorten queries. Chain multiple JOINs for complex queries:</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ JOIN WITHOUT ON = CROSS JOIN</span><code>SELECT * FROM A, B</code> (old syntax) or <code>FROM A CROSS JOIN B</code> creates a Cartesian product — every combination of rows! For A(100 rows) × B(100 rows) = 10,000 rows. Always specify ON!</div>
+      <h3>🔎 FILTERING JOINs</h3>
+      <p>Put filtering conditions for the main results in WHERE. Put join conditions and outer-join-preserving filters in ON. The placement matters for LEFT/RIGHT JOINs:</p>
+      <div class="tip-box info"><span class="tip-label">💡 SELF JOIN USE CASE</span>Employee table with manager_id (FK to emp_id): <code>SELECT e.name, m.name as manager FROM emp e LEFT JOIN emp m ON e.manager_id = m.emp_id</code>. This is how org charts are stored and queried!</div>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+
+cur.execute("CREATE TABLE dept(did INT PRIMARY KEY, dname TEXT, budget REAL)")
+cur.execute("""CREATE TABLE emp(
+    eid INT PRIMARY KEY, name TEXT,
+    dept_id INT, salary REAL, manager_id INT)""")
+
+cur.executemany("INSERT INTO dept VALUES(?,?,?)",[
+    (1,'Engineering',500000),(2,'Marketing',300000),
+    (3,'Research',400000),(4,'HR',200000),
+])
+cur.executemany("INSERT INTO emp VALUES(?,?,?,?,?)",[
+    (1,'Arjun',1,75000,3),(2,'Priya',1,85000,3),
+    (3,'Shaurya',3,120000,None),(4,'Meera',2,78000,5),
+    (5,'Ravi',2,95000,None),(6,'Sonal',None,65000,3),
+    (7,'Ghost',99,60000,None),  # dept 99 doesn't exist!
+])
+
+print("=== ALL JOIN TYPES ===\n")
+
+# ── INNER JOIN — only matched rows ──
+print("INNER JOIN (matched employees only):")
+for r in cur.execute("""
+    SELECT e.name, d.dname, e.salary
+    FROM emp e INNER JOIN dept d ON e.dept_id = d.did
+    ORDER BY e.salary DESC
+"""):
+    print(f"  {r[0]:12} | {r[1]:14} | ₹{r[2]:,}")
+print(f"  → {cur.rowcount} rows (Sonal & Ghost excluded — no valid dept)")
+
+# ── LEFT JOIN — all employees, even unmatched ──
+print("\nLEFT JOIN (all employees):")
+for r in cur.execute("""
+    SELECT e.name, COALESCE(d.dname,'[NO DEPT]') AS dept
+    FROM emp e LEFT JOIN dept d ON e.dept_id = d.did
+"""):
+    print(f"  {r[0]:12} | {r[1]}")
+
+# ── RIGHT JOIN (simulated) — all departments ──
+print("\nAll departments (even empty ones):")
+for r in cur.execute("""
+    SELECT COALESCE(e.name,'[NO EMPLOYEE]') AS emp,
+           d.dname, d.budget
+    FROM emp e RIGHT JOIN dept d ON e.dept_id = d.did
+    ORDER BY d.did
+"""):
+    print(f"  {r[0]:18} | {r[1]:14} | ₹{r[2]:,.0f}")
+
+# ── SELF JOIN — employee manager hierarchy ──
+print("\nSELF JOIN — Employee & Manager:")
+for r in cur.execute("""
+    SELECT e.name AS employee,
+           COALESCE(m.name,'[CEO]') AS manager
+    FROM emp e LEFT JOIN emp m ON e.manager_id = m.eid
+    ORDER BY e.name
+"""):
+    print(f"  {r[0]:12} reports to → {r[1]}")
+
+# ── Multi-table JOIN ──
+print("\nMulti-JOIN: Employee + Dept + Manager dept:")
+for r in cur.execute("""
+    SELECT e.name, d.dname, m.name AS mgr_name
+    FROM emp e
+    JOIN dept d ON e.dept_id = d.did
+    LEFT JOIN emp m ON e.manager_id = m.eid
+    ORDER BY e.name
+"""):
+    print(f"  {r[0]:12} | {r[1]:14} | mgr:{r[2] or 'none'}")
+
+conn.close()`,
+                zenoHint: "JOINs are where relational databases earn their power! INNER JOIN is the 90% use case — 'give me matching data from both tables'. LEFT JOIN is your safety net — 'give me everything from the left even if nothing matches on the right'. The self-join trick is mind-bending: the SAME table appears twice with different aliases, letting you model parent-child relationships! Master JOINs and you master the relational model! 🔀",
+                tips: ["INNER JOIN = rows matching in both tables. LEFT JOIN = all left rows + nulls for unmatched right.", "Use LEFT JOIN to find rows with NO match: WHERE right_table.id IS NULL after the join!", "Self JOIN is how you query hierarchical data (managers, categories, org charts) in SQL."]
+            },
+
+            // ── MODULE III ────────────────────────────────────────────
+            {
+                id: 10, title: "Subqueries", emoji: "📦", dur: "18 min", mod: "Module III — Advanced SQL", modNum: 3,
+                theory: `
+      <p>A <strong>subquery</strong> (or nested query) is a SELECT inside another SQL statement. They make complex queries possible by breaking them into logical steps.</p>
+      <h3>📦 TYPES OF SUBQUERIES</h3>
+      <ul>
+        <li><strong>Scalar subquery</strong> — returns exactly one value. Can be used anywhere a single value is expected.</li>
+        <li><strong>Row subquery</strong> — returns one row with multiple columns.</li>
+        <li><strong>Table subquery</strong> — returns multiple rows and columns. Used in FROM clause as a derived table.</li>
+        <li><strong>Correlated subquery</strong> — references outer query. Runs once per outer row (can be slow!).</li>
+      </ul>
+      <h3>📍 WHERE TO USE SUBQUERIES</h3>
+      <ul>
+        <li><strong>In WHERE</strong>: <code>WHERE salary > (SELECT AVG(salary) FROM emp)</code></li>
+        <li><strong>In FROM</strong>: <code>FROM (SELECT ...) AS subq</code> — "derived table"</li>
+        <li><strong>In SELECT</strong>: <code>SELECT name, (SELECT COUNT(*) FROM ...) AS count</code></li>
+        <li><strong>In HAVING</strong>: <code>HAVING SUM(amt) > (SELECT AVG(SUM(amt)) ...)</code></li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 IN vs EXISTS vs JOIN</span>
+        <strong>IN</strong>: <code>WHERE id IN (SELECT id FROM ...)</code> — works for small subquery results.
+        <strong>EXISTS</strong>: <code>WHERE EXISTS (SELECT 1 FROM ... WHERE ...)</code> — stops at first match, fast for large datasets.
+        <strong>JOIN</strong>: usually fastest when you need columns from both tables.
+      </div>
+      <h3>🔄 CORRELATED SUBQUERY</h3>
+      <p>The subquery references a column from the outer query. It's re-evaluated for each row of the outer query — powerful but potentially slow:</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ PERFORMANCE WARNING</span>Correlated subqueries run N times (once per outer row). For large tables, rewrite as a JOIN or use window functions. The query optimizer sometimes converts them automatically, but don't rely on it!</div>
+      <h3>💡 CTEs (Common Table Expressions)</h3>
+      <p><code>WITH cte AS (SELECT ...) SELECT * FROM cte</code> — named subqueries that make complex SQL readable. Can be recursive for hierarchical queries!</p>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute("CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary REAL, mgr_id INT)")
+cur.executemany("INSERT INTO emp VALUES(?,?,?,?,?)",[
+    (1,'Arjun','CS',75000,3),(2,'Priya','CS',85000,3),
+    (3,'Shaurya','CS',120000,None),(4,'Meera','IT',78000,5),
+    (5,'Ravi','IT',95000,None),(6,'Sonal','HR',62000,3),
+    (7,'Amit','HR',58000,3),(8,'Kavya','CS',92000,3),
+])
+
+print("=== SUBQUERY MASTERY ===\n")
+
+# ── SCALAR SUBQUERY in WHERE ──
+print("Employees earning above average salary:")
+for r in cur.execute("""
+    SELECT name, dept, salary
+    FROM emp
+    WHERE salary > (SELECT AVG(salary) FROM emp)
+    ORDER BY salary DESC
+"""):
+    print(f"  {r[0]:10} | {r[1]} | ₹{r[2]:,.0f}")
+
+avg = cur.execute("SELECT AVG(salary) FROM emp").fetchone()[0]
+print(f"  (avg = ₹{avg:,.0f})")
+
+# ── IN subquery ──
+print("\nCS department highest earners (above dept avg):")
+for r in cur.execute("""
+    SELECT name, salary FROM emp
+    WHERE dept = 'CS'
+      AND salary > (SELECT AVG(salary) FROM emp WHERE dept='CS')
+"""):
+    print(f"  {r}")
+
+# ── EXISTS ──
+print("\nDepts with at least one employee earning > 80000 (EXISTS):")
+for r in cur.execute("""
+    SELECT DISTINCT e1.dept FROM emp e1
+    WHERE EXISTS (
+        SELECT 1 FROM emp e2
+        WHERE e2.dept = e1.dept AND e2.salary > 80000
+    )
+"""):
+    print(f"  {r[0]}")
+
+# ── CORRELATED SUBQUERY ──
+print("\nEach employee vs their dept average:")
+for r in cur.execute("""
+    SELECT e.name, e.dept, e.salary,
+           ROUND((SELECT AVG(salary) FROM emp d WHERE d.dept=e.dept), 0) AS dept_avg
+    FROM emp e ORDER BY e.dept, e.salary DESC
+"""):
+    diff = r[2]-r[3]; sign='+'if diff>=0 else''
+    print(f"  {r[0]:10}|{r[1]:3}|₹{r[2]:,}|dept_avg:₹{r[3]:,}|({sign}₹{diff:.0f})")
+
+# ── CTE (Common Table Expression) ──
+print("\nCTE: Dept stats + top earner per dept:")
+for r in cur.execute("""
+    WITH dept_stats AS (
+        SELECT dept,
+               AVG(salary) AS avg_sal,
+               MAX(salary) AS max_sal,
+               COUNT(*)    AS headcount
+        FROM emp
+        GROUP BY dept
+    )
+    SELECT dept, ROUND(avg_sal,0), max_sal, headcount
+    FROM dept_stats
+    ORDER BY avg_sal DESC
+"""):
+    print(f"  {r[0]:3}| avg:₹{r[1]:,}| max:₹{r[2]:,}| count:{r[3]}")
+
+conn.close()`,
+                zenoHint: "Subqueries are the nested scrolls of SQL — answers within answers! The CTE (WITH clause) is the modern way to write complex queries — it's basically naming your subqueries, which makes the SQL readable and maintainable. The EXISTS vs IN performance difference matters for large tables: EXISTS stops at the first match, IN checks all values. For anything complex, reach for CTEs first! 📦",
+                tips: ["CTEs (WITH clause) make complex SQL readable — prefer them over nested subqueries!", "EXISTS is faster than IN for large subquery results because it short-circuits.", "Correlated subqueries run N times — often rewritable as a JOIN, which is usually faster."]
+            },
+
+            // ── MODULE III ─────────────────────────────────────────────
+            {
+                id: 11, title: "Aggregate Functions", emoji: "🧮", dur: "14 min", mod: "Module III — Advanced SQL", modNum: 3,
+                theory: `
+      <p><strong>Aggregate functions</strong> perform calculations on sets of rows and return a single value. They're the analytics engine of SQL — turning thousands of rows into meaningful numbers.</p>
+      <h3>🔢 CORE AGGREGATE FUNCTIONS</h3>
+      <table>
+        <tr><th>Function</th><th>Purpose</th><th>NULL handling</th></tr>
+        <tr><td><code>COUNT(*)</code></td><td>Count all rows</td><td>Includes NULLs</td></tr>
+        <tr><td><code>COUNT(col)</code></td><td>Count non-NULL values</td><td>Ignores NULLs</td></tr>
+        <tr><td><code>SUM(col)</code></td><td>Total of values</td><td>Ignores NULLs</td></tr>
+        <tr><td><code>AVG(col)</code></td><td>Arithmetic mean</td><td>Ignores NULLs</td></tr>
+        <tr><td><code>MAX(col)</code></td><td>Maximum value</td><td>Ignores NULLs</td></tr>
+        <tr><td><code>MIN(col)</code></td><td>Minimum value</td><td>Ignores NULLs</td></tr>
+      </table>
+      <div class="tip-box warn"><span class="tip-label">⚠️ AVG AND NULLS</span>AVG ignores NULLs! AVG(salary) with 3 rows [50000, 80000, NULL] = (50000+80000)/2 = 65000 — NOT 43333. If you want NULLs as zero: AVG(COALESCE(salary, 0)). Always know how your NULLs should be treated!</div>
+      <h3>🪟 WINDOW FUNCTIONS (Advanced)</h3>
+      <p>Window functions compute across related rows WITHOUT collapsing them into one:</p>
+      <ul>
+        <li><code>ROW_NUMBER() OVER (ORDER BY sal DESC)</code> — rank with no ties</li>
+        <li><code>RANK() OVER (...)</code> — rank with gaps on ties (1,1,3)</li>
+        <li><code>DENSE_RANK() OVER (...)</code> — rank without gaps (1,1,2)</li>
+        <li><code>LAG(col, 1) OVER (...)</code> — previous row's value</li>
+        <li><code>LEAD(col, 1) OVER (...)</code> — next row's value</li>
+        <li><code>SUM(col) OVER (PARTITION BY dept)</code> — running dept total</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 PARTITION BY</span>PARTITION BY divides rows into groups for window functions (like GROUP BY but doesn't collapse rows). <code>AVG(salary) OVER (PARTITION BY dept)</code> gives each employee their dept's average WITHOUT removing individual rows!</div>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute("CREATE TABLE sales(id INT, rep TEXT, month INT, region TEXT, amount REAL)")
+cur.executemany("INSERT INTO sales VALUES(?,?,?,?,?)",[
+    (1,'Arjun',1,'North',25000),(2,'Arjun',2,'North',32000),
+    (3,'Arjun',3,'North',28000),(4,'Priya',1,'South',35000),
+    (5,'Priya',2,'South',41000),(6,'Priya',3,'South',38000),
+    (7,'Shaurya',1,'East',29000),(8,'Shaurya',2,'East',27000),
+    (9,'Shaurya',3,'East',33000),(10,'Meera',1,'West',None),
+    (11,'Meera',2,'West',31000),(12,'Meera',3,'West',29000),
+])
+
+print("=== AGGREGATE FUNCTIONS ===\n")
+
+# Basic aggregates
+print("Overall stats:")
+for r in cur.execute("""
+    SELECT COUNT(*) as rows, COUNT(amount) as non_null,
+           ROUND(SUM(amount),0) as total,
+           ROUND(AVG(amount),0) as avg,
+           MAX(amount) as best, MIN(amount) as worst
+    FROM sales
+"""):
+    print(f"  Rows:{r[0]} | Non-null:{r[1]} | Total:₹{r[2]:,}")
+    print(f"  Avg:₹{r[3]:,} | Best:₹{r[4]:,} | Worst:₹{r[5]:,}")
+
+# GROUP BY with aggregates
+print("\nSales per rep:")
+for r in cur.execute("""
+    SELECT rep,
+           COUNT(*) as months, COUNT(amount) as recorded,
+           ROUND(SUM(COALESCE(amount,0)),0) as total,
+           ROUND(AVG(amount),0) as avg
+    FROM sales
+    GROUP BY rep ORDER BY total DESC
+"""):
+    print(f"  {r[0]:10}| months:{r[1]}| recorded:{r[2]}| ₹{r[3]:,}| avg:₹{r[4]:,}")
+
+# WINDOW FUNCTIONS (SQLite 3.25+)
+print("\nWindow Functions — rank + running total:")
+for r in cur.execute("""
+    SELECT rep, month, amount,
+           ROW_NUMBER() OVER (ORDER BY amount DESC) AS overall_rank,
+           RANK() OVER (PARTITION BY rep ORDER BY amount DESC) AS rep_rank,
+           ROUND(SUM(COALESCE(amount,0)) OVER (
+               PARTITION BY rep ORDER BY month
+           ),0) AS running_total
+    FROM sales
+    ORDER BY rep, month
+"""):
+    print(f"  {r[0]:10}|M{r[1]}|₹{str(r[2]):>8}|rank#{r[3]:2}|rep_rank#{r[4]}|running:₹{r[5]:,}")
+
+# LAG — month-over-month growth
+print("\nMoM growth per rep:")
+for r in cur.execute("""
+    SELECT rep, month, amount,
+           LAG(amount) OVER (PARTITION BY rep ORDER BY month) AS prev_month,
+           ROUND(amount - LAG(amount) OVER (PARTITION BY rep ORDER BY month),0) AS change
+    FROM sales WHERE amount IS NOT NULL
+    ORDER BY rep, month
+"""):
+    print(f"  {r[0]:10}|M{r[1]}|₹{r[2]:,}|prev:₹{str(r[3]):>6}|Δ:{'+' if r[4] and r[4]>0 else ''}₹{r[4] or 'N/A'}")
+
+conn.close()`,
+                zenoHint: "Aggregate functions transform rows into knowledge! The NULL trap with AVG is a classic interview question — AVG silently ignores NULLs, which can give you wrong averages. Window functions are the most powerful SQL feature you'll learn — PARTITION BY is like GROUP BY but keeps individual rows. ROW_NUMBER + PARTITION BY is how you find 'the top N per category' — the hardest SQL interview question! 🧮",
+                tips: ["COUNT(*) vs COUNT(col): always know which you need — they differ on NULL handling!", "COALESCE(value, 0) replaces NULL with 0 — use it when NULLs should be treated as zero.", "Window functions (PARTITION BY) = GROUP BY analytics without losing individual rows!"]
+            },
+
+            // ── MODULE III ─────────────────────────────────────────────
+            {
+                id: 12, title: "Views & Indexes", emoji: "🪟", dur: "16 min", mod: "Module III — Advanced SQL", modNum: 3,
+                theory: `
+      <p><strong>Views</strong> and <strong>Indexes</strong> are powerful database objects that improve usability and performance respectively. Views simplify complex queries; indexes accelerate them.</p>
+      <h3>🪟 VIEWS</h3>
+      <p>A view is a <strong>virtual table</strong> defined by a SELECT query. It doesn't store data — it's a saved query that you can reference like a table:</p>
+      <ul>
+        <li><strong>Simplify complex queries</strong> — hide JOINs and calculations behind a simple name</li>
+        <li><strong>Security</strong> — expose only specific columns/rows to certain users</li>
+        <li><strong>Abstraction</strong> — change underlying tables without breaking application queries</li>
+        <li><strong>Reusability</strong> — define once, query anywhere</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 MATERIALIZED VIEWS</span>Regular views are re-computed every query. <strong>Materialized views</strong> (PostgreSQL, Oracle) store the results physically and are periodically refreshed. Much faster for expensive aggregation queries. SQLite doesn't support them natively.</div>
+      <h3>⚡ INDEXES</h3>
+      <p>An index is a separate data structure that enables fast lookups without scanning the entire table. Like an index at the back of a textbook — you go directly to the page instead of reading every page:</p>
+      <ul>
+        <li><strong>B-Tree Index</strong> — most common. Good for =, &lt;, &gt;, BETWEEN, ORDER BY.</li>
+        <li><strong>Hash Index</strong> — only for exact equality (=). Very fast but limited.</li>
+        <li><strong>Full-Text Index</strong> — for text search (LIKE '%word%' style).</li>
+        <li><strong>Composite Index</strong> — index on multiple columns together.</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ INDEX TRADE-OFFS</span>Indexes speed up READ (SELECT) but slow down WRITE (INSERT/UPDATE/DELETE) because the index must be updated with each change. Don't index every column! Index columns used in WHERE, JOIN ON, and ORDER BY frequently. Primary Keys are indexed automatically.</div>
+      <h3>📋 INDEX BEST PRACTICES</h3>
+      <ul>
+        <li>Always index foreign keys (JOINs scan FKs constantly)</li>
+        <li>Index columns in frequent WHERE conditions</li>
+        <li>Composite index: put the most selective column first</li>
+        <li>Use EXPLAIN QUERY PLAN to see if indexes are being used</li>
+      </ul>
+    `,
+                code: `import sqlite3, time
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+
+print("=== VIEWS & INDEXES ===\n")
+
+# Create base tables
+cur.execute("""CREATE TABLE orders(
+    order_id INT PRIMARY KEY, customer_id INT,
+    product TEXT, amount REAL, status TEXT, date TEXT)""")
+cur.execute("""CREATE TABLE customers(
+    cust_id INT PRIMARY KEY, name TEXT,
+    city TEXT, tier TEXT)""")
+
+# Insert test data
+import random
+cities = ['Delhi','Mumbai','Bangalore','Chennai','Pune']
+tiers = ['Gold','Silver','Bronze']
+for i in range(1, 51):
+    cur.execute("INSERT INTO customers VALUES(?,?,?,?)",
+        (i,f'Customer_{i}',random.choice(cities),random.choice(tiers)))
+statuses = ['completed','pending','cancelled']
+for i in range(1, 201):
+    cur.execute("INSERT INTO orders VALUES(?,?,?,?,?,?)",
+        (i, random.randint(1,50), f'Product_{random.randint(1,10)}',
+         round(random.uniform(100,5000),2),
+         random.choice(statuses), f'2024-{random.randint(1,12):02d}-{random.randint(1,28):02d}'))
+
+# ── VIEWS ──
+cur.execute("""
+CREATE VIEW vw_customer_summary AS
+    SELECT c.cust_id, c.name, c.city, c.tier,
+           COUNT(o.order_id)       AS total_orders,
+           ROUND(SUM(o.amount),2)  AS total_spent,
+           ROUND(AVG(o.amount),2)  AS avg_order
+    FROM customers c
+    LEFT JOIN orders o ON c.cust_id = o.customer_id
+                       AND o.status = 'completed'
+    GROUP BY c.cust_id, c.name, c.city, c.tier
+""")
+print("✅ VIEW created: vw_customer_summary")
+
+cur.execute("""
+CREATE VIEW vw_top_customers AS
+    SELECT * FROM vw_customer_summary
+    WHERE total_spent > 5000
+    ORDER BY total_spent DESC
+""")
+print("✅ VIEW created: vw_top_customers")
+
+print("\nTop 5 from vw_top_customers:")
+for r in cur.execute("SELECT name, city, tier, total_orders, total_spent FROM vw_top_customers LIMIT 5"):
+    print(f"  {r[0]:15}|{r[1]:12}|{r[2]:7}|orders:{r[3]}|₹{r[4]:,.2f}")
+
+# ── INDEXES ──
+# Time a query WITHOUT index
+t1 = time.time()
+cur.execute("SELECT COUNT(*) FROM orders WHERE status='completed'").fetchone()
+t_no_idx = time.time() - t1
+
+# Create index
+cur.execute("CREATE INDEX idx_orders_status ON orders(status)")
+print("\n✅ INDEX created: idx_orders_status")
+
+# Time WITH index
+t2 = time.time()
+cur.execute("SELECT COUNT(*) FROM orders WHERE status='completed'").fetchone()
+t_idx = time.time() - t2
+
+print(f"\nQuery time without index: {t_no_idx*1000:.3f}ms")
+print(f"Query time with index:    {t_idx*1000:.3f}ms")
+
+# Composite index
+cur.execute("CREATE INDEX idx_orders_cust_status ON orders(customer_id, status)")
+print("✅ COMPOSITE INDEX created: (customer_id, status)")
+
+# EXPLAIN QUERY PLAN
+print("\nEXPLAIN QUERY PLAN:")
+for r in cur.execute("EXPLAIN QUERY PLAN SELECT * FROM orders WHERE status='completed' AND customer_id=5"):
+    print(f"  {r}")
+
+# List all indexes
+print("\nAll indexes in DB:")
+for r in cur.execute("SELECT name, tbl_name FROM sqlite_master WHERE type='index'"):
+    print(f"  {r[0]} → {r[1]}")
+
+conn.close()`,
+                zenoHint: "Views are the architect's blueprints made reusable — define a complex JOIN once as a view, and every developer on your team can query it simply. Indexes are the magical ledgers that make SELECT fast — instead of reading 1 million rows to find 10, the DB jumps straight to them! The index trade-off is real: every index you add slows down writes slightly. Index wisely: WHERE columns, FK columns, and ORDER BY columns! 🪟",
+                tips: ["Views don't store data — they're saved SELECT statements executed fresh each time.", "Primary keys are automatically indexed. Always manually index foreign keys!", "EXPLAIN QUERY PLAN shows if your index is being used. If you see 'SCAN TABLE', add an index!"]
+            },
+
+            // ── MODULE IV: NORMALIZATION ──────────────────────────────
+            {
+                id: 13, title: "1NF, 2NF, 3NF", emoji: "📏", dur: "20 min", mod: "Module IV — Normalization", modNum: 4,
+                theory: `
+      <p><strong>Normalization</strong> is the process of organizing a database to reduce <strong>data redundancy</strong> and improve <strong>data integrity</strong>. Each normal form adds stronger constraints. Think of it as archaeology — carefully separating artifacts into the right containers!</p>
+      <h3>🚨 PROBLEMS WITHOUT NORMALIZATION</h3>
+      <ul>
+        <li><strong>Insertion Anomaly</strong> — can't add a course without a student</li>
+        <li><strong>Update Anomaly</strong> — changing a professor's name in one row but not others</li>
+        <li><strong>Deletion Anomaly</strong> — deleting a student accidentally deletes course info</li>
+      </ul>
+      <h3>📋 FIRST NORMAL FORM (1NF)</h3>
+      <p>A table is in 1NF if:</p>
+      <ul>
+        <li>Each column contains <strong>atomic</strong> (indivisible) values</li>
+        <li>Each column contains values of a <strong>single type</strong></li>
+        <li>Each row is <strong>uniquely identifiable</strong> (has a primary key)</li>
+        <li><strong>No repeating groups</strong> — no arrays or lists in a column</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ 1NF VIOLATION EXAMPLE</span>Student(id, name, courses) where courses = "DBMS, Python, Graph" — violates 1NF! Each cell must have one value. Fix: separate Enrollment table with one row per (student, course).</div>
+      <h3>📋 SECOND NORMAL FORM (2NF)</h3>
+      <p>A table is in 2NF if it's in 1NF AND every non-key attribute is <strong>fully functionally dependent</strong> on the entire primary key (no partial dependency):</p>
+      <ul>
+        <li>Only applies to tables with <strong>composite primary keys</strong></li>
+        <li>If a non-key attribute depends on only PART of the PK → partial dependency → violates 2NF</li>
+        <li>Fix: move partially dependent attributes to a separate table</li>
+      </ul>
+      <h3>📋 THIRD NORMAL FORM (3NF)</h3>
+      <p>A table is in 3NF if it's in 2NF AND there are no <strong>transitive dependencies</strong> — no non-key attribute depends on another non-key attribute:</p>
+      <ul>
+        <li>If A → B → C (transitive), and A is PK, B is non-key: B→C violates 3NF</li>
+        <li>Fix: move B and C to a separate table with B as PK</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 DEPENDENCY: A → B</span>Functional dependency A → B means knowing A uniquely determines B. Student_ID → Student_Name (knowing ID gives exactly one name). This is the mathematical foundation of normalization!</div>
+    `,
+                code: `import sqlite3
+
+# ════════════════════════════════════
+# NORMALIZATION JOURNEY: 0NF → 3NF
+# ════════════════════════════════════
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+
+print("=== NORMALIZATION DEMO ===\n")
+
+# ── UNNORMALIZED (0NF) — violation of everything ──
+print("❌ UNNORMALIZED TABLE (0NF):")
+print("  ┌─────────┬──────────┬──────────────────────────┬────────────────┐")
+print("  │ enr_id  │ student  │ courses (multi-value!)    │ prof (partial) │")
+print("  ├─────────┼──────────┼──────────────────────────┼────────────────┤")
+print("  │ 1       │ Arjun    │ DBMS,Python,Graph         │ Dr.A,Dr.B,Dr.C │")
+print("  │ 2       │ Priya    │ DBMS,AI                   │ Dr.A,Dr.D      │")
+print("  └─────────┴──────────┴──────────────────────────┴────────────────┘")
+print("  Problems: multi-valued columns, no atomicity\n")
+
+# ── 1NF: Atomic values, no repeating groups ──
+print("✅ AFTER 1NF (atomic values):")
+cur.execute("""CREATE TABLE nf1_enrollment(
+    enr_id INT, student_id INT, student_name TEXT,
+    student_city TEXT,   -- partial dep on student_id only!
+    course_id TEXT, course_name TEXT,  -- partial dep on course_id only!
+    professor TEXT,
+    grade TEXT,
+    PRIMARY KEY(enr_id)
+)""")
+cur.executemany("INSERT INTO nf1_enrollment VALUES(?,?,?,?,?,?,?,?)",[
+    (1,101,'Arjun','Delhi','CS301','DBMS','Dr.Mehta','A'),
+    (2,101,'Arjun','Delhi','CS302','Python','Dr.Sharma','A+'),
+    (3,102,'Priya','Mumbai','CS301','DBMS','Dr.Mehta','A+'),
+    (4,102,'Priya','Mumbai','CS303','AI','Dr.Nair','B+'),
+])
+for r in cur.execute("SELECT * FROM nf1_enrollment"):
+    print(f"  {r}")
+print("  Still has PARTIAL DEPENDENCIES → violates 2NF!\n")
+
+# ── 2NF: Remove partial dependencies ──
+# Composite PK: (student_id, course_id)
+# student_name, student_city depend only on student_id → partial!
+# course_name, professor depend only on course_id → partial!
+print("✅ AFTER 2NF (remove partial dependencies):")
+cur.execute("CREATE TABLE students_2nf(sid INT PRIMARY KEY, name TEXT, city TEXT)")
+cur.execute("CREATE TABLE courses_2nf(cid TEXT PRIMARY KEY, title TEXT, professor TEXT)")
+cur.execute("""CREATE TABLE enrollment_2nf(
+    sid INT, cid TEXT, grade TEXT,
+    PRIMARY KEY(sid, cid),
+    FOREIGN KEY(sid) REFERENCES students_2nf(sid),
+    FOREIGN KEY(cid) REFERENCES courses_2nf(cid)
+)""")
+cur.executemany("INSERT INTO students_2nf VALUES(?,?,?)",
+    [(101,'Arjun','Delhi'),(102,'Priya','Mumbai')])
+cur.executemany("INSERT INTO courses_2nf VALUES(?,?,?)",
+    [('CS301','DBMS','Dr.Mehta'),('CS302','Python','Dr.Sharma'),('CS303','AI','Dr.Nair')])
+cur.executemany("INSERT INTO enrollment_2nf VALUES(?,?,?)",
+    [(101,'CS301','A'),(101,'CS302','A+'),(102,'CS301','A+'),(102,'CS303','B+')])
+print("  students_2nf: (sid, name, city)")
+print("  courses_2nf:  (cid, title, professor)")
+print("  enrollment_2nf: (sid, cid, grade) ← only enrollment facts!")
+
+# But wait: what if professor → department? That's a transitive dependency!
+# ── 3NF: Remove transitive dependencies ──
+print("\n✅ AFTER 3NF (remove transitive dependencies):")
+print("  If professor → dept, then dept transitively depends on course through professor")
+print("  Solution: separate Professor table")
+cur.execute("CREATE TABLE professor_3nf(pid TEXT PRIMARY KEY, pname TEXT, dept TEXT)")
+cur.execute("""CREATE TABLE courses_3nf(
+    cid TEXT PRIMARY KEY, title TEXT,
+    pid TEXT,  -- FK to professor
+    FOREIGN KEY(pid) REFERENCES professor_3nf(pid)
+)""")
+cur.executemany("INSERT INTO professor_3nf VALUES(?,?,?)",
+    [('P1','Dr.Mehta','CS'),('P2','Dr.Sharma','CS'),('P3','Dr.Nair','AI')])
+cur.executemany("INSERT INTO courses_3nf VALUES(?,?,?)",
+    [('CS301','DBMS','P1'),('CS302','Python','P2'),('CS303','AI','P3')])
+print("  professor_3nf: (pid, pname, dept)  ← no transitive dep!")
+print("  courses_3nf:   (cid, title, pid)   ← pure course facts only!")
+print("  enrollment_2nf: unchanged (already 3NF)")
+
+# Final schema in 3NF
+print("\n🏆 FINAL 3NF SCHEMA (4 tables, no anomalies):")
+for t in ['students_2nf','professor_3nf','courses_3nf','enrollment_2nf']:
+    cols = [r[1] for r in cur.execute(f"PRAGMA table_info({t})")]
+    print(f"  {t}: {cols}")
+
+conn.close()`,
+                zenoHint: "Normalization is database archaeology — carefully separating facts into their right containers! 1NF: atomic values (no arrays in cells). 2NF: every non-key attribute depends on the WHOLE primary key (no partial deps). 3NF: no non-key attribute depends on another non-key attribute (no transitive deps). The golden rule: 'Every non-key attribute must depend on the key, the whole key, and nothing but the key!' 📏",
+                tips: ["1NF: atomic values. 2NF: no partial deps (composite key tables). 3NF: no transitive deps.", "Mnemonic: '1NF = atoms, 2NF = no partial, 3NF = nothing but the key.'", "Most production databases aim for 3NF. Over-normalization causes too many joins — balance!"]
+            },
+
+            // ── MODULE IV ─────────────────────────────────────────────
+            {
+                id: 14, title: "BCNF & 4NF", emoji: "🎯", dur: "18 min", mod: "Module IV — Normalization", modNum: 4,
+                theory: `
+      <p><strong>BCNF</strong> (Boyce-Codd Normal Form) is a stricter version of 3NF, and <strong>4NF</strong> handles multi-valued dependencies. These are advanced normal forms that eliminate edge cases 3NF misses.</p>
+      <h3>🎯 BOYCE-CODD NORMAL FORM (BCNF)</h3>
+      <p>A table is in BCNF if for every non-trivial functional dependency X → Y, X must be a <strong>superkey</strong>. BCNF differs from 3NF only when:</p>
+      <ul>
+        <li>The table has multiple candidate keys</li>
+        <li>At least two candidate keys overlap (share attributes)</li>
+        <li>A non-trivial dependency exists where the LHS is not a superkey</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">📐 3NF vs BCNF</span>Every BCNF relation is also 3NF, but not vice versa! BCNF is stricter. A 3NF table that's NOT in BCNF: a non-key attribute determines part of a candidate key. This is rare in practice but important for exams!</div>
+      <h3>🔄 BCNF DECOMPOSITION</h3>
+      <p>Example: <strong>Student(sid, course, teacher)</strong> where teacher → course (each teacher teaches one course) and (sid, course) is PK:</p>
+      <ul>
+        <li>teacher → course: teacher is NOT a superkey → violates BCNF!</li>
+        <li>Decompose into: Teacher(teacher, course) + Assignment(sid, teacher)</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ BCNF TRADE-OFF</span>BCNF decomposition may not be dependency-preserving — some functional dependencies may not be enforceable in the decomposed tables without a JOIN. 3NF decomposition always preserves dependencies. This is why real systems sometimes accept 3NF over BCNF!</div>
+      <h3>🌐 FOURTH NORMAL FORM (4NF)</h3>
+      <p>Handles <strong>multi-valued dependencies (MVD)</strong>. A table has an MVD X →→ Y if for each value of X, there's a set of Y values that's independent of all other attributes:</p>
+      <ul>
+        <li>Example: Employee(eid, skill, language) where skills and languages are independent</li>
+        <li>This forces artificial combinations: if Arjun knows Python AND speaks Hindi/English, you need 2×2=4 rows</li>
+        <li>4NF: decompose into Employee_Skills(eid, skill) + Employee_Languages(eid, language)</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 NORMAL FORM HIERARCHY</span>1NF ⊃ 2NF ⊃ 3NF ⊃ BCNF ⊃ 4NF ⊃ 5NF. Each is strictly stronger. In practice, 3NF or BCNF is the target. 4NF/5NF are academic and used in specialized scenarios.</div>
+    `,
+                code: `import sqlite3
+from itertools import product
+
+print("=== BCNF & 4NF NORMALIZATION ===\n")
+
+# ── BCNF VIOLATION EXAMPLE ──
+print("❌ BCNF VIOLATION:")
+print("  Table: StudentTeacher(sid, course, teacher)")
+print("  FDs: (sid, course) → teacher  (PK)")
+print("       teacher → course           (teacher teaches only ONE course)")
+print("  Problem: teacher → course, but 'teacher' alone is NOT a superkey!")
+print("  This is 3NF but NOT BCNF.\n")
+
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+
+# Original violated table
+cur.execute("CREATE TABLE ST_original(sid TEXT, course TEXT, teacher TEXT)")
+cur.executemany("INSERT INTO ST_original VALUES(?,?,?)",[
+    ('S1','DBMS','Dr.Mehta'),('S2','DBMS','Dr.Mehta'),
+    ('S1','Python','Dr.Sharma'),('S3','DBMS','Dr.Nair'),
+    ('S2','Python','Dr.Sharma'),
+])
+print("Original table (BCNF violation):")
+for r in cur.execute("SELECT * FROM ST_original ORDER BY sid"):
+    print(f"  {r}")
+print("  Update anomaly: if Dr.Mehta moves to Python, must update ALL their rows!\n")
+
+# ── BCNF DECOMPOSITION ──
+print("✅ BCNF DECOMPOSED:")
+cur.execute("CREATE TABLE Teacher_Course(teacher TEXT PRIMARY KEY, course TEXT)")
+cur.execute("CREATE TABLE Student_Teacher(sid TEXT, teacher TEXT, PRIMARY KEY(sid,teacher))")
+cur.executemany("INSERT INTO Teacher_Course VALUES(?,?)",
+    [('Dr.Mehta','DBMS'),('Dr.Sharma','Python'),('Dr.Nair','DBMS')])
+cur.executemany("INSERT INTO Student_Teacher VALUES(?,?)",
+    [('S1','Dr.Mehta'),('S1','Dr.Sharma'),
+     ('S2','Dr.Mehta'),('S2','Dr.Sharma'),('S3','Dr.Nair')])
+print("  Teacher_Course: (teacher PK, course)")
+for r in cur.execute("SELECT * FROM Teacher_Course"):
+    print(f"    {r}")
+print("  Student_Teacher: (sid, teacher) ← composite PK")
+for r in cur.execute("SELECT * FROM Student_Teacher ORDER BY sid"):
+    print(f"    {r}")
+print("  Now teacher → course is enforced in Teacher_Course table!\n")
+
+# ── 4NF: MULTI-VALUED DEPENDENCY ──
+print("❌ 4NF VIOLATION:")
+print("  Table: Employee(eid, skill, language)")
+print("  eid →→ skill  (MVD: independent of language)")
+print("  eid →→ language (MVD: independent of skill)")
+skills    = ['Python','SQL']
+languages = ['Hindi','English']
+emp_violations = list(product(['E1'],skills,languages))
+for row in emp_violations:
+    print(f"    {row}  ← artificial combo: 2skills×2langs=4 rows")
+print(f"  4 rows for E1 but only 2 skills and 2 languages — artificial join!\n")
+
+print("✅ 4NF DECOMPOSED:")
+cur.execute("CREATE TABLE Emp_Skills(eid TEXT, skill TEXT, PRIMARY KEY(eid,skill))")
+cur.execute("CREATE TABLE Emp_Languages(eid TEXT, lang TEXT, PRIMARY KEY(eid,lang))")
+cur.executemany("INSERT INTO Emp_Skills VALUES(?,?)",[('E1','Python'),('E1','SQL')])
+cur.executemany("INSERT INTO Emp_Languages VALUES(?,?)",[('E1','Hindi'),('E1','English')])
+print("  Emp_Skills: (eid, skill)")
+for r in cur.execute("SELECT * FROM Emp_Skills"): print(f"    {r}")
+print("  Emp_Languages: (eid, lang)")
+for r in cur.execute("SELECT * FROM Emp_Languages"): print(f"    {r}")
+print("  Now 2+2=4 rows total instead of 2×2=4 per employee!")
+
+conn.close()`,
+                zenoHint: "BCNF catches the sneaky cases 3NF misses — when a non-superkey attribute determines another attribute! The teacher→course example is classic: even though the composite key is (student, course), the fact that 'teacher determines course' creates anomalies. 4NF handles the even sneakier multi-valued dependency — when two independent facts are artificially combined in one table. Most exams test BCNF heavily! 🎯",
+                tips: ["BCNF: for every X→Y, X must be a superkey. Stricter than 3NF!", "BCNF decomposition may lose dependency preservation — sometimes 3NF is preferred!", "4NF splits multi-valued dependencies into separate tables — 2 facts in one table = 2 tables."]
+            },
+
+            // ── MODULE IV ─────────────────────────────────────────────
+            {
+                id: 15, title: "Functional Dependencies", emoji: "⚖️", dur: "16 min", mod: "Module IV — Normalization", modNum: 4,
+                theory: `
+      <p><strong>Functional Dependencies (FDs)</strong> are the mathematical foundation of normalization. An FD X → Y means knowing the value of X uniquely determines the value of Y in every instance of the relation.</p>
+      <h3>📐 FORMAL DEFINITION</h3>
+      <p>X → Y (X determines Y): for any two tuples t1 and t2 in relation R, if t1[X] = t2[X] then t1[Y] = t2[Y]. The values of X attributes uniquely identify the values of Y attributes:</p>
+      <ul>
+        <li>student_id → student_name (knowing ID gives exactly one name)</li>
+        <li>course_id → instructor (one course has one instructor — maybe!)</li>
+        <li>zip_code → city (one zip has one city)</li>
+        <li>city → zip_code is NOT valid (one city can have many zips!)</li>
+      </ul>
+      <h3>🔑 ARMSTRONG'S AXIOMS</h3>
+      <p>Complete and sound set of inference rules for deriving all FDs:</p>
+      <ul>
+        <li><strong>Reflexivity</strong>: if Y ⊆ X, then X → Y (a set determines any subset)</li>
+        <li><strong>Augmentation</strong>: if X → Y, then XZ → YZ (adding same attributes to both sides)</li>
+        <li><strong>Transitivity</strong>: if X → Y and Y → Z, then X → Z</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">➕ DERIVED RULES</span>
+        <strong>Union</strong>: if X→Y and X→Z, then X→YZ. 
+        <strong>Decomposition</strong>: if X→YZ, then X→Y and X→Z. 
+        <strong>Pseudotransitivity</strong>: if X→Y and WY→Z, then WX→Z.
+      </div>
+      <h3>🔒 CLOSURE OF ATTRIBUTE SETS</h3>
+      <p>The <strong>closure X⁺</strong> of attribute set X is all attributes that X functionally determines (directly and transitively). Used to find all candidate keys and verify if a decomposition is lossless:</p>
+      <div class="tip-box info"><span class="tip-label">💡 FINDING CANDIDATE KEYS</span>A set K is a candidate key if K⁺ = {all attributes} AND no proper subset of K has the same closure. The closure algorithm runs in polynomial time!</div>
+      <h3>🔍 MINIMAL COVER (CANONICAL COVER)</h3>
+      <p>A minimal set of FDs equivalent to the original (no redundancy). Used as basis for 3NF synthesis algorithm.</p>
+    `,
+                code: `# Functional Dependencies — Algorithms
+
+def compute_closure(attrs, fds):
+    """
+    Compute attribute closure X+ given FDs.
+    attrs: set of starting attributes
+    fds: list of (LHS_set, RHS_set) tuples
+    Returns: closure set
+    """
+    closure = set(attrs)
+    changed = True
+    while changed:
+        changed = False
+        for lhs, rhs in fds:
+            if lhs.issubset(closure):
+                new_attrs = rhs - closure
+                if new_attrs:
+                    closure |= new_attrs
+                    changed = True
+    return closure
+
+def find_candidate_keys(all_attrs, fds):
+    """Find all candidate keys using closure."""
+    from itertools import combinations
+    candidate_keys = []
+    
+    for size in range(1, len(all_attrs)+1):
+        for combo in combinations(sorted(all_attrs), size):
+            key_set = set(combo)
+            closure = compute_closure(key_set, fds)
+            
+            if closure == all_attrs:
+                # Check it's minimal (no proper subset is also a key)
+                is_minimal = True
+                for ck in candidate_keys:
+                    if ck.issubset(key_set):
+                        is_minimal = False
+                        break
+                if is_minimal:
+                    candidate_keys.append(key_set)
+    return candidate_keys
+
+def is_in_3nf(relation, all_attrs, fds, prime_attrs):
+    """Check if every FD satisfies 3NF."""
+    violations = []
+    for lhs, rhs in fds:
+        for attr in rhs:
+            if attr in lhs: continue  # Trivial FD
+            lhs_closure = compute_closure(lhs, fds)
+            is_superkey = (lhs_closure == all_attrs)
+            is_prime    = (attr in prime_attrs)
+            if not is_superkey and not is_prime:
+                violations.append((lhs, attr, '3NF VIOLATION'))
+    return violations
+
+# ── EXAMPLE 1: Student Enrollment ──
+print("=== FUNCTIONAL DEPENDENCY ANALYSIS ===\n")
+
+all_attrs = {'S', 'C', 'T', 'R', 'G'}
+# S=Student, C=Course, T=Teacher, R=Room, G=Grade
+fds = [
+    ({'S','C'}, {'G','T'}),   # (Student,Course) → Grade,Teacher
+    ({'T'},     {'C','R'}),   # Teacher → Course,Room
+    ({'R'},     {'T'}),       # Room → Teacher
+]
+
+print("Relation: SCTRG (Student, Course, Teacher, Room, Grade)")
+print(f"All attributes: {sorted(all_attrs)}\n")
+
+# Compute closures
+test_sets = [{'S','C'}, {'T'}, {'R'}, {'S','T'}, {'S','R'}]
+print("Attribute Closures:")
+for attrs in test_sets:
+    closure = compute_closure(attrs, fds)
+    print(f"  {sorted(attrs)}+ = {sorted(closure)}", end="")
+    if closure == all_attrs:
+        print(" ← SUPERKEY ✅", end="")
+    print()
+
+# Find candidate keys
+ckeys = find_candidate_keys(all_attrs, fds)
+print(f"\nCandidate Keys:")
+for ck in ckeys:
+    print(f"  {sorted(ck)}")
+
+prime_attrs = set().union(*[ck for ck in ckeys])
+print(f"Prime attributes: {sorted(prime_attrs)}")
+nonprime = all_attrs - prime_attrs
+print(f"Non-prime attributes: {sorted(nonprime)}")
+
+# Check normal forms
+violations = is_in_3nf(all_attrs, all_attrs, fds, prime_attrs)
+print(f"\n3NF violations: {violations if violations else 'NONE — already 3NF'}")
+
+# ── EXAMPLE 2: Armstrong's Axioms ──
+print("\n=== ARMSTRONG'S AXIOMS DEMO ===")
+fds2 = [({'A'}, {'B'}), ({'B'}, {'C'})]
+all2 = {'A','B','C','D'}
+print(f"FDs: A→B, B→C")
+print(f"A+ = {sorted(compute_closure({'A'}, fds2))} (transitivity: A→B→C)")
+print(f"AD+= {sorted(compute_closure({'A','D'}, fds2))} (augmentation)")
+print(f"B+ = {sorted(compute_closure({'B'}, fds2))}")`,
+                zenoHint: "Functional dependencies are the DNA of normalization! The closure algorithm is your most powerful tool — compute X+ (the closure of X) to find everything X determines. If X+ = all attributes, X is a superkey. If no proper subset of X gives full closure, X is a candidate key. Armstrong's axioms are the logical foundation — every FD derivation rule can be traced back to Reflexivity, Augmentation, and Transitivity! ⚖️",
+                tips: ["X → Y means: knowing X, you know Y. Test by: can two rows have same X but different Y?", "Compute closure X+ to find if X is a superkey: X+ = all attributes → yes!", "Minimal cover removes redundant FDs and redundant attributes on LHS — basis of 3NF synthesis."]
+            },
+
+            // ── MODULE V: TRANSACTIONS ──────────────────────────────
+            {
+                id: 16, title: "ACID Properties", emoji: "🛡", dur: "16 min", mod: "Module V — Transactions", modNum: 5,
+                theory: `
+      <p><strong>ACID</strong> properties are the four guarantees that database transactions must satisfy. They ensure data remains <strong>reliable, consistent, and correct</strong> even in the face of crashes, errors, and concurrent users.</p>
+      <h3>⚛️ ATOMICITY</h3>
+      <p>A transaction is <strong>all or nothing</strong>. Either ALL operations succeed, or ALL are rolled back. No partial results:</p>
+      <ul><li>Bank transfer: debit A AND credit B must both succeed, or neither happens. A debit without credit would create money from nothing!</li></ul>
+      <h3>🔒 CONSISTENCY</h3>
+      <p>A transaction takes the database from one <strong>valid state to another valid state</strong>. All defined rules, constraints, and triggers must hold after the transaction:</p>
+      <ul><li>If a constraint says salary &gt; 0, no transaction can leave salary as negative</li></ul>
+      <h3>🏝️ ISOLATION</h3>
+      <p>Concurrent transactions execute as if they were <strong>sequential</strong>. Each transaction sees a consistent view and doesn't see intermediate states of other transactions:</p>
+      <ul>
+        <li><strong>Isolation levels</strong>: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE (strictest)</li>
+        <li>Tradeoff: higher isolation = less concurrency but fewer anomalies</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🚨 CONCURRENCY PROBLEMS</span>
+        <strong>Dirty Read</strong>: reading uncommitted data from another transaction.
+        <strong>Non-repeatable Read</strong>: reading different values in same transaction.
+        <strong>Phantom Read</strong>: new rows appear during a transaction.
+      </div>
+      <h3>💾 DURABILITY</h3>
+      <p>Once a transaction is <strong>committed</strong>, it persists — even if the system crashes immediately after. Achieved through Write-Ahead Logging (WAL):</p>
+      <div class="tip-box info"><span class="tip-label">💡 WAL (WRITE-AHEAD LOG)</span>The database writes changes to a log BEFORE writing to the actual data files. On recovery from crash, the log is replayed to restore all committed transactions. SQLite uses WAL by default!</div>
+    `,
+                code: `import sqlite3, threading, time
+
+print("=== ACID PROPERTIES DEMO ===\n")
+
+# ── ATOMICITY ──
+print("⚛️  ATOMICITY — Bank Transfer")
+conn = sqlite3.connect(':memory:')
+cur = conn.cursor()
+cur.execute("CREATE TABLE accounts(id INT PRIMARY KEY, name TEXT, balance REAL)")
+cur.executemany("INSERT INTO accounts VALUES(?,?,?)",
+    [(1,'Arjun',10000),(2,'Priya',5000)])
+
+def show_balances(msg=""):
+    rows = cur.execute("SELECT name,balance FROM accounts ORDER BY id").fetchall()
+    print(f"  {msg}: {rows}")
+
+show_balances("Before transfer")
+
+# Successful transaction
+try:
+    cur.execute("BEGIN TRANSACTION")
+    cur.execute("UPDATE accounts SET balance = balance - 3000 WHERE id=1")
+    cur.execute("UPDATE accounts SET balance = balance + 3000 WHERE id=2")
+    # Simulate check
+    bal = cur.execute("SELECT balance FROM accounts WHERE id=1").fetchone()[0]
+    if bal < 0: raise Exception("Insufficient funds!")
+    conn.commit()
+    show_balances("After transfer (success)")
+except Exception as e:
+    conn.rollback()
+    show_balances(f"After rollback ({e})")
+
+# Failed transaction (atomicity in action)
+try:
+    cur.execute("BEGIN TRANSACTION")
+    cur.execute("UPDATE accounts SET balance = balance - 50000 WHERE id=1")  # Would go negative
+    bal = cur.execute("SELECT balance FROM accounts WHERE id=1").fetchone()[0]
+    if bal < 0: raise Exception("Insufficient funds!")
+    conn.commit()
+except Exception as e:
+    conn.rollback()
+    print(f"\n  ✅ ATOMICITY: Transaction rolled back — '{e}'")
+    show_balances("Balances unchanged")
+
+# ── CONSISTENCY ──
+print("\n🔒 CONSISTENCY — Constraint Enforcement")
+conn2 = sqlite3.connect(':memory:')
+cur2 = conn2.cursor()
+cur2.execute("""CREATE TABLE staff(
+    id INT PRIMARY KEY, name TEXT,
+    salary REAL CHECK(salary > 0),   -- consistency constraint
+    dept TEXT NOT NULL
+)""")
+cur2.execute("INSERT INTO staff VALUES(1,'Arjun',75000,'CS')")
+try:
+    cur2.execute("UPDATE staff SET salary=-1000 WHERE id=1")  # Violates CHECK
+    conn2.commit()
+except Exception as e:
+    print(f"  ✅ CONSISTENCY: Rejected invalid update — {e}")
+cur2.execute("UPDATE staff SET salary=80000 WHERE id=1")  # Valid
+conn2.commit()
+print(f"  Valid update accepted: {cur2.execute('SELECT salary FROM staff').fetchone()[0]}")
+
+# ── ISOLATION LEVELS ──
+print("\n🏝️  ISOLATION — Transaction Isolation Levels")
+print("  READ UNCOMMITTED : Sees dirty reads (uncommitted data)")
+print("  READ COMMITTED   : Sees only committed data (default for many DBs)")
+print("  REPEATABLE READ  : Same read gives same result within transaction")
+print("  SERIALIZABLE     : Strictest — no phantoms, no anomalies")
+
+# SQLite uses serializable for writes (one writer at a time)
+print("\n  SQLite: uses SERIALIZABLE isolation (write locks the DB)")
+print("  PostgreSQL default: READ COMMITTED")
+print("  MySQL default: REPEATABLE READ")
+
+# ── DURABILITY ──
+print("\n💾 DURABILITY — Write-Ahead Logging")
+print("  SQLite WAL mode: changes written to log before data files")
+print("  On crash: log replayed to restore all committed transactions")
+conn3 = sqlite3.connect(':memory:')
+conn3.execute("PRAGMA journal_mode=WAL")
+print(f"  WAL enabled: {conn3.execute('PRAGMA journal_mode').fetchone()[0]}")
+conn3.close()
+
+print("\n🏆 ACID Summary:")
+print("  Atomicity:   All-or-nothing (transactions rollback on error)")
+print("  Consistency: DB stays valid (constraints never violated)")
+print("  Isolation:   Concurrent transactions don't interfere")
+print("  Durability:  Committed data survives crashes (WAL)")`,
+                zenoHint: "ACID is the sacred covenant of databases! Atomicity is the all-or-nothing guarantee — imagine if your bank debited your account but crashed before crediting the recipient! Consistency is the constraint guardian. Isolation is the concurrency shield — SQL without isolation would be like multiple people editing the same document simultaneously with no merge conflict detection. Durability is the write-ahead log magic — your committed data survives even power failures! 🛡",
+                tips: ["ACID: Atomicity(all/nothing), Consistency(valid state), Isolation(concurrent safe), Durability(crash safe).", "BEGIN/COMMIT/ROLLBACK: always wrap multi-step operations in transactions!", "NoSQL databases often sacrifice some ACID for performance — that's the BASE model (basically available, soft state, eventually consistent)."]
+            },
+
+            // ── MODULE V ─────────────────────────────────────────────
+            {
+                id: 17, title: "Transactions & Rollbacks", emoji: "↩️", dur: "18 min", mod: "Module V — Transactions", modNum: 5,
+                theory: `
+      <p>A <strong>transaction</strong> is a sequence of SQL operations treated as a single logical unit of work. Transaction management — knowing when to commit, rollback, and use savepoints — is critical for building reliable applications.</p>
+      <h3>🔄 TRANSACTION LIFECYCLE</h3>
+      <ul>
+        <li><strong>BEGIN / START TRANSACTION</strong> — start the transaction</li>
+        <li><strong>SQL statements</strong> — INSERT, UPDATE, DELETE operations</li>
+        <li><strong>COMMIT</strong> — permanently save all changes</li>
+        <li><strong>ROLLBACK</strong> — undo all changes since BEGIN</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 AUTOCOMMIT</span>Most databases default to AUTOCOMMIT mode — each statement is automatically committed. To use transactions, explicitly write BEGIN...COMMIT. Python's sqlite3 is different: it auto-begins transactions but you must commit!</div>
+      <h3>🔖 SAVEPOINTS</h3>
+      <p>Savepoints let you mark points within a transaction to partially rollback to, without abandoning the whole transaction:</p>
+      <ul>
+        <li><code>SAVEPOINT sp_name</code> — create a savepoint</li>
+        <li><code>ROLLBACK TO SAVEPOINT sp_name</code> — rollback to that point</li>
+        <li><code>RELEASE SAVEPOINT sp_name</code> — remove savepoint</li>
+      </ul>
+      <h3>🔒 TRANSACTION STATES</h3>
+      <ul>
+        <li><strong>Active</strong> — transaction is executing</li>
+        <li><strong>Partially Committed</strong> — last statement done, awaiting commit</li>
+        <li><strong>Committed</strong> — successfully completed, changes are permanent</li>
+        <li><strong>Failed</strong> — cannot proceed (constraint violation, etc.)</li>
+        <li><strong>Aborted</strong> — rolled back, DB restored to pre-transaction state</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ LONG TRANSACTIONS</span>Long-running transactions hold locks, blocking other users. Keep transactions SHORT and focused. One transaction = one logical unit of work. Don't wait for user input inside a transaction!</div>
+      <h3>🏦 REAL-WORLD PATTERN: TRY-COMMIT-EXCEPT-ROLLBACK</h3>
+      <p>The standard pattern for safe transaction handling in application code:</p>
+    `,
+                code: `import sqlite3
+
+conn = sqlite3.connect(':memory:')
+conn.execute("PRAGMA foreign_keys = ON")
+cur = conn.cursor()
+
+# Setup
+cur.executescript("""
+CREATE TABLE accounts(id INT PRIMARY KEY, name TEXT, balance REAL CHECK(balance>=0));
+CREATE TABLE txn_log(id INTEGER PRIMARY KEY AUTOINCREMENT,
+    from_id INT, to_id INT, amount REAL, status TEXT,
+    ts DATETIME DEFAULT CURRENT_TIMESTAMP);
+INSERT INTO accounts VALUES(1,'Arjun',10000),(2,'Priya',5000),(3,'Shaurya',8000);
+""")
+
+def show_accounts():
+    return {r[1]:r[2] for r in cur.execute("SELECT * FROM accounts ORDER BY id")}
+
+def transfer(from_id, to_id, amount, fail_mid=False):
+    """Simulate bank transfer with full transaction handling."""
+    print(f"\n  Transfer: Account {from_id} → Account {to_id}, ₹{amount:,}")
+    try:
+        cur.execute("BEGIN TRANSACTION")
+        
+        # Debit
+        cur.execute("UPDATE accounts SET balance=balance-? WHERE id=?", (amount,from_id))
+        if cur.rowcount == 0:
+            raise ValueError(f"Account {from_id} not found")
+        
+        if fail_mid:
+            raise Exception("💥 SYSTEM CRASH mid-transaction!")
+        
+        # Credit
+        cur.execute("UPDATE accounts SET balance=balance+? WHERE id=?", (amount,to_id))
+        if cur.rowcount == 0:
+            raise ValueError(f"Account {to_id} not found")
+        
+        # Log
+        cur.execute("INSERT INTO txn_log(from_id,to_id,amount,status) VALUES(?,?,?,?)",
+            (from_id, to_id, amount, 'SUCCESS'))
+        
+        conn.commit()
+        print(f"  ✅ COMMITTED — Balances: {show_accounts()}")
+        return True
+    
+    except Exception as e:
+        conn.rollback()
+        cur.execute("INSERT INTO txn_log(from_id,to_id,amount,status) VALUES(?,?,?,?)",
+            (from_id, to_id, amount, f'FAILED:{e}'))
+        conn.commit()  # Commit the log entry
+        print(f"  ❌ ROLLED BACK — {e}")
+        print(f"  Balances unchanged: {show_accounts()}")
+        return False
+
+print("=== TRANSACTION MANAGEMENT ===")
+print(f"Initial: {show_accounts()}")
+
+transfer(1, 2, 3000)           # Success
+transfer(2, 3, 20000)          # Fail: insufficient (CHECK constraint)
+transfer(1, 2, 1000, fail_mid=True)  # Fail: mid-transaction crash
+
+# ── SAVEPOINTS ──
+print("\n--- SAVEPOINTS ---")
+cur.execute("BEGIN TRANSACTION")
+cur.execute("UPDATE accounts SET balance=balance+5000 WHERE id=1")
+print(f"  After first update: {show_accounts()}")
+
+cur.execute("SAVEPOINT before_risky")
+print("  SAVEPOINT created: before_risky")
+
+cur.execute("UPDATE accounts SET balance=balance-99999 WHERE id=2")
+# Balance would go negative — check before commit
+bal = cur.execute("SELECT balance FROM accounts WHERE id=2").fetchone()[0]
+if bal < 0:
+    cur.execute("ROLLBACK TO SAVEPOINT before_risky")
+    print(f"  ROLLBACK to savepoint — risky update reversed")
+    print(f"  First update still intact: {show_accounts()}")
+
+conn.commit()
+print(f"  Final after COMMIT: {show_accounts()}")
+
+# Transaction log
+print("\n📋 Transaction Log:")
+for r in cur.execute("SELECT id,from_id,to_id,amount,status FROM txn_log"):
+    print(f"  [{r[0]}] A{r[1]}→A{r[2]} ₹{r[3]:,} : {r[4][:40]}")
+
+conn.close()`,
+                zenoHint: "Transactions are the time machines of databases — ROLLBACK takes you back, COMMIT locks in the future! The try-commit-except-rollback pattern is code you'll write in EVERY serious application. Savepoints are nested transactions — you can roll back just a portion without losing everything. The most important rule: keep transactions SHORT. Long transactions hold locks and block other users, creating bottlenecks in production systems! ↩️",
+                tips: ["Pattern: try→BEGIN→SQL→COMMIT except→ROLLBACK. Always wrap multi-step operations!", "Savepoints let you rollback partially — undo part of a transaction without losing all of it.", "Python sqlite3: auto-begins transactions, but you MUST call conn.commit() to save!"]
+            },
+
+            // ── MODULE V ─────────────────────────────────────────────
+            {
+                id: 18, title: "DBMS Mini Project", emoji: "🚀", dur: "30 min", mod: "Module V — Transactions", modNum: 5,
+                theory: `
+      <p>🎉 YOU ARE NOW A <strong>DATA SAGE</strong>! You've conquered the Desert Ruins of DBMS! Now forge everything into a complete <strong>Database Management System</strong> for a real application — the Hikari Learning Platform itself!</p>
+      <h3>🚀 THE PROJECT: HIKARI ACADEMY DATABASE</h3>
+      <p>Build a complete, production-grade database schema that includes:</p>
+      <ul>
+        <li><strong>Schema design</strong> — ER diagram to tables, properly normalized to 3NF</li>
+        <li><strong>Constraints</strong> — PKs, FKs, UNIQUE, CHECK, NOT NULL, defaults</li>
+        <li><strong>Advanced queries</strong> — JOINs, subqueries, CTEs, window functions</li>
+        <li><strong>Views</strong> — leaderboard view, student progress view</li>
+        <li><strong>Transactions</strong> — XP award system with rollback on failure</li>
+        <li><strong>Indexes</strong> — optimized for common query patterns</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 WHAT YOU'VE MASTERED</span>DBMS concepts, database models, ER diagrams, relational model, keys, SQL DDL/DML, SELECT/WHERE, JOINs, subqueries, aggregates, views, indexes, 1NF/2NF/3NF/BCNF/4NF, functional dependencies, ACID, transactions, rollbacks, and savepoints!</div>
+      <h3>💎 NEXT STEPS</h3>
+      <ul>
+        <li><strong>PostgreSQL</strong> — install locally, practice advanced features</li>
+        <li><strong>Supabase</strong> — hosted PostgreSQL used by Hikari's backend</li>
+        <li><strong>Query optimization</strong> — EXPLAIN ANALYZE, execution plans</li>
+        <li><strong>Stored procedures</strong> — business logic inside the database</li>
+        <li><strong>Database design</strong> — practice with real-world scenarios</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 DATA SAGE CHECKLIST</span>Can you design a normalized schema from requirements? Can you write complex multi-table JOINs? Do you know when to use indexes? Can you write safe transactions with rollback? If yes — you're interview-ready for database engineer positions! 🗄️</div>
+    `,
+                code: `import sqlite3
+from datetime import datetime
+
+# ═══════════════════════════════════════
+# HIKARI ACADEMY — COMPLETE DATABASE
+# ═══════════════════════════════════════
+
+conn = sqlite3.connect(':memory:')
+conn.execute("PRAGMA foreign_keys = ON")
+cur = conn.cursor()
+
+# ── SCHEMA DESIGN ──
+cur.executescript("""
+-- USERS (main entity)
+CREATE TABLE users (
+    user_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    username   TEXT    NOT NULL UNIQUE,
+    email      TEXT    NOT NULL UNIQUE,
+    level      INTEGER DEFAULT 1 CHECK(level >= 1),
+    xp         INTEGER DEFAULT 0 CHECK(xp >= 0),
+    streak     INTEGER DEFAULT 0 CHECK(streak >= 0),
+    goal       TEXT    CHECK(goal IN ('exams','job','curiosity','projects')),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- SUBJECTS
+CREATE TABLE subjects (
+    subject_id TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    difficulty TEXT CHECK(difficulty IN ('beginner','intermediate','advanced')),
+    total_lessons INTEGER DEFAULT 0
+);
+
+-- LESSONS
+CREATE TABLE lessons (
+    lesson_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    subject_id  TEXT    NOT NULL REFERENCES subjects(subject_id),
+    lesson_num  INTEGER NOT NULL,
+    title       TEXT    NOT NULL,
+    duration    INTEGER DEFAULT 10,  -- minutes
+    xp_reward   INTEGER DEFAULT 50,
+    UNIQUE(subject_id, lesson_num)
+);
+
+-- USER PROGRESS (which lessons done)
+CREATE TABLE user_progress (
+    user_id    INTEGER REFERENCES users(user_id),
+    lesson_id  INTEGER REFERENCES lessons(lesson_id),
+    completed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    score      INTEGER DEFAULT 100,
+    PRIMARY KEY(user_id, lesson_id)
+);
+
+-- BADGES
+CREATE TABLE badges (
+    badge_id   TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    icon       TEXT,
+    xp_needed  INTEGER DEFAULT 0
+);
+
+CREATE TABLE user_badges (
+    user_id   INTEGER REFERENCES users(user_id),
+    badge_id  TEXT    REFERENCES badges(badge_id),
+    earned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY(user_id, badge_id)
+);
+
+-- XP LOG (audit trail)
+CREATE TABLE xp_log (
+    log_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id   INTEGER REFERENCES users(user_id),
+    amount    INTEGER NOT NULL,
+    reason    TEXT,
+    ts        DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- INDEXES for common query patterns
+CREATE INDEX idx_progress_user   ON user_progress(user_id);
+CREATE INDEX idx_progress_lesson ON user_progress(lesson_id);
+CREATE INDEX idx_xplog_user      ON xp_log(user_id);
+CREATE INDEX idx_lessons_subject ON lessons(subject_id);
+""")
+
+print("✅ Schema created: 7 tables + 4 indexes\n")
+
+# ── SEED DATA ──
+cur.executemany("INSERT INTO subjects VALUES(?,?,?,?)",[
+    ('python','Python Programming','beginner',20),
+    ('dbms','Database Management','intermediate',18),
+    ('graph','Graph Theory','intermediate',22),
+    ('iot','Internet of Things','advanced',16),
+])
+for sub,count in [('python',5),('dbms',5),('graph',5),('iot',4)]:
+    for i in range(1,count+1):
+        cur.execute("INSERT INTO lessons(subject_id,lesson_num,title,xp_reward) VALUES(?,?,?,?)",
+            (sub, i, f'{sub.upper()} Lesson {i}', 50))
+cur.executemany("INSERT INTO badges VALUES(?,?,?,?)",[
+    ('first_step','First Step','🌟',0),
+    ('scholar','Scholar','📚',500),
+    ('data_sage','Data Sage','🗄️',900),
+    ('archmage','Archmage','🧙',2000),
+])
+cur.executemany("INSERT INTO users(username,email,level,xp,streak,goal) VALUES(?,?,?,?,?,?)",[
+    ('Arjun','arjun@hikari.edu',3,850,7,'job'),
+    ('Priya','priya@hikari.edu',4,1200,14,'exams'),
+    ('Shaurya','shaurya@hikari.edu',2,450,3,'projects'),
+])
+conn.commit()
+
+# ── TRANSACTION: Award XP ──
+def award_xp(user_id, amount, reason):
+    try:
+        cur.execute("BEGIN")
+        cur.execute("UPDATE users SET xp=xp+? WHERE user_id=?", (amount,user_id))
+        cur.execute("INSERT INTO xp_log(user_id,amount,reason) VALUES(?,?,?)", (user_id,amount,reason))
+        # Auto-level up check: level up every 500 XP
+        row = cur.execute("SELECT xp,level FROM users WHERE user_id=?", (user_id,)).fetchone()
+        new_level = max(1, row[0]//500 + 1)
+        if new_level != row[1]:
+            cur.execute("UPDATE users SET level=? WHERE user_id=?", (new_level,user_id))
+            print(f"  🎉 LEVEL UP! User {user_id} → Level {new_level}")
+        conn.commit()
+        return True
+    except Exception as e:
+        conn.rollback(); print(f"  ❌ XP award failed: {e}"); return False
+
+print("=== TRANSACTION: Award XP ===")
+award_xp(1, 200, "Completed DBMS Module I")
+award_xp(2, 150, "Daily Quest Bonus")
+award_xp(3,  50, "Lesson completed")
+
+# ── VIEWS ──
+cur.execute("""
+CREATE VIEW vw_leaderboard AS
+    SELECT u.user_id, u.username, u.level, u.xp, u.streak,
+           COUNT(p.lesson_id) AS lessons_done,
+           RANK() OVER (ORDER BY u.xp DESC) AS rank
+    FROM users u
+    LEFT JOIN user_progress p ON u.user_id = p.user_id
+    GROUP BY u.user_id
+""")
+print("\n📊 Leaderboard:")
+for r in cur.execute("SELECT username,level,xp,lessons_done,rank FROM vw_leaderboard"):
+    print(f"  #{r[4]} {r[0]:12} Lv:{r[1]} XP:{r[2]:,} Lessons:{r[3]}")
+
+# ── COMPLEX QUERY ──
+print("\n🔍 Users eligible for Scholar badge (XP ≥ 500, no badge yet):")
+for r in cur.execute("""
+    WITH eligible AS (
+        SELECT u.user_id, u.username, u.xp
+        FROM users u
+        WHERE u.xp >= 500
+          AND NOT EXISTS (
+              SELECT 1 FROM user_badges ub
+              WHERE ub.user_id = u.user_id
+              AND   ub.badge_id = 'scholar'
+          )
+    )
+    SELECT username, xp FROM eligible ORDER BY xp DESC
+"""):
+    print(f"  {r[0]:12} XP:{r[1]:,} → eligible for 📚 Scholar badge")
+
+print("\n🏆 DATABASE COMPLETE — You are a Data Sage!")
+print(f"  Tables: {[r[0] for r in cur.execute('SELECT name FROM sqlite_master WHERE type=\\'table\\'')]}")
+conn.close()`,
+                zenoHint: "LEGENDARY ACHIEVEMENT UNLOCKED — YOU ARE A DATA SAGE! 🗄️👑 This complete schema uses everything you've learned: normalized tables, foreign keys with constraints, indexes for performance, views for analytics, transactions for XP awards, and complex CTEs for badge eligibility. THIS is how real production databases are built! The Hikari backend uses PostgreSQL (via Supabase) with exactly this kind of schema. Go build something legendary! ⚡",
+                tips: ["PostgreSQL on Supabase: free tier perfect for BCA projects — use it for Hikari's backend!", "Practice: design databases for Instagram (users, posts, likes, follows) or Zomato (restaurants, orders, reviews).", "You can now write complex SQL that powers real applications — every web app is just SQL queries behind the scenes!"]
+            }
+        ];
+
+        // ════════════════════════════════════════════
+        // APP STATE
+        // ════════════════════════════════════════════
+        const TOTAL = LESSONS.length;  // 18
+        const FIRST_FREE = 3;
+        let currentLesson = 1;
+        let monacoEditor = null;
+
+        function init() {
+            const params = new URLSearchParams(window.location.search);
+            const n = parseInt(params.get('lesson') || '1', 10);
+            currentLesson = Math.max(1, Math.min(n, TOTAL));
+
+            const name = sessionStorage.getItem('hikari_name') || '?';
+            document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('nav-xp').textContent = sessionStorage.getItem('hikari_xp') || '0';
+
+            spawnParticles();
+            renderLesson(currentLesson);
+            renderSidebarList();
+            renderStats();
+            showZenoFloat(getZenoGreeting());
+            initMonaco();
+        }
+
+        function spawnParticles() {
+            const c = document.getElementById('hero-particles');
+            const colors = ['#f39c12', '#f5c842', '#e67e22'];
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement('div');
+                p.className = 'hero-particle';
+                p.style.cssText =
+                    `left:${Math.random() * 100}%;bottom:-10px;` +
+                    `animation-duration:${4 + Math.random() * 7}s;animation-delay:${Math.random() * 7}s;` +
+                    `opacity:${0.2 + Math.random() * 0.5};` +
+                    `width:${1 + Math.random() * 3}px;height:${1 + Math.random() * 3}px;` +
+                    `background:${colors[Math.floor(Math.random() * colors.length)]};`;
+                c.appendChild(p);
+            }
+        }
+
+        function renderLesson(n) {
+            const L = LESSONS[n - 1];
+            if (!L) return;
+
+            document.title = `Hikari — DBMS: ${L.title}`;
+            document.getElementById('nav-lesson-name').textContent = L.title;
+            document.getElementById('hero-lesson-num').textContent = `LESSON ${String(n).padStart(2, '0')}`;
+            document.getElementById('hero-title').textContent = L.title;
+            document.getElementById('hero-dur').textContent = L.dur;
+            document.getElementById('hero-mod').textContent = L.mod;
+
+            const done = getDone();
+            const pct = Math.round((done / TOTAL) * 100);
+            document.getElementById('prog-bar').style.width = pct + '%';
+            document.getElementById('prog-pct').textContent = pct + '%';
+
+            document.getElementById('theory-content').innerHTML = L.theory;
+            document.getElementById('zeno-resp').classList.remove('show');
+
+            const tip = L.tips[Math.floor(Math.random() * L.tips.length)];
+            document.getElementById('zeno-sidebar-tip').textContent = tip;
+
+            if (monacoEditor) {
+                monacoEditor.setValue(L.code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+
+            const isCompleted = n <= done;
+            const isLocked = n > FIRST_FREE && n > done + 1;
+            const btnComplete = document.getElementById('btn-complete');
+            const btnNext = document.getElementById('btn-next');
+
+            if (isCompleted) {
+                btnComplete.style.display = 'none';
+                btnNext.style.display = 'flex';
+            } else if (isLocked) {
+                btnComplete.disabled = true;
+                btnComplete.textContent = '🔒 COMPLETE PREV LESSON FIRST';
+                btnNext.style.display = 'none';
+            } else {
+                btnComplete.disabled = false;
+                btnComplete.textContent = '✅ COMPLETE & CONTINUE →';
+                btnComplete.style.display = 'block';
+                btnNext.style.display = 'none';
+            }
+
+            document.getElementById('btn-prev').style.display = n === 1 ? 'none' : 'flex';
+            window.history.replaceState(null, '', `?lesson=${n}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderSidebarList() {
+            const done = getDone();
+            const list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+            let lastMod = 0;
+
+            LESSONS.forEach((L, i) => {
+                const n = i + 1;
+                const isUnlocked = n <= FIRST_FREE || n <= done + 1;
+                const isCompleted = n <= done;
+                const isActive = n === currentLesson;
+
+                if (L.modNum !== lastMod) {
+                    lastMod = L.modNum;
+                    const div = document.createElement('div');
+                    div.className = 'mod-div';
+                    div.textContent = `MOD ${String(L.modNum).padStart(2, '0')}`;
+                    list.appendChild(div);
+                }
+
+                const item = document.createElement('a');
+                item.className = 'll-item' +
+                    (isCompleted ? ' completed' : '') +
+                    (isActive ? ' active' : '') +
+                    (!isUnlocked ? ' locked' : '');
+                item.href = isUnlocked ? `?lesson=${n}` : '#';
+                item.innerHTML = `
+      <div class="ll-num">${String(n).padStart(2, '0')}</div>
+      <div class="ll-info">
+        <div class="ll-name">${L.emoji} ${L.title}</div>
+        <div class="ll-dur">${L.dur}</div>
+      </div>
+      <span class="ll-status">${isCompleted ? '✅' : isActive ? '▶' : isUnlocked ? '○' : '🔒'}</span>`;
+
+                if (isUnlocked) {
+                    item.addEventListener('click', e => {
+                        e.preventDefault();
+                        currentLesson = n;
+                        renderLesson(n);
+                        renderSidebarList();
+                        renderStats();
+                    });
+                }
+                list.appendChild(item);
+            });
+        }
+
+        function renderStats() {
+            const done = getDone();
+            const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            const L = LESSONS[currentLesson - 1];
+            document.getElementById('stat-done').textContent = `${done} / ${TOTAL}`;
+            document.getElementById('stat-xp').textContent = `${xp} XP`;
+            document.getElementById('stat-mod').textContent = L ? L.mod.split('—')[0].trim() : '';
+            document.getElementById('stat-pct').textContent = Math.round((done / TOTAL) * 100) + '%';
+        }
+
+        function completeLesson() {
+            const n = currentLesson;
+            const done = getDone();
+            if (n > done + 1 && n > FIRST_FREE) return;
+            if (n <= done) { goLesson(1); return; }
+
+            const newDone = Math.max(done, n);
+            sessionStorage.setItem('prog_dbms', newDone);
+
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            xp += 50;
+            sessionStorage.setItem('hikari_xp', xp);
+            document.getElementById('nav-xp').textContent = xp;
+
+            showToast('⚡ +50 XP EARNED!');
+            if (n < TOTAL) setTimeout(() => showUnlock(), 800);
+
+            setTimeout(() => {
+                if (n < TOTAL) {
+                    currentLesson = n + 1;
+                    renderLesson(currentLesson);
+                    renderSidebarList();
+                    renderStats();
+                } else {
+                    showToast('🏆 DBMS COMPLETE! DATA SAGE UNLOCKED!');
+                    setTimeout(() => { window.location.href = 'courses.html'; }, 2200);
+                }
+            }, 500);
+        }
+
+        function goLesson(dir) {
+            const n = currentLesson + dir;
+            if (n < 1 || n > TOTAL) return;
+            currentLesson = n;
+            renderLesson(n);
+            renderSidebarList();
+            renderStats();
+        }
+
+        function getDone() {
+            return parseInt(sessionStorage.getItem('prog_dbms') || '0');
+        }
+
+        // ── MONACO EDITOR ──
+        function initMonaco() {
+            require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+            require(['vs/editor/editor.main'], function () {
+                monacoEditor = monaco.editor.create(document.getElementById('monaco-editor'), {
+                    value: LESSONS[currentLesson - 1].code,
+                    language: 'python',
+                    theme: 'vs-dark',
+                    minimap: { enabled: false },
+                    fontSize: 13,
+                    lineNumbers: 'on',
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    fontFamily: "'Courier New', monospace",
+                    padding: { top: 12, bottom: 12 }
+                });
+            });
+        }
+
+        function runCode() {
+            const output = document.getElementById('output-text');
+            output.className = 'output-text';
+            try {
+                const simOutput = simulatePython(monacoEditor ? monacoEditor.getValue() : '');
+                output.textContent = simOutput;
+            } catch (e) {
+                output.className = 'output-text err';
+                output.textContent = `Error: ${e.message}`;
+            }
+        }
+
+        function simulatePython(code) {
+            const results = [];
+            code.split('\n').forEach(line => {
+                const t = line.trim();
+                if (t.startsWith('#')) return;
+                if (t.startsWith('print(')) {
+                    const inner = t.slice(6, -1);
+                    if (inner.startsWith('"') || inner.startsWith("'")) {
+                        results.push(inner.slice(1, -1));
+                    } else if (/^[0-9]/.test(inner)) {
+                        try { results.push(String(eval(inner))); } catch (e) { }
+                    } else {
+                        results.push('[Run in Python environment for full output]');
+                    }
+                }
+            });
+            return results.length
+                ? results.join('\n')
+                : '✅ Code looks good! (Connect to Python backend for real execution)';
+        }
+
+        function resetCode() {
+            if (monacoEditor) {
+                monacoEditor.setValue(LESSONS[currentLesson - 1].code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+        }
+
+        // ── GEMINI / ASK ZENO ──
+        const GEMINI_KEY = "YOUR_GEMINI_API_KEY_HERE";
+
+        async function askZeno() {
+            const resp = document.getElementById('zeno-resp');
+            const body = document.getElementById('zeno-resp-body');
+            resp.classList.add('show');
+            body.innerHTML = '<div class="zeno-typing"><span></span><span></span><span></span></div>';
+
+            const L = LESSONS[currentLesson - 1];
+            const prompt = `You are Zeno, the Archmage of Wisdom and AI tutor for Hikari learning platform. A student is studying "${L.title}" in Database Management Systems (DBMS) course. Give a helpful, encouraging explanation (3-4 sentences), use simple language, add one desert/ruins RPG metaphor. Context: ${L.zenoHint}`;
+
+            try {
+                let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+                xp += 5;
+                sessionStorage.setItem('hikari_xp', xp);
+                document.getElementById('nav-xp').textContent = xp;
+
+                if (GEMINI_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+                    await simulateTyping(body, L.zenoHint);
+                    return;
+                }
+
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { maxOutputTokens: 300, temperature: 0.7 }
+                        })
+                    }
+                );
+                const data = await res.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || L.zenoHint;
+                await simulateTyping(body,
+                    text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/`([^`]+)`/g, '<code>$1</code>')
+                        .replace(/\n/g, '<br>')
+                );
+            } catch (e) {
+                await simulateTyping(body, L.zenoHint);
+            }
+        }
+
+        async function simulateTyping(el, text) {
+            el.innerHTML = '';
+            let i = 0;
+            return new Promise(resolve => {
+                const t = setInterval(() => {
+                    if (i >= text.length) { clearInterval(t); resolve(); return; }
+                    el.innerHTML += text[i++];
+                }, 12);
+            });
+        }
+
+        // ── ZENO FLOAT ──
+        function getZenoGreeting() {
+            const name = sessionStorage.getItem('hikari_name') || 'Adventurer';
+            const msgs = [
+                `Welcome to the Desert Ruins, ${name}! Every table is a stone artifact — handle with care! 🏛`,
+                `Data is power, ${name}. Master the relational model and you master the digital world! 🗄️`,
+                `Read the theory, try the SQL, and summon me whenever the queries get cryptic! 🧙`,
+                `From Codd's 1970 paper to modern Supabase — you're walking the path of data masters! ⚡`
+            ];
+            return msgs[Math.floor(Math.random() * msgs.length)];
+        }
+
+        function showZenoFloat(msg) {
+            const f = document.getElementById('zeno-float');
+            const t = document.getElementById('zeno-float-text');
+            f.style.display = 'flex';
+            t.textContent = '';
+            let i = 0;
+            const iv = setInterval(() => {
+                if (i >= msg.length) { clearInterval(iv); return; }
+                t.textContent += msg[i++];
+            }, 22);
+            setTimeout(() => { f.style.display = 'none'; }, 9000);
+        }
+
+        function dismissFloat() {
+            document.getElementById('zeno-float').style.display = 'none';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('xp-toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function showUnlock() {
+            const b = document.getElementById('unlock-banner');
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

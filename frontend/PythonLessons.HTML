@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikari — Python Lesson</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <style>
+        :root {
+            --gold: #f5c842;
+            --gold-dark: #c9a020;
+            --teal: #4ecdc4;
+            --teal-dark: #3ab5ac;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --bg: #0a0e18;
+            --card: #111827;
+            --card2: #161f30;
+            --text: #f0f4f8;
+            --muted: #8b95a9;
+            --border: rgba(255, 255, 255, 0.07);
+            --accent: #4ecdc4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            opacity: 0;
+            animation: fadeIn .6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 62px;
+            background: rgba(8, 12, 22, .97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 16px;
+        }
+
+        .nav-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: var(--gold);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-sep {
+            color: var(--border);
+            font-size: 18px;
+        }
+
+        .nav-breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-breadcrumb a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav-breadcrumb a:hover {
+            color: var(--teal);
+        }
+
+        .nav-breadcrumb span {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .xp-chip {
+            background: rgba(245, 200, 66, .12);
+            border: 1px solid rgba(245, 200, 66, .3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--purple), var(--teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* HERO */
+        .lesson-hero {
+            margin-top: 62px;
+            padding: 32px 48px 24px;
+            background: linear-gradient(135deg, #051a0e 0%, #0d2b18 50%, #1a4a2e 100%);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hero-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--teal);
+            border-radius: 50%;
+            animation: floatP linear infinite;
+            opacity: .5;
+        }
+
+        @keyframes floatP {
+            0% {
+                transform: translateY(100%) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .5;
+            }
+
+            90% {
+                opacity: .3;
+            }
+
+            100% {
+                transform: translateY(-100px) translateX(20px);
+                opacity: 0;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .subject-tag {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .lesson-number {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: rgba(78, 205, 196, .6);
+            margin-bottom: 6px;
+        }
+
+        .lesson-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 17px;
+            color: #fff;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .meta-badge {
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-badge.xp {
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .meta-badge.diff {
+            color: var(--teal);
+            background: rgba(78, 205, 196, .08);
+            border-color: rgba(78, 205, 196, .2);
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .prog-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .prog-outer {
+            flex: 1;
+            max-width: 320px;
+            height: 8px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-inner {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--teal), var(--purple));
+            transition: width .8s ease;
+        }
+
+        .prog-pct {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        /* LAYOUT */
+        .lesson-layout {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 32px 48px 100px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media(max-width:920px) {
+            .lesson-layout {
+                grid-template-columns: 1fr;
+                padding: 20px 20px 80px;
+            }
+
+            .lesson-hero {
+                padding: 24px 20px 20px;
+            }
+        }
+
+        /* ===== LEFT COLUMN ===== */
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* CONTENT CARD */
+        .lcard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .lcard-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lcard-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            background: rgba(78, 205, 196, .12);
+            flex-shrink: 0;
+        }
+
+        .lcard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .lcard-body {
+            padding: 22px;
+        }
+
+        /* LESSON THEORY */
+        .theory p {
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.85;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .theory p:last-child {
+            margin-bottom: 0;
+        }
+
+        .theory strong {
+            color: var(--accent);
+            font-weight: 900;
+        }
+
+        .theory h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+            margin: 22px 0 10px;
+            line-height: 1.7;
+        }
+
+        .theory ul {
+            margin: 0 0 14px 20px;
+        }
+
+        .theory ul li {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.75;
+            margin-bottom: 5px;
+        }
+
+        .theory ul li::marker {
+            color: var(--accent);
+        }
+
+        .tip-box {
+            background: rgba(78, 205, 196, .06);
+            border: 1px solid rgba(78, 205, 196, .18);
+            border-left: 4px solid var(--teal);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.75;
+            font-weight: 700;
+        }
+
+        .tip-box.warn {
+            background: rgba(245, 200, 66, .06);
+            border-color: rgba(245, 200, 66, .18);
+            border-left-color: var(--gold);
+        }
+
+        .tip-box.info {
+            background: rgba(167, 139, 250, .06);
+            border-color: rgba(167, 139, 250, .18);
+            border-left-color: var(--purple);
+        }
+
+        .tip-box .tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--teal);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .tip-box.warn .tip-label {
+            color: var(--gold);
+        }
+
+        .tip-box.info .tip-label {
+            color: var(--purple);
+        }
+
+        /* CODE EDITOR */
+        .editor-wrap {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(78, 205, 196, .2);
+        }
+
+        .editor-topbar {
+            background: #161b22;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .editor-lang {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        .editor-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-run {
+            background: var(--teal);
+            color: #0a0f17;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-run:hover {
+            background: var(--teal-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        #monaco-editor {
+            height: 240px;
+            width: 100%;
+        }
+
+        .editor-output {
+            background: #0d1117;
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            min-height: 56px;
+        }
+
+        .output-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .output-text {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #7ee787;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .output-text.err {
+            color: #f87171;
+        }
+
+        /* ASK ZENO */
+        .zeno-ask-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(167, 139, 250, .15), rgba(78, 205, 196, .1));
+            border: 1px solid rgba(167, 139, 250, .3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: .25s;
+            text-align: left;
+        }
+
+        .zeno-ask-btn:hover {
+            border-color: var(--purple);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(167, 139, 250, .15);
+        }
+
+        .zeno-ask-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .zeno-ask-text strong {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--purple);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .zeno-ask-text span {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .zeno-ask-arrow {
+            margin-left: auto;
+            color: var(--purple);
+            font-size: 18px;
+        }
+
+        /* ZENO RESPONSE */
+        .zeno-response {
+            display: none;
+            background: var(--card2);
+            border: 1px solid rgba(167, 139, 250, .25);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 12px;
+        }
+
+        .zeno-response.show {
+            display: block;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-resp-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .zeno-resp-head span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--purple);
+        }
+
+        .zeno-resp-body {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        .zeno-resp-body code {
+            background: rgba(255, 255, 255, .08);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--teal);
+        }
+
+        .zeno-typing {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .zeno-typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--purple);
+            border-radius: 50%;
+            animation: bounce .8s infinite;
+        }
+
+        .zeno-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .zeno-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* NAV BUTTONS */
+        .lesson-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-prev,
+        .btn-next {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            transition: .25s;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-prev {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, .15);
+            color: var(--muted);
+        }
+
+        .btn-prev:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .btn-complete {
+            flex: 1;
+            background: var(--gold);
+            color: #111;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 5px 0 var(--gold-dark);
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--gold-dark);
+        }
+
+        .btn-complete:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--gold-dark);
+        }
+
+        .btn-complete:disabled {
+            background: #555;
+            color: #888;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-next-only {
+            background: var(--teal);
+            color: #0a0f17;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            transition: .2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-next-only:hover {
+            background: var(--teal-dark);
+            transform: translateY(-2px);
+        }
+
+        /* ===== RIGHT SIDEBAR ===== */
+        .lesson-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 82px;
+        }
+
+        .scard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .scard-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .scard-body {
+            padding: 16px;
+        }
+
+        /* LESSON LIST IN SIDEBAR */
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .lesson-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lesson-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .lesson-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .ll-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+            text-decoration: none;
+        }
+
+        .ll-item:hover {
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .ll-item.active {
+            background: rgba(78, 205, 196, .08);
+            border: 1px solid rgba(78, 205, 196, .2);
+        }
+
+        .ll-item.completed .ll-num {
+            background: rgba(78, 205, 196, .15);
+            color: var(--teal);
+        }
+
+        .ll-item.locked {
+            opacity: .4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ll-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .ll-item.active .ll-num {
+            background: rgba(245, 200, 66, .15);
+            color: var(--gold);
+        }
+
+        .ll-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ll-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ll-item.active .ll-name {
+            color: var(--teal);
+        }
+
+        .ll-dur {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ll-status {
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* ZENO SIDEBAR CHARACTER */
+        .zeno-char {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 18px;
+        }
+
+        .zeno-svg-wrap {
+            position: relative;
+        }
+
+        .zeno-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .zeno-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            border: 5px solid transparent;
+            border-top-color: var(--gold);
+        }
+
+        .zeno-tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--purple);
+            margin-bottom: 4px;
+        }
+
+        /* COURSE STATS */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .stat-val.gold {
+            color: var(--gold);
+        }
+
+        .stat-val.teal {
+            color: var(--teal);
+        }
+
+        /* XP TOAST */
+        .xp-toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            color: #111;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: .4s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 8px 32px rgba(245, 200, 66, .4);
+        }
+
+        .xp-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* UNLOCK BANNER */
+        .unlock-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--teal), var(--purple));
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            opacity: 0;
+            transition: .5s cubic-bezier(.34, 1.56, .64, 1);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .unlock-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* MODULE DIVIDER IN SIDEBAR */
+        .mod-div {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            padding: 8px 12px 4px;
+            letter-spacing: 2px;
+        }
+
+        /* ZENO FLOATING */
+        .zeno-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .zeno-float-svg {
+            animation: zenoBob 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes zenoBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .zeno-float-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px 14px 14px 2px;
+            padding: 10px 14px;
+            max-width: 220px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+            animation: slideUpB .4s ease;
+        }
+
+        @keyframes slideUpB {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-speaker {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--purple);
+            margin-bottom: 4px;
+        }
+
+        /* RESPONSIVE */
+        @media(max-width:600px) {
+            .lesson-nav {
+                flex-wrap: wrap;
+            }
+
+            .btn-complete {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">☀️ Hikari</a>
+        <span class="nav-sep">›</span>
+        <div class="nav-breadcrumb">
+            <a href="../courses.html">Courses</a>
+            <span>›</span>
+            <a href="../python.html">Python</a>
+            <span>›</span>
+            <span id="nav-lesson-name">Lesson</span>
+        </div>
+        <div class="nav-right">
+            <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+            <a href="../profile.html" class="nav-avatar" id="nav-avatar">?</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="lesson-hero">
+        <div class="hero-particles" id="hero-particles"></div>
+        <div class="hero-content">
+            <span class="subject-tag">🐍 PYTHON · JUNGLE ZONE</span>
+            <div class="lesson-number" id="hero-lesson-num">LESSON 01</div>
+            <div class="lesson-title" id="hero-title">Loading...</div>
+            <div class="lesson-meta">
+                <span class="meta-badge">⏱ <span id="hero-dur">–</span></span>
+                <span class="meta-badge xp">⚡ +50 XP</span>
+                <span class="meta-badge diff" id="hero-mod">Module I</span>
+            </div>
+            <div class="progress-row">
+                <span class="prog-label">PROGRESS</span>
+                <div class="prog-outer">
+                    <div class="prog-inner" id="prog-bar" style="width:0%"></div>
+                </div>
+                <span class="prog-pct" id="prog-pct">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="lesson-layout">
+
+        <!-- LEFT: MAIN CONTENT -->
+        <div class="lesson-main">
+
+            <!-- THEORY CARD -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">📖</div>
+                    <div class="lcard-title">LESSON CONTENT</div>
+                </div>
+                <div class="lcard-body">
+                    <div class="theory" id="theory-content">Loading lesson content...</div>
+                </div>
+            </div>
+
+            <!-- CODE EDITOR CARD -->
+            <div class="lcard" id="editor-card">
+                <div class="lcard-head">
+                    <div class="lcard-icon">💻</div>
+                    <div class="lcard-title">TRY IT YOURSELF</div>
+                </div>
+                <div class="lcard-body" style="padding:0;">
+                    <div class="editor-wrap">
+                        <div class="editor-topbar">
+                            <span class="editor-lang">🐍 PYTHON</span>
+                            <div class="editor-btns">
+                                <button class="btn-reset" onclick="resetCode()">↺ RESET</button>
+                                <button class="btn-run" onclick="runCode()">▶ RUN</button>
+                            </div>
+                        </div>
+                        <div id="monaco-editor"></div>
+                        <div class="editor-output">
+                            <div class="output-label">OUTPUT</div>
+                            <div class="output-text" id="output-text">// Click ▶ RUN to execute your code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASK ZENO CARD -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">🧙</div>
+                    <div class="lcard-title">ASK ZENO FOR A HINT</div>
+                </div>
+                <div class="lcard-body">
+                    <button class="zeno-ask-btn" onclick="askZeno()">
+                        <span class="zeno-ask-icon">🔮</span>
+                        <div class="zeno-ask-text">
+                            <strong>SUMMON ZENO</strong>
+                            <span>Get an AI-powered explanation of this lesson topic</span>
+                        </div>
+                        <span class="zeno-ask-arrow">›</span>
+                    </button>
+                    <div class="zeno-response" id="zeno-resp">
+                        <div class="zeno-resp-head">
+                            <span>🧙 ZENO SAYS</span>
+                        </div>
+                        <div class="zeno-resp-body" id="zeno-resp-body">
+                            <div class="zeno-typing"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAV BUTTONS -->
+            <div class="lesson-nav">
+                <button class="btn-prev" id="btn-prev" onclick="goLesson(-1)">← PREV</button>
+                <button class="btn-complete" id="btn-complete" onclick="completeLesson()">✅ COMPLETE & CONTINUE
+                    →</button>
+                <button class="btn-next-only" id="btn-next" onclick="goLesson(1)" style="display:none;">NEXT →</button>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: SIDEBAR -->
+        <div class="lesson-sidebar">
+
+            <!-- COURSE PROGRESS -->
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📊 YOUR PROGRESS</div>
+                </div>
+                <div class="scard-body">
+                    <div class="stat-row"><span class="stat-label">Lessons Done</span><span class="stat-val teal"
+                            id="stat-done">0 / 21</span></div>
+                    <div class="stat-row"><span class="stat-label">XP Earned</span><span class="stat-val gold"
+                            id="stat-xp">0 XP</span></div>
+                    <div class="stat-row"><span class="stat-label">Current Module</span><span class="stat-val"
+                            id="stat-mod">Module I</span></div>
+                    <div class="stat-row"><span class="stat-label">Completion</span><span class="stat-val"
+                            id="stat-pct">0%</span></div>
+                </div>
+            </div>
+
+            <!-- LESSON LIST -->
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📋 ALL LESSONS</div>
+                </div>
+                <div class="scard-body" style="padding:8px;">
+                    <div class="lesson-list" id="lesson-list"></div>
+                </div>
+            </div>
+
+            <!-- ZENO TIP -->
+            <div class="scard">
+                <div class="scard-body">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                        <!-- ZENO SVG -->
+                        <svg width="64" height="80" viewBox="0 0 64 80"
+                            style="image-rendering:pixelated;animation:zenoBob 2s ease-in-out infinite;">
+                            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+                            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+                            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+                            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+                            <rect x="20" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="42" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+                            <rect x="24" y="22" width="16" height="2" fill="#d4a076" />
+                            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+                            <rect x="18" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="40" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="16" y="30" width="4" height="8" fill="#7c3aed" />
+                            <rect x="44" y="30" width="4" height="8" fill="#7c3aed" />
+                            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+                            <rect x="46" y="40" width="4" height="2" fill="#c4b5fd" />
+                            <rect x="48" y="42" width="2" height="2" fill="#f0abfc"
+                                style="animation:orbGlow 1.5s infinite;" />
+                            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+                            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+                            <rect x="20" y="22" width="4" height="4" fill="#e8d5b7" />
+                            <rect x="22" y="8" width="20" height="4" fill="#9d8cf0" />
+                        </svg>
+                        <div class="zeno-bubble">
+                            <div class="zeno-tip-label">🧙 ZENO'S TIP</div>
+                            <span id="zeno-sidebar-tip">Loading tip...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FLOATING ZENO -->
+    <div class="zeno-float" id="zeno-float" style="display:none;">
+        <div class="zeno-float-bubble" id="zeno-float-bubble">
+            <div class="zeno-speaker">🧙 ZENO</div>
+            <span id="zeno-float-text"></span>
+        </div>
+        <svg width="56" height="70" viewBox="0 0 64 80" class="zeno-float-svg" onclick="dismissFloat()">
+            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="44" y="30" width="4" height="8" fill="#7c3aed" />
+            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+            <rect x="46" y="40" width="4" height="4" fill="#c4b5fd" />
+            <rect x="48" y="44" width="2" height="2" fill="#f0abfc" />
+            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+        </svg>
+    </div>
+
+    <!-- XP TOAST -->
+    <div class="xp-toast" id="xp-toast">⚡ +50 XP EARNED!</div>
+    <!-- UNLOCK BANNER -->
+    <div class="unlock-banner" id="unlock-banner">🔓 NEW LESSON UNLOCKED!</div>
+
+    <script>
+        // ════════════════════════════════════════════
+        // LESSON DATA — All 21 Python Lessons
+        // ════════════════════════════════════════════
+        const LESSONS = [
+            {
+                id: 1, title: "Introduction to Python", emoji: "🌱", dur: "12 min", mod: "Module I — The Basics", modNum: 1,
+                theory: `
+      <p>Welcome, Adventurer! You've entered the <strong>Python Jungle Zone</strong> — where your coding quest begins. Python is one of the world's most popular programming languages, known for its clean, readable syntax that feels almost like plain English.</p>
+      <h3>⚔️ WHY PYTHON?</h3>
+      <p>Python is used everywhere: <strong>web development, data science, AI/ML, automation, game development</strong> and more. Companies like Google, Netflix, Instagram and NASA rely on Python daily.</p>
+      <div class="tip-box"><span class="tip-label">📜 LORE</span>Python was created by <strong>Guido van Rossum</strong> in 1991. The name comes not from the snake, but from the comedy show <em>Monty Python's Flying Circus</em>!</div>
+      <h3>🧱 YOUR FIRST PYTHON PROGRAM</h3>
+      <p>Every Python journey begins with the legendary <strong>Hello, World!</strong> program. It's a tradition as old as programming itself — a rite of passage for every adventurer:</p>
+      <div class="tip-box info"><span class="tip-label">💡 HOW IT WORKS</span><code>print()</code> is a built-in Python <strong>function</strong> that displays output to the screen. Whatever you put inside the parentheses gets printed. Text (called a <strong>string</strong>) must be wrapped in quotes.</div>
+      <h3>🌿 PYTHON BASICS TO KNOW</h3>
+      <ul>
+        <li>Python uses <strong>indentation</strong> (spaces/tabs) to define code blocks — no curly braces needed</li>
+        <li>Comments start with <strong>#</strong> — they're notes for humans, ignored by Python</li>
+        <li>Python is <strong>case-sensitive</strong>: <code>print</code> ≠ <code>Print</code></li>
+        <li>No semicolons needed at the end of lines</li>
+        <li>Python files are saved with the <strong>.py</strong> extension</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ WATCH OUT</span>Indentation errors are the most common beginner mistake! Python is very strict about consistent spacing.</div>
+    `,
+                code: `# Your first Python program!
+print("Hello, World!")
+
+# Try changing the message
+print("My name is Adventurer")
+
+# Python can also do math
+print(2 + 2)
+print("I am learning", "Python")`,
+                zenoHint: "In Python, print() is your most trusty spell! It sends messages to the output scroll. Try printing your own name — that's how every great wizard's journey begins! 🧙‍♂️",
+                tips: ["Python was designed to be readable — code should look like plain English!", "The print() function is your best friend for debugging — use it everywhere!", "Python 3 is the current version — make sure you're using Python 3, not Python 2!"]
+            },
+            {
+                id: 2, title: "Variables & Data Types", emoji: "📦", dur: "15 min", mod: "Module I — The Basics", modNum: 1,
+                theory: `
+      <p>In Python, <strong>variables</strong> are like magical containers — they store data so you can use it later. Unlike other languages, you don't need to declare the type; Python figures it out automatically!</p>
+      <h3>📦 CREATING VARIABLES</h3>
+      <p>Variables are created with a simple assignment using the <strong>=</strong> operator. The variable name goes on the left, and the value on the right:</p>
+      <div class="tip-box"><span class="tip-label">✅ NAMING RULES</span>Variable names must start with a letter or underscore, can contain letters/numbers/underscores, and are case-sensitive. Use <strong>snake_case</strong> for multi-word names: <code>player_name</code>, <code>total_xp</code>.</div>
+      <h3>🎲 THE 4 CORE DATA TYPES</h3>
+      <ul>
+        <li><strong>int</strong> — whole numbers: <code>42</code>, <code>-7</code>, <code>1000</code></li>
+        <li><strong>float</strong> — decimal numbers: <code>3.14</code>, <code>-0.5</code>, <code>99.9</code></li>
+        <li><strong>str</strong> — text strings: <code>"Hello"</code>, <code>'Python'</code></li>
+        <li><strong>bool</strong> — True or False only: <code>True</code>, <code>False</code></li>
+      </ul>
+      <h3>🔍 CHECKING TYPES</h3>
+      <p>Use <strong>type()</strong> to find out what data type a variable is. This is incredibly useful for debugging your programs!</p>
+      <div class="tip-box info"><span class="tip-label">💡 DYNAMIC TYPING</span>Python is <strong>dynamically typed</strong> — you can reassign a variable to a completely different type at any time. This is flexible but requires careful attention!</div>
+      <h3>🔀 TYPE CONVERSION</h3>
+      <p>Convert between types using <strong>int()</strong>, <strong>float()</strong>, <strong>str()</strong>, and <strong>bool()</strong>. This is called <em>type casting</em> and is essential for working with user input.</p>
+    `,
+                code: `# Variables store data
+player_name = "Adventurer"
+player_level = 5
+player_xp = 2750.5
+is_active = True
+
+# Print variables
+print("Name:", player_name)
+print("Level:", player_level)
+print("XP:", player_xp)
+
+# Check types
+print(type(player_name))
+print(type(player_level))
+
+# Type conversion
+xp_text = str(player_xp)
+print("XP as text:", xp_text)`,
+                zenoHint: "Variables are like treasure chests — you give them a name and fill them with any value! Python's dynamic typing means the chest can hold a sword today and gold coins tomorrow. But be careful: mixing types without converting first causes errors! 💎",
+                tips: ["Use descriptive variable names — player_health is better than ph or x!", "Python's type() function tells you exactly what kind of data you're dealing with.", "None is a special value in Python meaning 'no value' — like an empty treasure chest."]
+            },
+            {
+                id: 3, title: "Input & Output", emoji: "💬", dur: "10 min", mod: "Module I — The Basics", modNum: 1,
+                theory: `
+      <p>Programs become truly powerful when they can <strong>talk to users</strong>. In Python, <strong>print()</strong> sends output to the screen, and <strong>input()</strong> reads data from the user's keyboard.</p>
+      <h3>🖨️ ADVANCED PRINTING</h3>
+      <p>The print() function has powerful formatting options. The most modern and readable way is using <strong>f-strings</strong> (formatted string literals), introduced in Python 3.6:</p>
+      <div class="tip-box"><span class="tip-label">⚡ F-STRING MAGIC</span>Put an <code>f</code> before your string quotes, then embed variables directly with <code>{variable_name}</code>. Example: <code>f"Hello, {name}! You have {xp} XP."</code></div>
+      <h3>📥 GETTING USER INPUT</h3>
+      <p>The <strong>input()</strong> function pauses the program and waits for the user to type something. It <em>always returns a string</em> — so if you need a number, you must convert it!</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ IMPORTANT</span>input() always returns a <strong>string (str)</strong>! If you want a number, use <code>int(input())</code> or <code>float(input())</code> to convert it.</div>
+      <h3>🎨 PRINT OPTIONS</h3>
+      <ul>
+        <li><code>print(a, b)</code> — prints multiple items separated by space</li>
+        <li><code>print(a, b, sep="-")</code> — custom separator between items</li>
+        <li><code>print("Hello", end="")</code> — no newline at end</li>
+        <li><code>print(f"{value:.2f}")</code> — format float to 2 decimal places</li>
+      </ul>
+    `,
+                code: `# Basic output with f-strings
+name = "Adventurer"
+level = 7
+xp = 3250
+
+print(f"Welcome back, {name}!")
+print(f"You are Level {level} with {xp} XP")
+print(f"Next level at: {level * 500} XP")
+
+# Multiple print options
+print("Score:", 100, "Stars:", 5, sep=" | ")
+
+# Simulating input (since we can't do real input here)
+# In real Python: name = input("Enter your name: ")
+simulated_input = "Shaurya"
+age = 20
+print(f"Hello {simulated_input}, age {age}!")
+print(f"In 10 years you'll be {age + 10}")`,
+                zenoHint: "F-strings are the most powerful way to format text in Python! They let you embed variables directly in strings. Think of them as magic scrolls where you write the template and variables fill in the blanks. Far better than the old % formatting or .format() method! 📜",
+                tips: ["F-strings are the preferred way to format strings in modern Python (3.6+)!", "input() always returns a string — always convert to int/float if you need numbers.", "Use print() liberally while learning — it's your window into what's happening!"]
+            },
+            {
+                id: 4, title: "Operators & Expressions", emoji: "➕", dur: "14 min", mod: "Module I — The Basics", modNum: 1,
+                theory: `
+      <p><strong>Operators</strong> are the tools Python uses to perform calculations and comparisons. They're the mathematical spells in your coding arsenal!</p>
+      <h3>🔢 ARITHMETIC OPERATORS</h3>
+      <ul>
+        <li><code>+</code> Addition: <code>5 + 3 = 8</code></li>
+        <li><code>-</code> Subtraction: <code>10 - 4 = 6</code></li>
+        <li><code>*</code> Multiplication: <code>3 * 7 = 21</code></li>
+        <li><code>/</code> Division (always float): <code>10 / 3 = 3.333</code></li>
+        <li><code>//</code> Floor Division: <code>10 // 3 = 3</code></li>
+        <li><code>%</code> Modulo (remainder): <code>10 % 3 = 1</code></li>
+        <li><code>**</code> Exponent (power): <code>2 ** 8 = 256</code></li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">💡 PRO TIP</span>The <strong>%</strong> (modulo) operator is incredibly useful — use it to check if a number is even (<code>n % 2 == 0</code>), find remainders, or cycle through values!</div>
+      <h3>⚖️ COMPARISON OPERATORS</h3>
+      <p>These return <strong>True</strong> or <strong>False</strong> and are essential for conditions:</p>
+      <ul>
+        <li><code>==</code> Equal to | <code>!=</code> Not equal</li>
+        <li><code>&gt;</code> Greater | <code>&lt;</code> Less than</li>
+        <li><code>&gt;=</code> Greater or equal | <code>&lt;=</code> Less or equal</li>
+      </ul>
+      <h3>🧠 LOGICAL OPERATORS</h3>
+      <ul>
+        <li><strong>and</strong> — both conditions must be True</li>
+        <li><strong>or</strong> — at least one must be True</li>
+        <li><strong>not</strong> — inverts True/False</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ COMMON MISTAKE</span>Don't confuse <code>=</code> (assignment) with <code>==</code> (comparison)! Using = in a condition is a common beginner error.</div>
+    `,
+                code: `# Arithmetic operators
+print(10 + 3)    # 13
+print(10 - 3)    # 7
+print(10 * 3)    # 30
+print(10 / 3)    # 3.333...
+print(10 // 3)   # 3 (floor division)
+print(10 % 3)    # 1 (remainder)
+print(2 ** 10)   # 1024
+
+# Practical example: XP system
+total_xp = 2750
+xp_per_level = 500
+current_level = total_xp // xp_per_level
+xp_remaining = xp_per_level - (total_xp % xp_per_level)
+
+print(f"Level: {current_level}")
+print(f"XP to next level: {xp_remaining}")
+
+# Comparison & logical
+print(current_level > 4 and xp_remaining < 300)`,
+                zenoHint: "The modulo operator % is one of Python's most underrated spells! It gives you the remainder after division. Use it to check even/odd numbers, wrap values in a range, or build cycling animations. Master modulo and you'll solve 100 problems with it! ⚡",
+                tips: ["// is floor division — it always rounds DOWN to the nearest integer.", "The ** operator is Python's power operator: 2**10 = 1024 (that's 2 to the power of 10).", "Operator precedence follows PEMDAS/BODMAS — use parentheses when in doubt!"]
+            },
+            {
+                id: 5, title: "If / Else Conditions", emoji: "🔀", dur: "16 min", mod: "Module II — Control Flow", modNum: 2,
+                theory: `
+      <p><strong>Conditional statements</strong> give your programs the power to make decisions. With if/else, your code can take different paths based on whether conditions are True or False.</p>
+      <h3>🔀 IF / ELIF / ELSE</h3>
+      <p>The basic structure uses <strong>if</strong>, <strong>elif</strong> (else if), and <strong>else</strong>. Python uses <em>indentation</em> (4 spaces) to define what's inside each block:</p>
+      <div class="tip-box"><span class="tip-label">📏 INDENTATION RULE</span>Every line inside an if/elif/else block MUST be indented by exactly 4 spaces (or 1 tab). Python will throw an IndentationError if you get this wrong!</div>
+      <h3>🎯 NESTED CONDITIONS</h3>
+      <p>You can place if statements inside other if statements to create complex logic. But don't go too deep — deeply nested code becomes hard to read!</p>
+      <h3>💎 TERNARY OPERATOR</h3>
+      <p>For simple one-liner conditions, Python has a <strong>ternary expression</strong>: <code>value_if_true if condition else value_if_false</code></p>
+      <div class="tip-box info"><span class="tip-label">💡 TRUTHY / FALSY</span>In Python, <code>0</code>, <code>""</code>, <code>[]</code>, <code>None</code> are all <strong>falsy</strong> — they evaluate to False in conditions. Everything else is <strong>truthy</strong>. This lets you write <code>if username:</code> instead of <code>if username != "":</code></div>
+    `,
+                code: `# RPG level system with if/elif/else
+xp = 1750
+
+if xp >= 5000:
+    rank = "ARCHMAGE"
+    color = "legendary"
+elif xp >= 2000:
+    rank = "WARRIOR"
+    color = "epic"
+elif xp >= 500:
+    rank = "SCHOLAR"
+    color = "rare"
+else:
+    rank = "INITIATE"
+    color = "common"
+
+print(f"Your rank: {rank} ({color})")
+
+# Ternary operator
+level = xp // 500
+status = "Advanced" if level >= 5 else "Beginner"
+print(f"Level {level} — {status}")
+
+# Nested condition
+hp = 30
+mana = 80
+if hp < 50:
+    if mana > 50:
+        print("Use a healing spell!")
+    else:
+        print("RUN! Low HP and mana!")`,
+                zenoHint: "Conditions are like the crossroads in your quest! The if/elif/else chain is Python's decision tree. Remember: only ONE branch executes — the first one where the condition is True. After that, Python skips the rest. Think of it like opening chests in order — you stop at the first one that's unlocked! 🗝️",
+                tips: ["elif is short for 'else if' — use it for multiple conditions in the same chain.", "Python checks conditions top to bottom and runs the FIRST matching block only.", "Use the ternary operator for simple one-line conditions to keep your code clean."]
+            },
+            {
+                id: 6, title: "For Loops", emoji: "🔁", dur: "18 min", mod: "Module II — Control Flow", modNum: 2,
+                theory: `
+      <p><strong>For loops</strong> are one of Python's most powerful constructs — they let you repeat code for each item in a sequence. Instead of writing the same code 100 times, write it once inside a loop!</p>
+      <h3>🔁 LOOPING OVER SEQUENCES</h3>
+      <p>The <strong>for...in</strong> loop iterates over any sequence: lists, strings, ranges, tuples, and more:</p>
+      <div class="tip-box"><span class="tip-label">🔢 range() FUNCTION</span><code>range(n)</code> generates 0 to n-1. <code>range(start, stop)</code> generates start to stop-1. <code>range(start, stop, step)</code> adds a step. These are essential for counted loops!</div>
+      <h3>🧮 enumerate() AND zip()</h3>
+      <p><strong>enumerate()</strong> gives you both the index and value as you loop. <strong>zip()</strong> lets you loop over two sequences simultaneously:</p>
+      <ul>
+        <li><code>for i, val in enumerate(list):</code> — get index + value</li>
+        <li><code>for a, b in zip(list1, list2):</code> — pair two lists</li>
+      </ul>
+      <h3>📊 ACCUMULATING RESULTS</h3>
+      <p>A common pattern is using a variable outside the loop to <em>accumulate</em> results — summing, building a string, or collecting items:</p>
+      <div class="tip-box info"><span class="tip-label">💡 LOOP VARIABLE</span>The loop variable (the word after <code>for</code>) is just a regular variable. You can name it anything — but use a meaningful name. Avoid single letters except for short loops where the meaning is obvious (like <code>i</code> for index).</div>
+    `,
+                code: `# Basic for loop with range
+print("Counting XP bonuses:")
+for i in range(1, 6):
+    bonus = i * 50
+    print(f"  Day {i}: +{bonus} XP")
+
+# Looping over a list
+subjects = ["Python", "DBMS", "Graph Theory", "IoT"]
+print("\nAvailable quests:")
+for subject in subjects:
+    print(f"  ⚔️  {subject}")
+
+# enumerate — get index and value
+print("\nLeaderboard:")
+players = ["Shaurya", "Arjun", "Priya", "Dev"]
+for rank, player in enumerate(players, start=1):
+    print(f"  #{rank} {player}")
+
+# Accumulating sum
+xp_per_day = [150, 200, 100, 350, 275]
+total = 0
+for xp in xp_per_day:
+    total += xp
+print(f"\nTotal XP this week: {total}")`,
+                zenoHint: "For loops are the secret to DRY code — Don't Repeat Yourself! Every time you find yourself copy-pasting the same code with small changes, that's a signal to use a loop. The range() function is your most used companion — range(10) alone will appear in thousands of your programs! 🔁",
+                tips: ["range(10) gives 0-9, range(1,11) gives 1-10 — be careful about off-by-one errors!", "enumerate() is better than using a separate counter variable — use it always for indexed loops.", "For loops in Python are extremely fast — don't be afraid to use them liberally."]
+            },
+            {
+                id: 7, title: "While Loops", emoji: "🔄", dur: "14 min", mod: "Module II — Control Flow", modNum: 2,
+                theory: `
+      <p><strong>While loops</strong> repeat a block of code as long as a condition remains True. Unlike for loops (which iterate over a known sequence), while loops are perfect when you don't know in advance how many iterations you need.</p>
+      <h3>🔄 WHILE LOOP STRUCTURE</h3>
+      <p>The loop checks the condition <em>before</em> each iteration. When the condition becomes False, the loop stops and execution continues after the loop:</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ INFINITE LOOPS</span>If the condition never becomes False, you get an <strong>infinite loop</strong> — the program runs forever! Always make sure something inside the loop changes the condition. Add a counter or update the variable being checked!</div>
+      <h3>🎮 COMMON USE CASES</h3>
+      <ul>
+        <li><strong>Game loops</strong> — keep playing while player is alive</li>
+        <li><strong>Input validation</strong> — keep asking until valid input</li>
+        <li><strong>Countdown timers</strong> — repeat until count reaches zero</li>
+        <li><strong>Data processing</strong> — process until end of data</li>
+      </ul>
+      <h3>💡 WHILE VS FOR</h3>
+      <p>Use <strong>for</strong> when you know the number of iterations. Use <strong>while</strong> when you loop until a condition changes. In Python, <code>for</code> loops are more common and preferred when possible.</p>
+      <div class="tip-box info"><span class="tip-label">🔁 WHILE TRUE</span><code>while True:</code> creates an intentional infinite loop — used in game loops, servers, and interactive menus. Always pair it with a <code>break</code> statement to exit when needed!</div>
+    `,
+                code: `# Basic while loop - countdown
+print("Quest starting in:")
+countdown = 5
+while countdown > 0:
+    print(f"  {countdown}...")
+    countdown -= 1  # MUST update the condition!
+print("⚔️  QUEST BEGINS!\n")
+
+# While loop for leveling up
+xp = 0
+level = 1
+xp_gains = [150, 300, 200, 500, 250, 400]
+idx = 0
+
+while level < 4 and idx < len(xp_gains):
+    xp += xp_gains[idx]
+    new_level = 1 + xp // 500
+    if new_level > level:
+        level = new_level
+        print(f"🎉 LEVEL UP! Now Level {level} ({xp} XP)")
+    idx += 1
+
+print(f"Final: Level {level}, {xp} XP")`,
+                zenoHint: "While loops are the guardians at the gate — they keep repeating as long as their condition holds true. The most important rule: ALWAYS update the thing you're checking! A forgotten countdown -= 1 or missing state update is the most common cause of infinite loops. When debugging, add a print inside to see what's happening! 🔮",
+                tips: ["Always ensure the while condition will eventually become False — or use break!", "while True: with break is a valid pattern for menus and game loops.", "The walrus operator := (Python 3.8+) can assign and check in one line: while chunk := file.read(1024):"]
+            },
+            {
+                id: 8, title: "Break, Continue & Pass", emoji: "⏭", dur: "10 min", mod: "Module II — Control Flow", modNum: 2,
+                theory: `
+      <p>These three keywords give you fine-grained control over loop execution — they're the <em>special moves</em> of Python loops!</p>
+      <h3>🛑 BREAK — EXIT THE LOOP</h3>
+      <p><strong>break</strong> immediately exits the nearest enclosing loop. The code after the loop continues normally. Use it when you've found what you're looking for or a termination condition is met:</p>
+      <div class="tip-box"><span class="tip-label">🎯 SEARCH PATTERN</span>The classic use of break is <strong>search loops</strong>: loop through items, and break as soon as you find the target. No need to keep looping through the rest!</div>
+      <h3>⏭ CONTINUE — SKIP THIS ITERATION</h3>
+      <p><strong>continue</strong> skips the rest of the current iteration and jumps to the next one. The loop doesn't exit — it just skips to the next cycle:</p>
+      <h3>🚫 PASS — DO NOTHING</h3>
+      <p><strong>pass</strong> is a placeholder that does absolutely nothing. It's used when Python requires a statement syntactically but you don't want to do anything yet — perfect for empty functions, classes, or loops during development:</p>
+      <div class="tip-box info"><span class="tip-label">💡 FOR...ELSE</span>Python has a unique <strong>for/while...else</strong> construct! The else block runs only if the loop completed WITHOUT hitting a break. This is perfect for search loops — the else means "not found"!</div>
+    `,
+                code: `# break — exit when found
+print("Searching for the legendary item...")
+items = ["sword", "shield", "potion", "legendary_blade", "armor"]
+for item in items:
+    if item == "legendary_blade":
+        print(f"⚔️  Found it: {item}!")
+        break
+    print(f"  Not this one: {item}")
+
+# continue — skip banned players  
+print("\nLeaderboard (filtered):")
+players = ["Arjun", "bot_player", "Priya", "Shaurya", "spam_bot"]
+for player in players:
+    if "bot" in player:
+        continue  # Skip bots
+    print(f"  ✅ {player}")
+
+# for...else — the 'not found' pattern
+target_xp = 9999
+scores = [1200, 3400, 2100, 5600, 800]
+for score in scores:
+    if score == target_xp:
+        print(f"\nFound {target_xp}!")
+        break
+else:
+    print(f"\n{target_xp} XP not in records")
+
+# pass — placeholder
+def future_feature():
+    pass  # TODO: implement later`,
+                zenoHint: "Break and continue are your loop control spells! Think of break as a teleport out of the dungeon, and continue as skipping a room. The for...else pattern is Python's hidden gem — most beginners don't know it exists! The else only runs if you made it through the ENTIRE loop without breaking. 🗝️",
+                tips: ["break exits the NEAREST loop only — for nested loops, you may need a flag variable.", "continue skips the rest of the current iteration but keeps the loop going.", "pass is your TODO placeholder — use it to write the structure first, fill in later."]
+            },
+            {
+                id: 9, title: "Lists & Tuples", emoji: "📋", dur: "20 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p><strong>Lists</strong> and <strong>Tuples</strong> are Python's two core sequence types. They store ordered collections of items — think of them as enchanted bags that hold multiple values!</p>
+      <h3>📋 LISTS — MUTABLE SEQUENCES</h3>
+      <p>Lists are created with square brackets <code>[]</code>. They're <strong>mutable</strong> — you can add, remove, and change items after creation:</p>
+      <div class="tip-box"><span class="tip-label">🔑 KEY OPERATIONS</span>
+        <code>list.append(x)</code> — add to end | <code>list.insert(i, x)</code> — add at index | 
+        <code>list.remove(x)</code> — remove first occurrence | <code>list.pop(i)</code> — remove at index | 
+        <code>list.sort()</code> — sort in-place | <code>len(list)</code> — get length
+      </div>
+      <h3>🎯 INDEXING & SLICING</h3>
+      <p>Access individual items with <strong>indexing</strong> (starts at 0!). Use negative indices to count from the end. <strong>Slicing</strong> extracts a portion: <code>list[start:stop:step]</code>:</p>
+      <ul>
+        <li><code>items[0]</code> — first item</li>
+        <li><code>items[-1]</code> — last item</li>
+        <li><code>items[1:4]</code> — items at index 1, 2, 3</li>
+        <li><code>items[::-1]</code> — reversed list</li>
+      </ul>
+      <h3>📦 TUPLES — IMMUTABLE SEQUENCES</h3>
+      <p>Tuples use parentheses <code>()</code> and are <strong>immutable</strong> — once created, they cannot be changed. Use tuples for data that shouldn't change: coordinates, RGB colors, database records:</p>
+      <div class="tip-box info"><span class="tip-label">💡 WHEN TO USE WHICH</span>Use <strong>lists</strong> for collections that change (shopping cart, player inventory). Use <strong>tuples</strong> for fixed data (x,y coordinates, RGB values, function return values).</div>
+    `,
+                code: `# Creating and modifying lists
+inventory = ["sword", "potion", "shield"]
+print("Inventory:", inventory)
+
+# Add items
+inventory.append("magic_staff")
+inventory.insert(1, "helmet")
+print("After additions:", inventory)
+
+# Indexing and slicing
+print("First item:", inventory[0])
+print("Last item:", inventory[-1])
+print("First 3:", inventory[:3])
+print("Reversed:", inventory[::-1])
+
+# List methods
+inventory.remove("potion")
+popped = inventory.pop()
+print("Removed last:", popped)
+print("Sorted:", sorted(inventory))
+
+# Tuples - immutable
+player_pos = (100, 250)  # x, y coordinates
+rgb_gold = (245, 200, 66)
+print(f"\nPosition: {player_pos}")
+print(f"Gold color: rgb{rgb_gold}")
+
+# Tuple unpacking
+x, y = player_pos
+print(f"X={x}, Y={y}")`,
+                zenoHint: "Lists are your dynamic inventory — items go in and out constantly. Tuples are your engraved quest markers — fixed forever! The most powerful list trick is negative indexing: list[-1] always gives the last item, no matter the size. And slicing is like a magic portal — list[::2] grabs every other item! 🎒",
+                tips: ["Lists are 0-indexed — the first element is at index 0, not 1!", "list[-1] is the last element, list[-2] is second-to-last — super useful!", "Use tuple unpacking to assign multiple variables at once: a, b, c = (1, 2, 3)"]
+            },
+            {
+                id: 10, title: "Dictionaries", emoji: "📖", dur: "18 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p><strong>Dictionaries</strong> are Python's most versatile data structure. They store <strong>key-value pairs</strong> — like a real dictionary where every word (key) has a definition (value). They're incredibly fast for lookups!</p>
+      <h3>📖 CREATING DICTIONARIES</h3>
+      <p>Dictionaries use curly braces <code>{}</code> with <code>key: value</code> pairs separated by commas. Keys must be unique and immutable (strings, numbers, tuples):</p>
+      <div class="tip-box"><span class="tip-label">🔑 KEY OPERATIONS</span>
+        <code>dict[key]</code> — get value (KeyError if missing) | 
+        <code>dict.get(key, default)</code> — safe get | 
+        <code>dict[key] = val</code> — set/update | 
+        <code>del dict[key]</code> — delete | 
+        <code>key in dict</code> — check existence
+      </div>
+      <h3>🔄 ITERATING DICTIONARIES</h3>
+      <p>Three ways to iterate over a dictionary:</p>
+      <ul>
+        <li><code>for key in dict:</code> — iterate over keys</li>
+        <li><code>for val in dict.values():</code> — iterate over values</li>
+        <li><code>for key, val in dict.items():</code> — iterate over both</li>
+      </ul>
+      <h3>🏗️ NESTED DICTIONARIES</h3>
+      <p>Dictionary values can be anything — including other dictionaries! This creates powerful nested data structures perfect for representing complex objects like player profiles:</p>
+      <div class="tip-box info"><span class="tip-label">💡 dict.get()</span>Always use <code>dict.get(key, default)</code> instead of <code>dict[key]</code> when the key might not exist! It returns the default instead of raising a KeyError.</div>
+    `,
+                code: `# Player profile dictionary
+player = {
+    "name": "Shaurya",
+    "level": 8,
+    "xp": 4200,
+    "subjects": ["Python", "Graph Theory"],
+    "badges": 5
+}
+
+print(f"Player: {player['name']}")
+print(f"Level: {player.get('level', 1)}")
+
+# Update and add
+player["xp"] += 50
+player["streak"] = 7
+print(f"XP after lesson: {player['xp']}")
+
+# Iterate with items()
+print("\nProfile:")
+for key, value in player.items():
+    print(f"  {key}: {value}")
+
+# Nested dictionary
+leaderboard = {
+    "Arjun":  {"xp": 6800, "level": 13, "streak": 12},
+    "Priya":  {"xp": 5400, "level": 10, "streak": 8},
+    "Shaurya":{"xp": 4250, "level": 8,  "streak": 7}
+}
+
+print("\nLeaderboard:")
+for name, stats in leaderboard.items():
+    print(f"  {name}: Lv{stats['level']} — {stats['xp']} XP")`,
+                zenoHint: "Dictionaries are the most important Python data structure after lists — used EVERYWHERE in real code! JSON data (APIs, web, databases) maps directly to Python dicts. The .get() method is your safety net — never access a dict key without it when you're unsure if it exists. Mastering dicts is mastering Python! 📚",
+                tips: ["dict.get(key, default) is always safer than dict[key] — use it when key might be missing.", "Dictionaries maintain insertion order in Python 3.7+ — a modern and useful feature!", "Dictionary comprehensions work like list comprehensions: {k: v for k, v in items}"]
+            },
+            {
+                id: 11, title: "Sets", emoji: "⚙️", dur: "12 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p><strong>Sets</strong> are unordered collections of <em>unique</em> items. They automatically remove duplicates and are blazingly fast for membership testing. Think of them as a bag where every item can only appear once!</p>
+      <h3>⚙️ CREATING SETS</h3>
+      <p>Sets use curly braces <code>{}</code> like dictionaries, but with just values (no key-value pairs). Or create from a list using <code>set()</code>:</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ EMPTY SET GOTCHA</span><code>{}</code> creates an empty <strong>dictionary</strong>, NOT a set! Use <code>set()</code> to create an empty set. This trips up beginners all the time!</div>
+      <h3>🔬 SET OPERATIONS</h3>
+      <p>Sets support powerful mathematical operations — perfect for finding common elements, differences, and unions:</p>
+      <ul>
+        <li><code>A | B</code> or <code>A.union(B)</code> — all items from both</li>
+        <li><code>A & B</code> or <code>A.intersection(B)</code> — items in both</li>
+        <li><code>A - B</code> or <code>A.difference(B)</code> — items in A but not B</li>
+        <li><code>A ^ B</code> — items in either but not both</li>
+      </ul>
+      <h3>🎯 WHEN TO USE SETS</h3>
+      <ul>
+        <li><strong>Remove duplicates</strong> from a list: <code>list(set(my_list))</code></li>
+        <li><strong>Fast membership testing</strong>: <code>item in my_set</code> is O(1)!</li>
+        <li><strong>Finding common/unique</strong> elements between collections</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 SPEED</span><code>x in set</code> is O(1) — instant regardless of set size! <code>x in list</code> is O(n) — slower as list grows. For membership testing on large collections, always use sets!</div>
+    `,
+                code: `# Creating sets
+completed = {"Python", "DBMS", "Graph Theory"}
+available = {"Python", "DBMS", "IoT", "AI/ML", "Algorithms"}
+
+print("Completed:", completed)
+print("Available:", available)
+
+# Set operations
+remaining = available - completed
+common = completed & available
+all_subjects = completed | available
+
+print("\nRemaining quests:", remaining)
+print("In both:", common)
+print("All subjects:", all_subjects)
+
+# Remove duplicates trick
+raw_scores = [95, 87, 95, 72, 87, 100, 72, 88]
+unique_scores = list(set(raw_scores))
+unique_scores.sort()
+print("\nUnique scores:", unique_scores)
+
+# Fast membership test
+banned_users = {"bot_1", "spam_user", "cheater_99"}
+user = "Shaurya"
+if user not in banned_users:
+    print(f"\n{user} is allowed to play!")
+
+# Set methods
+completed.add("IoT")
+completed.discard("Python")  # safe remove (no error if missing)
+print("Updated:", completed)`,
+                zenoHint: "Sets are Python's power tool for uniqueness! The most common real-world use? Deduplication: list(set(items)) removes all duplicates instantly. And set membership testing (x in my_set) is always O(1) — it doesn't matter if your set has 10 or 10 million items, it's equally fast! 🔮",
+                tips: ["set() is the fastest way to remove duplicates from a list — very commonly used!", "Sets are unordered — you can't index them. If you need order, convert back to list and sort.", "frozenset is an immutable version of set — useful as dictionary keys!"]
+            },
+            {
+                id: 12, title: "List Comprehensions", emoji: "✨", dur: "16 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p><strong>List comprehensions</strong> are one of Python's most elegant features — they let you create lists in a single, readable line. They're faster than loops and considered more "Pythonic"!</p>
+      <h3>✨ BASIC SYNTAX</h3>
+      <p>The format is: <code>[expression for item in iterable]</code></p>
+      <p>This replaces the pattern: create empty list → loop → append:</p>
+      <div class="tip-box"><span class="tip-label">📝 THE PATTERN</span>Read it left to right: "give me [expression] for each [item] in [iterable]". For example: "give me x*2 for each x in range(10)" = <code>[x*2 for x in range(10)]</code></div>
+      <h3>🔍 FILTERING WITH IF</h3>
+      <p>Add a condition at the end to filter items: <code>[expr for item in iterable if condition]</code></p>
+      <h3>🎭 IF-ELSE IN COMPREHENSION</h3>
+      <p>You can use ternary if-else inside the expression part: <code>[val_if_true if cond else val_if_false for item in iterable]</code></p>
+      <h3>🏗️ NESTED COMPREHENSIONS</h3>
+      <p>Comprehensions can be nested (though use sparingly — readability matters!). Also available: <strong>dict comprehensions</strong> and <strong>set comprehensions</strong>:</p>
+      <div class="tip-box info"><span class="tip-label">💡 GENERATOR EXPRESSIONS</span>Replace <code>[]</code> with <code>()</code> for a <strong>generator expression</strong> — it doesn't build the full list in memory, making it memory-efficient for large datasets: <code>sum(x**2 for x in range(1000000))</code></div>
+    `,
+                code: `# Regular loop vs list comprehension
+# Old way:
+squares_old = []
+for x in range(1, 6):
+    squares_old.append(x ** 2)
+
+# Comprehension way:
+squares = [x**2 for x in range(1, 6)]
+print("Squares:", squares)
+
+# Filtering with if
+xp_values = [150, 80, 300, 45, 200, 120, 500]
+high_xp = [xp for xp in xp_values if xp >= 150]
+print("High XP days:", high_xp)
+
+# If-else inside expression
+grades = [85, 42, 91, 67, 55, 78, 95]
+results = ["PASS" if g >= 60 else "FAIL" for g in grades]
+print("Results:", results)
+
+# Dict comprehension
+subjects = ["Python", "DBMS", "Graph", "IoT"]
+progress = {sub: 0 for sub in subjects}
+print("Progress tracker:", progress)
+
+# Set comprehension
+words = ["python", "is", "awesome", "python", "is", "fun"]
+unique_words = {w.upper() for w in words}
+print("Unique words:", unique_words)`,
+                zenoHint: "List comprehensions are the mark of a true Python wizard! Once you master them, you'll use them everywhere. The key insight: they're not just shorter — they're also faster than equivalent for loops because Python optimizes them internally. But remember: if a comprehension gets complex, switch back to a regular loop for readability! ✨",
+                tips: ["List comprehensions are typically 1.5x-2x faster than equivalent for loops!", "If your comprehension is longer than 80 chars or has complex logic, use a regular loop instead.", "Generator expressions () vs list comprehensions [] — use generators for large data to save memory."]
+            },
+            {
+                id: 13, title: "Defining Functions", emoji: "🧱", dur: "15 min", mod: "Module IV — Functions", modNum: 4,
+                theory: `
+      <p><strong>Functions</strong> are reusable blocks of code that perform specific tasks. They're the cornerstone of good programming — they eliminate repetition (DRY: Don't Repeat Yourself) and make code organized and testable.</p>
+      <h3>🧱 DEFINING A FUNCTION</h3>
+      <p>Use the <code>def</code> keyword, followed by the function name, parentheses for parameters, and a colon. The function body is indented:</p>
+      <div class="tip-box"><span class="tip-label">📏 NAMING CONVENTION</span>Function names should be lowercase with underscores: <code>calculate_xp()</code>, <code>get_player_rank()</code>. Names should be verbs describing what the function does!</div>
+      <h3>📤 RETURN VALUES</h3>
+      <p>Functions can return values using <code>return</code>. Without return, a function returns <code>None</code>. You can return multiple values as a tuple:</p>
+      <h3>📋 DOCSTRINGS</h3>
+      <p>Python functions should have a <strong>docstring</strong> — a string immediately after the def line that explains what the function does. Access it with <code>function.__doc__</code>:</p>
+      <div class="tip-box info"><span class="tip-label">💡 FUNCTION DESIGN</span>A good function should do <strong>ONE thing and do it well</strong>. If your function needs an "and" in its description, it's probably doing too much — split it into two functions!</div>
+    `,
+                code: `# Basic function
+def greet_adventurer(name):
+    """Greet a player by name."""
+    return f"Welcome, {name}! Your quest awaits!"
+
+print(greet_adventurer("Shaurya"))
+
+# Function with multiple parameters
+def calculate_level(xp, xp_per_level=500):
+    """Calculate player level from XP."""
+    level = 1 + xp // xp_per_level
+    progress = (xp % xp_per_level) / xp_per_level
+    return level, progress  # Return multiple values!
+
+level, progress = calculate_level(2750)
+print(f"Level {level}, {progress:.0%} to next level")
+
+# Function with default parameter
+def award_xp(player_name, amount=50, bonus=False):
+    """Award XP to player, with optional bonus."""
+    total = amount * 2 if bonus else amount
+    return f"{player_name} earned +{total} XP!"
+
+print(award_xp("Priya"))
+print(award_xp("Arjun", amount=100, bonus=True))
+
+# Accessing docstring
+print(greet_adventurer.__doc__)`,
+                zenoHint: "Functions are the building blocks of every large program! The golden rule: if you write the same code twice, it belongs in a function. Default parameters are magical — they make functions flexible without requiring every argument every time. And returning multiple values as a tuple? That's Python's elegant solution to 'I need to return two things'! 🧱",
+                tips: ["Functions with default parameters must have defaults on the RIGHT side of the parameter list.", "Return multiple values as tuples: return a, b — Python packs them automatically!", "Write the docstring first — it forces you to think about what the function should do."]
+            },
+            {
+                id: 14, title: "Arguments & Return Values", emoji: "🎁", dur: "14 min", mod: "Module IV — Functions", modNum: 4,
+                theory: `
+      <p>Python functions have a rich, flexible argument system. Understanding the different types of arguments lets you write APIs that are both powerful and easy to use.</p>
+      <h3>🎯 POSITIONAL VS KEYWORD ARGUMENTS</h3>
+      <p><strong>Positional args</strong> must be passed in order. <strong>Keyword args</strong> are passed by name and can be in any order:</p>
+      <div class="tip-box"><span class="tip-label">⭐ KEYWORD ARGS</span>Using keyword arguments makes function calls self-documenting! <code>create_player(name="Shaurya", level=5)</code> is much clearer than <code>create_player("Shaurya", 5)</code>.</div>
+      <h3>📦 *ARGS AND **KWARGS</h3>
+      <p><code>*args</code> collects extra positional arguments into a <strong>tuple</strong>. <code>**kwargs</code> collects extra keyword arguments into a <strong>dictionary</strong>:</p>
+      <ul>
+        <li><code>def func(*args)</code> — accepts any number of positional args</li>
+        <li><code>def func(**kwargs)</code> — accepts any number of keyword args</li>
+        <li><code>def func(*args, **kwargs)</code> — accepts anything!</li>
+      </ul>
+      <h3>↩️ RETURN IN DEPTH</h3>
+      <p>A function can have multiple return statements (for different conditions). The function exits immediately when any return is hit:</p>
+      <div class="tip-box info"><span class="tip-label">💡 NONE RETURN</span>Every Python function implicitly returns <code>None</code> if no return statement is reached. This is equivalent to writing <code>return None</code> at the end.</div>
+    `,
+                code: `# Positional and keyword args
+def create_player(name, level=1, xp=0, rank="Initiate"):
+    return {
+        "name": name, "level": level,
+        "xp": xp, "rank": rank
+    }
+
+p1 = create_player("Shaurya", level=8, xp=4200)
+p2 = create_player("Priya", rank="Scholar", xp=1500)
+print(p1)
+print(p2)
+
+# *args - variable positional args
+def total_xp(*scores):
+    """Sum any number of XP scores."""
+    return sum(scores)
+
+print(total_xp(150, 200, 300, 50))
+print(total_xp(100))
+
+# **kwargs - variable keyword args
+def display_stats(**stats):
+    for stat, value in stats.items():
+        print(f"  {stat}: {value}")
+
+display_stats(level=7, xp=3500, streak=10, badges=4)
+
+# Multiple returns based on condition
+def get_rank(xp):
+    if xp >= 5000: return "Archmage"
+    if xp >= 2000: return "Warrior"
+    if xp >= 500:  return "Scholar"
+    return "Initiate"
+
+for xp in [100, 800, 2500, 6000]:
+    print(f"{xp} XP → {get_rank(xp)}")`,
+                zenoHint: "*args and **kwargs are Python's flexibility spells! They let you write functions that accept ANY number of arguments. Real-world APIs use them constantly — like print() itself, which accepts any number of arguments! The rule of thumb: use *args for variable positional data (scores, items), use **kwargs for variable options (settings, configs). 🎁",
+                tips: ["The names args and kwargs are just conventions — you can use *items or **options — the * and ** are what matter!", "Unpacking works too: call func(*my_list) to unpack a list as positional args!", "Type hints make your function signatures self-documenting: def func(name: str, level: int = 1) -> dict:"]
+            },
+            {
+                id: 15, title: "Lambda Functions", emoji: "⚡", dur: "12 min", mod: "Module IV — Functions", modNum: 4,
+                theory: `
+      <p><strong>Lambda functions</strong> are small, anonymous (nameless) functions defined in a single line. They're perfect for short operations you need to pass as arguments to other functions.</p>
+      <h3>⚡ LAMBDA SYNTAX</h3>
+      <p>Format: <code>lambda parameters: expression</code></p>
+      <p>A lambda can take any number of arguments but can only have ONE expression. It automatically returns the result of that expression:</p>
+      <div class="tip-box"><span class="tip-label">🔑 WHEN TO USE</span>Lambdas shine when used with <strong>higher-order functions</strong> like <code>map()</code>, <code>filter()</code>, and <code>sorted()</code> — functions that take other functions as arguments.</div>
+      <h3>🗂️ SORTING WITH KEY</h3>
+      <p>The most common use of lambda is as the <code>key</code> parameter in <code>sorted()</code>. This lets you sort by any attribute:</p>
+      <h3>🔍 MAP AND FILTER</h3>
+      <ul>
+        <li><code>map(func, iterable)</code> — apply function to every item</li>
+        <li><code>filter(func, iterable)</code> — keep items where function returns True</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 LAMBDA VS DEF</span>Use <strong>lambda</strong> for short, one-off functions passed as arguments. Use <strong>def</strong> for anything more complex, reusable, or that needs a docstring. Don't overcomplicate — readability > cleverness!</div>
+    `,
+                code: `# Basic lambda
+double = lambda x: x * 2
+square = lambda x: x ** 2
+add = lambda x, y: x + y
+
+print(double(21))
+print(square(7))
+print(add(100, 50))
+
+# Sorting with lambda key
+players = [
+    {"name": "Arjun",   "xp": 6800, "level": 13},
+    {"name": "Priya",   "xp": 5400, "level": 10},
+    {"name": "Shaurya", "xp": 4250, "level": 8},
+    {"name": "Dev",     "xp": 7200, "level": 14}
+]
+
+# Sort by XP (descending)
+by_xp = sorted(players, key=lambda p: p["xp"], reverse=True)
+print("\nLeaderboard by XP:")
+for i, p in enumerate(by_xp, 1):
+    print(f"  #{i} {p['name']}: {p['xp']} XP")
+
+# map() and filter()
+xp_values = [150, 80, 300, 45, 200]
+
+# Double all XP (with bonus)
+doubled = list(map(lambda x: x * 2, xp_values))
+print("\nDouble XP event:", doubled)
+
+# Keep only high scores
+high_scores = list(filter(lambda x: x >= 150, xp_values))
+print("High scores:", high_scores)`,
+                zenoHint: "Lambdas are Python's quick-cast spells — no incantation name needed! The most powerful use is with sorted(): you can sort ANY list of dicts by any key with just lambda p: p['key']. In real Python code, you'll see lambdas everywhere in data processing, callbacks, and functional programming patterns. ⚡",
+                tips: ["Lambdas are best for simple, single-expression operations — keep them readable!", "The key= parameter in sorted() is where lambdas truly shine in real-world code.", "Python's functools module has more powerful tools: partial(), reduce() — explore them after mastering lambdas!"]
+            },
+            {
+                id: 16, title: "Scope & Closures", emoji: "🔭", dur: "16 min", mod: "Module IV — Functions", modNum: 4,
+                theory: `
+      <p><strong>Scope</strong> determines where in your code a variable can be accessed. Understanding scope prevents bugs and helps you write cleaner programs. Python uses the <strong>LEGB</strong> rule!</p>
+      <h3>🔭 THE LEGB RULE</h3>
+      <p>Python searches for variables in this order:</p>
+      <ul>
+        <li><strong>L</strong>ocal — inside the current function</li>
+        <li><strong>E</strong>nclosing — in surrounding (nested) function scopes</li>
+        <li><strong>G</strong>lobal — at the module/file level</li>
+        <li><strong>B</strong>uilt-in — Python's built-in names (print, len, etc.)</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ GLOBAL VARIABLES</span>Avoid modifying global variables from inside functions — it leads to hard-to-debug code! If you must, use the <code>global</code> keyword. Better design: pass values as parameters and return results.</div>
+      <h3>🏠 CLOSURES</h3>
+      <p>A <strong>closure</strong> is a function that "remembers" the variables from its enclosing scope, even after the outer function has finished. This is a powerful pattern for creating factory functions:</p>
+      <div class="tip-box info"><span class="tip-label">💡 NONLOCAL</span>The <code>nonlocal</code> keyword lets an inner function modify variables in its enclosing (not global) scope. Similar to <code>global</code> but for nested function scopes.</div>
+    `,
+                code: `# Scope demonstration
+game_title = "Hikari"  # Global scope
+
+def show_game_info():
+    version = "2.0"  # Local scope
+    print(f"Game: {game_title}")   # Can access global
+    print(f"Version: {version}")   # Local variable
+
+show_game_info()
+# print(version)  # ERROR! version is local only
+
+# Closure — function factory
+def make_xp_multiplier(multiplier):
+    """Creates an XP multiplier function."""
+    def multiply(xp):
+        return xp * multiplier  # Remembers 'multiplier'!
+    return multiply
+
+double_xp = make_xp_multiplier(2)
+triple_xp = make_xp_multiplier(3)
+
+print(double_xp(500))  # 1000
+print(triple_xp(500))  # 1500
+
+# Practical closure: counter
+def make_counter(start=0):
+    count = [start]  # List to allow mutation
+    def increment(amount=1):
+        count[0] += amount
+        return count[0]
+    return increment
+
+quest_counter = make_counter(0)
+print(quest_counter())    # 1
+print(quest_counter(5))   # 6
+print(quest_counter())    # 7`,
+                zenoHint: "Scope and closures are the hidden architecture of Python! The LEGB rule is Python's variable lookup order — memorize it and you'll instantly understand every 'NameError' you see. Closures are especially powerful: they create functions that carry their own private state. This is the foundation of decorators, one of Python's most advanced features! 🔭",
+                tips: ["Variables created inside functions are destroyed when the function ends — they're local.", "Avoid modifying globals from inside functions — pass parameters and return values instead!", "Closures are the foundation of Python decorators — once you understand closures, decorators are easy."]
+            },
+            {
+                id: 17, title: "Classes & Objects", emoji: "🏛", dur: "22 min", mod: "Module V — OOP & Files", modNum: 5,
+                theory: `
+      <p><strong>Object-Oriented Programming (OOP)</strong> is a paradigm that organizes code around objects — entities that combine data (attributes) and behavior (methods). Python is a fully OOP language!</p>
+      <h3>🏛 DEFINING A CLASS</h3>
+      <p>A class is a blueprint for creating objects. Use the <code>class</code> keyword, and define the <code>__init__</code> method to initialize attributes:</p>
+      <div class="tip-box"><span class="tip-label">🔑 SELF</span><code>self</code> refers to the specific instance being created or used. It must be the first parameter of every instance method. When you call <code>player.greet()</code>, Python automatically passes the player object as self!</div>
+      <h3>📦 ATTRIBUTES & METHODS</h3>
+      <p><strong>Attributes</strong> are variables attached to an object (player.name, player.xp). <strong>Methods</strong> are functions attached to an object (player.level_up(), player.take_damage()):</p>
+      <h3>🔒 ENCAPSULATION</h3>
+      <p>Prefix attribute names with <code>_</code> (convention: protected) or <code>__</code> (private) to indicate they shouldn't be accessed directly from outside the class:</p>
+      <div class="tip-box info"><span class="tip-label">💡 DUNDER METHODS</span>Special methods with double underscores (like __init__, __str__, __repr__) are called "dunder" or "magic" methods. They define how objects behave with built-in operations. __str__ controls what print(object) shows!</div>
+    `,
+                code: `# Player class definition
+class Player:
+    """Represents a Hikari player."""
+    
+    # Class variable (shared by all instances)
+    game_name = "Hikari"
+    
+    def __init__(self, name, level=1):
+        """Initialize player attributes."""
+        self.name = name
+        self.level = level
+        self.xp = 0
+        self.hp = 100
+        self._badges = []  # Protected attribute
+    
+    def earn_xp(self, amount):
+        """Add XP and handle level up."""
+        self.xp += amount
+        new_level = 1 + self.xp // 500
+        if new_level > self.level:
+            self.level = new_level
+            return f"🎉 LEVEL UP! Now Level {self.level}!"
+        return f"+{amount} XP earned!"
+    
+    def add_badge(self, badge):
+        self._badges.append(badge)
+    
+    def __str__(self):
+        return f"{self.name} | Lv{self.level} | {self.xp} XP"
+
+# Create instances
+player1 = Player("Shaurya", level=5)
+player2 = Player("Priya")
+
+print(player1.earn_xp(750))
+print(player1.earn_xp(200))
+player1.add_badge("🌟 First Step")
+
+print(player1)
+print(player2)
+print(f"Badges: {player1._badges}")`,
+                zenoHint: "Classes are the crowning achievement of Python programming! With OOP, you can model anything — players, enemies, quests, spells. The __str__ method is your first dunder to master: it defines what print(object) shows. Remember: self is just a convention — Python passes the instance automatically. Classes make your code reusable, organized, and powerful! 🏛",
+                tips: ["__init__ is called automatically when you create an object — it's the constructor!", "self is always the first parameter but never passed explicitly when calling methods.", "Class variables are shared across all instances — instance variables are unique to each object."]
+            },
+            {
+                id: 18, title: "Inheritance", emoji: "👑", dur: "18 min", mod: "Module V — OOP & Files", modNum: 5,
+                theory: `
+      <p><strong>Inheritance</strong> lets you create a new class based on an existing one. The child class inherits all attributes and methods of the parent, and can add its own or override existing ones.</p>
+      <h3>👑 BASIC INHERITANCE</h3>
+      <p>Pass the parent class in parentheses when defining the child class. Use <code>super()</code> to call the parent's methods:</p>
+      <div class="tip-box"><span class="tip-label">🔑 SUPER()</span><code>super().__init__()</code> calls the parent class's __init__. Always call it first in the child's __init__ to properly set up the parent's attributes before adding your own!</div>
+      <h3>🔄 METHOD OVERRIDING</h3>
+      <p>A child class can <strong>override</strong> a parent method by defining a method with the same name. Python uses the child's version when called on a child instance:</p>
+      <h3>🔀 MULTIPLE INHERITANCE</h3>
+      <p>Python supports inheriting from multiple classes: <code>class Child(Parent1, Parent2):</code>. Python uses the <strong>MRO (Method Resolution Order)</strong> to determine which method to use when names conflict.</p>
+      <div class="tip-box info"><span class="tip-label">💡 ISINSTANCE</span><code>isinstance(obj, Class)</code> checks if an object is an instance of a class (including parent classes!). <code>issubclass(Child, Parent)</code> checks class hierarchy. Use these for type checking in your code.</div>
+    `,
+                code: `# Base Player class
+class Player:
+    def __init__(self, name, xp=0):
+        self.name = name
+        self.xp = xp
+        self.level = 1 + xp // 500
+    
+    def attack(self):
+        return f"{self.name} attacks for 10 damage!"
+    
+    def __str__(self):
+        return f"{self.name} (Level {self.level})"
+
+# Warrior inherits from Player
+class Warrior(Player):
+    def __init__(self, name, xp=0, weapon="Sword"):
+        super().__init__(name, xp)  # Call parent init
+        self.weapon = weapon
+        self.armor = 50
+    
+    def attack(self):  # Override parent method
+        damage = 20 + self.level * 5
+        return f"{self.name} swings {self.weapon} for {damage}!"
+    
+    def shield_bash(self):  # New method
+        return f"{self.name} bashes with shield!"
+
+# Mage inherits from Player  
+class Mage(Player):
+    def __init__(self, name, xp=0, spell="Fireball"):
+        super().__init__(name, xp)
+        self.spell = spell
+        self.mana = 100
+    
+    def attack(self):
+        damage = 30 + self.level * 8
+        return f"{self.name} casts {self.spell} for {damage}!"
+
+w = Warrior("Shaurya", xp=2500, weapon="Excalibur")
+m = Mage("Priya", xp=3000, spell="Thunder")
+
+print(w, "—", w.attack())
+print(m, "—", m.attack())
+print(w.shield_bash())
+print(isinstance(w, Player))   # True!
+print(isinstance(w, Mage))     # False`,
+                zenoHint: "Inheritance is the great family tree of OOP! It lets you share code between related classes without duplication. The golden rule: use inheritance for 'IS-A' relationships (Warrior IS-A Player) and composition for 'HAS-A' relationships (Player HAS-A Weapon). And always call super().__init__() first — skipping it causes subtle bugs that are painful to track down! 👑",
+                tips: ["Always call super().__init__() in child classes to properly initialize parent attributes.", "Method overriding: child's version takes precedence over parent's — Python checks child class first.", "Favor composition over inheritance when in doubt — 'has-a' is often better than 'is-a'!"]
+            },
+            {
+                id: 19, title: "File Handling", emoji: "📂", dur: "15 min", mod: "Module V — OOP & Files", modNum: 5,
+                theory: `
+      <p><strong>File handling</strong> lets your Python programs save and load data that persists between runs. Without file handling, all your program's data disappears when it closes!</p>
+      <h3>📂 OPENING FILES</h3>
+      <p>Use <code>open(filename, mode)</code> to open a file. Always use the <strong>with</strong> statement — it automatically closes the file even if an error occurs:</p>
+      <ul>
+        <li><code>'r'</code> — read (default)</li>
+        <li><code>'w'</code> — write (creates new or overwrites)</li>
+        <li><code>'a'</code> — append (add to end)</li>
+        <li><code>'r+'</code> — read and write</li>
+        <li>Add <code>'b'</code> for binary: <code>'rb'</code>, <code>'wb'</code></li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">✅ ALWAYS USE WITH</span>The <code>with open(...) as f:</code> pattern is the CORRECT way to handle files. It uses Python's context manager to guarantee the file is properly closed, even if an exception occurs!</div>
+      <h3>📄 READING FILES</h3>
+      <ul>
+        <li><code>f.read()</code> — entire file as one string</li>
+        <li><code>f.readline()</code> — one line at a time</li>
+        <li><code>f.readlines()</code> — all lines as a list</li>
+        <li><code>for line in f:</code> — iterate line by line (memory efficient)</li>
+      </ul>
+      <h3>💾 WRITING FILES</h3>
+      <p>Use <code>f.write(text)</code> to write strings. For structured data, use Python's built-in <strong>json</strong> module:</p>
+      <div class="tip-box info"><span class="tip-label">💡 JSON FILES</span>JSON is the universal data format for Python programs. Use <code>json.dump(data, file)</code> to save and <code>json.load(file)</code> to read. Perfect for saving player data, settings, and game state!</div>
+    `,
+                code: `import json
+
+# Writing a file (simulated with string I/O)
+# In real Python, this would write to actual files!
+
+# Simulating file operations with dicts/strings
+player_data = {
+    "name": "Shaurya",
+    "level": 8,
+    "xp": 4250,
+    "subjects": ["Python", "Graph Theory"],
+    "streak": 7,
+    "badges": ["🌟 First Step", "⚔️ Warrior"]
+}
+
+# Serialize to JSON string (like writing to file)
+json_str = json.dumps(player_data, indent=2)
+print("Saved player data:")
+print(json_str)
+
+# Deserialize back (like reading from file)
+loaded_data = json.loads(json_str)
+print(f"\nLoaded: {loaded_data['name']}, Level {loaded_data['level']}")
+
+# Real file code (would work in actual Python):
+# with open("player.json", "w") as f:
+#     json.dump(player_data, f, indent=2)
+# with open("player.json", "r") as f:
+#     data = json.load(f)
+
+# Reading lines example
+log_data = "Quest: Python L1 +50XP\nQuest: DBMS L3 +50XP\nBattle: Won +200XP"
+lines = log_data.strip().split("\n")
+total_xp = 0
+for line in lines:
+    xp = int(line.split("+")[1].replace("XP",""))
+    total_xp += xp
+print(f"\nTotal logged XP: {total_xp}")`,
+                zenoHint: "File handling is how your programs gain memory! The with statement is non-negotiable — always use it. JSON is your best friend for saving structured data: it's human-readable, cross-platform, and works everywhere. In real game dev, you'd save player progress, settings, and world state to JSON files. This is exactly what Hikari's backend does! 📂",
+                tips: ["Always use 'with open()' — never open and manually close files, it's error-prone.", "json.dumps() converts Python → JSON string. json.loads() converts JSON string → Python.", "The 'a' mode (append) is perfect for log files — it adds to the end without overwriting."]
+            },
+            {
+                id: 20, title: "Error Handling", emoji: "🛡", dur: "14 min", mod: "Module V — OOP & Files", modNum: 5,
+                theory: `
+      <p><strong>Error handling</strong> makes your programs robust and professional. Instead of crashing with a scary traceback, your program gracefully handles problems and continues (or fails elegantly).</p>
+      <h3>🛡 TRY / EXCEPT</h3>
+      <p>Wrap risky code in a <code>try</code> block. If an exception occurs, the matching <code>except</code> block runs instead of crashing:</p>
+      <div class="tip-box"><span class="tip-label">🎯 SPECIFIC EXCEPTIONS</span>Always catch specific exceptions rather than bare <code>except:</code>. This way, unexpected errors still bubble up. Common ones: <code>ValueError</code>, <code>TypeError</code>, <code>KeyError</code>, <code>IndexError</code>, <code>FileNotFoundError</code>, <code>ZeroDivisionError</code></div>
+      <h3>🔷 TRY / EXCEPT / ELSE / FINALLY</h3>
+      <ul>
+        <li><code>try:</code> — code that might fail</li>
+        <li><code>except ExcType:</code> — runs if that exception occurs</li>
+        <li><code>else:</code> — runs only if NO exception occurred</li>
+        <li><code>finally:</code> — ALWAYS runs (cleanup code)</li>
+      </ul>
+      <h3>📢 RAISING EXCEPTIONS</h3>
+      <p>Use <code>raise</code> to intentionally trigger an exception. Create custom exceptions by inheriting from Exception:</p>
+      <div class="tip-box info"><span class="tip-label">💡 CUSTOM EXCEPTIONS</span>Custom exceptions make your code's error messages clear and specific: <code>class InsufficientXPError(Exception):</code> is far more informative than a generic ValueError. Name them ending in 'Error' by convention.</div>
+    `,
+                code: `# Basic try/except
+def divide_xp(total_xp, num_quests):
+    try:
+        xp_per_quest = total_xp / num_quests
+        return xp_per_quest
+    except ZeroDivisionError:
+        print("Error: Cannot divide by zero quests!")
+        return 0
+
+print(divide_xp(1000, 5))
+print(divide_xp(1000, 0))
+
+# Multiple exception types
+def get_player_score(scores, index):
+    try:
+        score = int(scores[index])
+        result = 100 / score
+        return result
+    except IndexError:
+        print(f"No score at index {index}")
+    except ValueError:
+        print("Score must be a number!")
+    except ZeroDivisionError:
+        print("Score can't be zero!")
+    return None
+
+# try/except/else/finally
+def load_player(name):
+    try:
+        if name == "":
+            raise ValueError("Name cannot be empty!")
+        level = 5  # Simulated load
+    except ValueError as e:
+        print(f"Invalid player: {e}")
+        return None
+    else:
+        print(f"Player '{name}' loaded!")
+        return {"name": name, "level": level}
+    finally:
+        print("(Load attempt complete)")
+
+load_player("Shaurya")
+load_player("")`,
+                zenoHint: "Error handling is the armor of your code! A program that crashes is unprofessional — a program that handles errors gracefully is a mark of a senior developer. The finally block is your guaranteed cleanup spell — it runs even if an exception occurs, even if you return early! Use it to close files, release resources, or log completion. 🛡",
+                tips: ["Never use bare 'except:' — always specify the exception type to catch only what you expect.", "The 'else' block in try/except runs only when NO exception occurred — useful for success logic.", "'finally' always runs — perfect for cleanup (closing files, database connections, etc.)"]
+            },
+            {
+                id: 21, title: "Python Mini Project", emoji: "🚀", dur: "30 min", mod: "Module V — OOP & Files", modNum: 5,
+                theory: `
+      <p>Congratulations, Code Warrior! 🎉 You've reached the final lesson. Now it's time to combine EVERYTHING you've learned into a complete Python project — a mini RPG character manager!</p>
+      <h3>🚀 THE PROJECT: ADVENTURER REGISTRY</h3>
+      <p>You'll build a system that:</p>
+      <ul>
+        <li>Defines a <strong>Character class</strong> with attributes and methods</li>
+        <li>Uses <strong>inheritance</strong> for Warrior and Mage subclasses</li>
+        <li>Employs <strong>error handling</strong> for robust input processing</li>
+        <li>Uses <strong>list comprehensions</strong> and <strong>dictionaries</strong> for data management</li>
+        <li>Applies <strong>functions</strong> to organize code cleanly</li>
+        <li>Demonstrates <strong>OOP principles</strong>: encapsulation, inheritance, polymorphism</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 WHAT YOU'VE MASTERED</span>Variables, data types, conditions, loops, functions, OOP classes, inheritance, file handling, error handling, list comprehensions, dictionaries, sets, lambdas, closures, and more!</div>
+      <h3>💎 NEXT STEPS</h3>
+      <p>With Python mastered, you're ready for:</p>
+      <ul>
+        <li><strong>DBMS</strong> — databases to store your RPG data permanently</li>
+        <li><strong>AI/ML</strong> — use Python for machine learning with scikit-learn, TensorFlow</li>
+        <li><strong>Web Dev</strong> — build web apps with Flask or Django</li>
+        <li><strong>Automation</strong> — automate repetitive tasks with Python scripts</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 KEEP PRACTICING</span>The secret to Python mastery: build projects! Every new project teaches you something new. LeetCode, HackerRank, and Project Euler have endless practice problems. The more you code, the more natural it becomes!</div>
+    `,
+                code: `import json
+from functools import reduce
+
+# ========= CHARACTER CLASSES =========
+class Character:
+    def __init__(self, name, char_class, level=1):
+        self.name = name
+        self.char_class = char_class
+        self.level = level
+        self.xp = (level - 1) * 500
+        self._skills = []
+    
+    def gain_xp(self, amount):
+        self.xp += amount
+        new_lvl = 1 + self.xp // 500
+        leveled = new_lvl > self.level
+        self.level = new_lvl
+        return leveled
+    
+    def learn_skill(self, skill):
+        if skill not in self._skills:
+            self._skills.append(skill)
+    
+    def to_dict(self):
+        return {"name":self.name,"class":self.char_class,
+                "level":self.level,"xp":self.xp,"skills":self._skills}
+    
+    def __str__(self):
+        return f"[{self.char_class}] {self.name} — Lv{self.level} ({self.xp} XP)"
+
+class Warrior(Character):
+    def __init__(self, name, level=1):
+        super().__init__(name, "Warrior", level)
+        self.weapon = "Iron Sword"
+    def attack(self): return self.level * 15 + 10
+
+class Mage(Character):
+    def __init__(self, name, level=1):
+        super().__init__(name, "Mage", level)
+        self.mana = 100
+    def attack(self): return self.level * 20 + 5
+
+# ========= REGISTRY =========
+roster = [
+    Warrior("Shaurya", level=8),
+    Mage("Priya", level=10),
+    Warrior("Arjun", level=6),
+    Mage("Dev", level=12)
+]
+
+for hero in roster:
+    hero.learn_skill("Basic Attack")
+    hero.gain_xp(250)
+
+# Display using comprehension
+print("=== ADVENTURER REGISTRY ===")
+for hero in sorted(roster, key=lambda h: h.level, reverse=True):
+    print(f"  {hero}  | ATK: {hero.attack()}")
+
+# Stats with reduce
+total_xp = reduce(lambda acc, h: acc + h.xp, roster, 0)
+avg_level = sum(h.level for h in roster) / len(roster)
+warriors = [h for h in roster if isinstance(h, Warrior)]
+mages = [h for h in roster if isinstance(h, Mage)]
+
+print(f"\n📊 Registry Stats:")
+print(f"  Total XP: {total_xp} | Avg Level: {avg_level:.1f}")
+print(f"  Warriors: {len(warriors)} | Mages: {len(mages)}")
+
+# Save to JSON
+save_data = [h.to_dict() for h in roster]
+print(f"\n💾 Save data: {json.dumps(save_data[0], indent=2)}")`,
+                zenoHint: "YOU DID IT, CHAMPION! 🏆 You've completed the Python Jungle Zone! This mini project uses EVERY concept from the course: classes, inheritance, comprehensions, lambdas, reduce, JSON, and more. The best Python developers write code like this — clean, organized, and Pythonic. Now take on DBMS or AI/ML — your Python skills will carry you far! ⚡",
+                tips: ["Completed Python? Your next quest: build a real project — a web scraper, Discord bot, or data analyzer!", "Python's standard library is massive — os, sys, datetime, re, collections — explore them!", "pip install opens a universe of packages: requests, pandas, numpy, flask, django — the adventure continues!"]
+            }
+        ];
+
+        // ════════════════════════════════════════════
+        // APP STATE
+        // ════════════════════════════════════════════
+        const TOTAL = LESSONS.length;
+        const FIRST_FREE = 3; // First 3 always unlocked
+        let currentLesson = 1;
+        let monacoEditor = null;
+        let zenoAsked = false;
+
+        // ════════════════════════════════════════════
+        // INIT
+        // ════════════════════════════════════════════
+        function init() {
+            // Read URL param
+            const params = new URLSearchParams(window.location.search);
+            const n = parseInt(params.get('lesson') || '1', 10);
+            currentLesson = Math.max(1, Math.min(n, TOTAL));
+
+            // Nav
+            const name = sessionStorage.getItem('hikari_name') || '?';
+            document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+            const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            document.getElementById('nav-xp').textContent = xp;
+
+            // Particles
+            spawnParticles();
+
+            // Render
+            renderLesson(currentLesson);
+            renderSidebarList();
+            renderStats();
+
+            // Zeno float greeting
+            showZenoFloat(getZenoGreeting());
+
+            // Monaco
+            initMonaco();
+        }
+
+        function spawnParticles() {
+            const c = document.getElementById('hero-particles');
+            for (let i = 0; i < 18; i++) {
+                const p = document.createElement('div');
+                p.className = 'hero-particle';
+                p.style.cssText = `left:${Math.random() * 100}%;bottom:-10px;animation-duration:${4 + Math.random() * 6}s;animation-delay:${Math.random() * 5}s;opacity:${0.2 + Math.random() * 0.5};width:${2 + Math.random() * 3}px;height:${2 + Math.random() * 3}px;`;
+                c.appendChild(p);
+            }
+        }
+
+        // ════════════════════════════════════════════
+        // RENDER LESSON
+        // ════════════════════════════════════════════
+        function renderLesson(n) {
+            const L = LESSONS[n - 1];
+            if (!L) return;
+
+            document.title = `Hikari — ${L.title}`;
+            document.getElementById('nav-lesson-name').textContent = L.title;
+            document.getElementById('hero-lesson-num').textContent = `LESSON ${String(n).padStart(2, '0')}`;
+            document.getElementById('hero-title').textContent = L.title;
+            document.getElementById('hero-dur').textContent = L.dur;
+            document.getElementById('hero-mod').textContent = L.mod;
+
+            // Progress bar
+            const done = getDone();
+            const pct = Math.round((done / TOTAL) * 100);
+            document.getElementById('prog-bar').style.width = pct + '%';
+            document.getElementById('prog-pct').textContent = pct + '%';
+
+            // Theory
+            document.getElementById('theory-content').innerHTML = L.theory;
+
+            // Reset Zeno
+            zenoAsked = false;
+            document.getElementById('zeno-resp').classList.remove('show');
+
+            // Zeno sidebar tip
+            const tip = L.tips[Math.floor(Math.random() * L.tips.length)];
+            document.getElementById('zeno-sidebar-tip').textContent = tip;
+
+            // Monaco code
+            if (monacoEditor) {
+                monacoEditor.setValue(L.code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+
+            // Buttons
+            const isCompleted = n <= done;
+            const isLocked = n > FIRST_FREE && n > done + 1;
+            const btnComplete = document.getElementById('btn-complete');
+            const btnNext = document.getElementById('btn-next');
+
+            if (isCompleted) {
+                btnComplete.style.display = 'none';
+                btnNext.style.display = 'flex';
+            } else if (isLocked) {
+                btnComplete.disabled = true;
+                btnComplete.textContent = '🔒 COMPLETE PREV LESSON FIRST';
+                btnNext.style.display = 'none';
+            } else {
+                btnComplete.disabled = false;
+                btnComplete.textContent = '✅ COMPLETE & CONTINUE →';
+                btnComplete.style.display = 'block';
+                btnNext.style.display = 'none';
+            }
+
+            // Prev button
+            document.getElementById('btn-prev').style.display = n === 1 ? 'none' : 'flex';
+
+            // Update URL without reload
+            window.history.replaceState(null, '', `?lesson=${n}`);
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ════════════════════════════════════════════
+        // SIDEBAR LIST
+        // ════════════════════════════════════════════
+        function renderSidebarList() {
+            const done = getDone();
+            const list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+
+            let lastMod = 0;
+            LESSONS.forEach((L, i) => {
+                const n = i + 1;
+                const isUnlocked = n <= FIRST_FREE || n <= done + 1;
+                const isCompleted = n <= done;
+                const isActive = n === currentLesson;
+
+                if (L.modNum !== lastMod) {
+                    lastMod = L.modNum;
+                    const div = document.createElement('div');
+                    div.className = 'mod-div';
+                    div.textContent = `MOD ${String(L.modNum).padStart(2, '0')}`;
+                    list.appendChild(div);
+                }
+
+                const item = document.createElement('a');
+                item.className = 'll-item' + (isCompleted ? ' completed' : '') + (isActive ? ' active' : '') + (!isUnlocked ? ' locked' : '');
+                item.href = isUnlocked ? `?lesson=${n}` : '#';
+                item.innerHTML = `
+      <div class="ll-num">${String(n).padStart(2, '0')}</div>
+      <div class="ll-info">
+        <div class="ll-name">${L.emoji} ${L.title}</div>
+        <div class="ll-dur">${L.dur}</div>
+      </div>
+      <span class="ll-status">${isCompleted ? '✅' : isActive ? '▶' : isUnlocked ? '○' : '🔒'}</span>
+    `;
+                if (isUnlocked) {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        currentLesson = n;
+                        renderLesson(n);
+                        renderSidebarList();
+                        renderStats();
+                    });
+                }
+                list.appendChild(item);
+            });
+        }
+
+        function renderStats() {
+            const done = getDone();
+            const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            const L = LESSONS[currentLesson - 1];
+            document.getElementById('stat-done').textContent = `${done} / ${TOTAL}`;
+            document.getElementById('stat-xp').textContent = `${xp} XP`;
+            document.getElementById('stat-mod').textContent = L ? L.mod.split('—')[0].trim() : '';
+            document.getElementById('stat-pct').textContent = Math.round((done / TOTAL) * 100) + '%';
+        }
+
+        // ════════════════════════════════════════════
+        // COMPLETE LESSON
+        // ════════════════════════════════════════════
+        function completeLesson() {
+            const n = currentLesson;
+            const done = getDone();
+
+            if (n > done + 1 && n > FIRST_FREE) return;
+            if (n <= done) { goLesson(1); return; }
+
+            // Save progress
+            const newDone = Math.max(done, n);
+            sessionStorage.setItem('prog_python', newDone);
+
+            // Add XP
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            xp += 50;
+            sessionStorage.setItem('hikari_xp', xp);
+            document.getElementById('nav-xp').textContent = xp;
+
+            // Show toast
+            showToast('⚡ +50 XP EARNED!');
+
+            // Show unlock if new lesson unlocked
+            if (n < TOTAL) {
+                setTimeout(() => showUnlock(), 800);
+            }
+
+            // Advance
+            setTimeout(() => {
+                if (n < TOTAL) {
+                    currentLesson = n + 1;
+                    renderLesson(currentLesson);
+                    renderSidebarList();
+                    renderStats();
+                } else {
+                    // Course complete!
+                    showToast('🏆 PYTHON COURSE COMPLETE!');
+                    setTimeout(() => { window.location.href = '../python.html'; }, 2000);
+                }
+            }, 500);
+        }
+
+        function goLesson(dir) {
+            const n = currentLesson + dir;
+            if (n < 1 || n > TOTAL) return;
+            currentLesson = n;
+            renderLesson(n);
+            renderSidebarList();
+            renderStats();
+        }
+
+        function getDone() {
+            return parseInt(sessionStorage.getItem('prog_python') || '0');
+        }
+
+        // ════════════════════════════════════════════
+        // MONACO EDITOR
+        // ════════════════════════════════════════════
+        function initMonaco() {
+            require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+            require(['vs/editor/editor.main'], function () {
+                monacoEditor = monaco.editor.create(document.getElementById('monaco-editor'), {
+                    value: LESSONS[currentLesson - 1].code,
+                    language: 'python',
+                    theme: 'vs-dark',
+                    minimap: { enabled: false },
+                    fontSize: 13,
+                    lineNumbers: 'on',
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    fontFamily: "'Courier New', monospace",
+                    padding: { top: 12, bottom: 12 }
+                });
+            });
+        }
+
+        function runCode() {
+            const code = monacoEditor ? monacoEditor.getValue() : '';
+            const output = document.getElementById('output-text');
+            output.className = 'output-text';
+
+            // Simulate Python output
+            const lines = [];
+            const printRe = /print\s*\(([^)]+)\)/g;
+            let match;
+
+            // Simple Python interpreter simulation for common patterns
+            try {
+                // We'll execute JS equivalent for demo purposes
+                // In production, connect to a real Python backend
+                let simOutput = simulatePython(code);
+                output.textContent = simOutput;
+            } catch (e) {
+                output.className = 'output-text err';
+                output.textContent = `Error: ${e.message}`;
+            }
+        }
+
+        function simulatePython(code) {
+            // Simplified simulation - in production use a real Python backend
+            const results = [];
+            const lines = code.split('\n');
+
+            // Extract print statements (basic simulation)
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('#')) return;
+
+                if (trimmed.startsWith('print(')) {
+                    // Extract content
+                    const content = trimmed.slice(6, -1);
+                    if (content.startsWith('"') || content.startsWith("'")) {
+                        results.push(content.slice(1, -1));
+                    } else if (content.match(/^\d+/)) {
+                        results.push(eval(content));
+                    } else {
+                        results.push(`[Run in Python environment for full output]`);
+                    }
+                }
+            });
+
+            if (results.length === 0) {
+                return '✅ Code looks good! (Connect to Python backend for real execution)';
+            }
+            return results.join('\n');
+        }
+
+        function resetCode() {
+            if (monacoEditor) {
+                monacoEditor.setValue(LESSONS[currentLesson - 1].code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+        }
+
+        // ════════════════════════════════════════════
+        // ZENO AI HINT (Gemini)
+        // ════════════════════════════════════════════
+        const GEMINI_KEY = "YOUR_GEMINI_API_KEY_HERE";
+
+        async function askZeno() {
+            const resp = document.getElementById('zeno-resp');
+            const body = document.getElementById('zeno-resp-body');
+
+            resp.classList.add('show');
+            body.innerHTML = '<div class="zeno-typing"><span></span><span></span><span></span></div>';
+
+            const L = LESSONS[currentLesson - 1];
+            const prompt = `You are Zeno, the Archmage of Wisdom and AI tutor for the Hikari learning platform. A student is studying "${L.title}" in the Python course.
+
+Give a helpful, encouraging explanation of this topic. Be concise (3-4 sentences), use simple language, add one RPG/adventure metaphor, and end with a motivational line. Use a code example if helpful.
+
+Topic context: ${L.zenoHint}`;
+
+            try {
+                // Add XP for asking
+                let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+                xp += 5;
+                sessionStorage.setItem('hikari_xp', xp);
+                document.getElementById('nav-xp').textContent = xp;
+
+                if (GEMINI_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+                    // Fallback to pre-written hint
+                    await simulateTyping(body, L.zenoHint);
+                    return;
+                }
+
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { maxOutputTokens: 300, temperature: 0.7 }
+                    })
+                });
+                const data = await res.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || L.zenoHint;
+                await simulateTyping(body, formatZenoResponse(text));
+            } catch (e) {
+                await simulateTyping(body, L.zenoHint);
+            }
+        }
+
+        function formatZenoResponse(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function simulateTyping(el, text) {
+            el.innerHTML = '';
+            const html = typeof text === 'string' ? text : '';
+            let i = 0;
+            return new Promise(resolve => {
+                const interval = setInterval(() => {
+                    if (i >= html.length) { clearInterval(interval); resolve(); return; }
+                    el.innerHTML += html[i];
+                    i++;
+                }, 12);
+            });
+        }
+
+        // ════════════════════════════════════════════
+        // ZENO FLOAT
+        // ════════════════════════════════════════════
+        function getZenoGreeting() {
+            const name = sessionStorage.getItem('hikari_name') || 'Adventurer';
+            const msgs = [
+                `Welcome to Lesson ${currentLesson}, ${name}! Take your time and experiment with the code! 🔮`,
+                `Every great Python wizard started exactly where you are now! You've got this! ⚡`,
+                `Read the theory first, then try the code. Understanding comes from doing! 📜`,
+                `If you're stuck, hit the Ask Zeno button — I'm here to help! 🧙`
+            ];
+            return msgs[Math.floor(Math.random() * msgs.length)];
+        }
+
+        function showZenoFloat(msg) {
+            const f = document.getElementById('zeno-float');
+            const t = document.getElementById('zeno-float-text');
+            f.style.display = 'flex';
+            t.textContent = '';
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i >= msg.length) { clearInterval(interval); return; }
+                t.textContent += msg[i];
+                i++;
+            }, 22);
+            setTimeout(() => { f.style.display = 'none'; }, 8000);
+        }
+
+        function dismissFloat() {
+            document.getElementById('zeno-float').style.display = 'none';
+        }
+
+        // ════════════════════════════════════════════
+        // TOASTS
+        // ════════════════════════════════════════════
+        function showToast(msg) {
+            const t = document.getElementById('xp-toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function showUnlock() {
+            const b = document.getElementById('unlock-banner');
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 2500);
+        }
+
+        // ════════════════════════════════════════════
+        // START
+        // ════════════════════════════════════════════
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

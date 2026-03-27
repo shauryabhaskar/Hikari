@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikari — Graph Theory Lesson</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <style>
+        :root {
+            --gold: #f5c842;
+            --gold-dark: #c9a020;
+            --teal: #4ecdc4;
+            --teal-dark: #3ab5ac;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --bg: #0a0e18;
+            --card: #111827;
+            --card2: #161f30;
+            --text: #f0f4f8;
+            --muted: #8b95a9;
+            --border: rgba(255, 255, 255, 0.07);
+            --accent: #a78bfa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            opacity: 0;
+            animation: fadeIn .6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 62px;
+            background: rgba(8, 12, 22, .97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 16px;
+        }
+
+        .nav-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: var(--gold);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-sep {
+            color: var(--border);
+            font-size: 18px;
+        }
+
+        .nav-breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-breadcrumb a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav-breadcrumb a:hover {
+            color: var(--purple);
+        }
+
+        .nav-breadcrumb span {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .xp-chip {
+            background: rgba(245, 200, 66, .12);
+            border: 1px solid rgba(245, 200, 66, .3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--purple), var(--teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* HERO — Cosmic purple/teal theme for Graph Theory */
+        .lesson-hero {
+            margin-top: 62px;
+            padding: 32px 48px 24px;
+            background: linear-gradient(135deg, #05001a 0%, #0d0830 50%, #180a4a 100%);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hero-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--purple);
+            border-radius: 50%;
+            animation: floatP linear infinite;
+            opacity: .5;
+        }
+
+        @keyframes floatP {
+            0% {
+                transform: translateY(100%) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .5;
+            }
+
+            90% {
+                opacity: .3;
+            }
+
+            100% {
+                transform: translateY(-100px) translateX(20px);
+                opacity: 0;
+            }
+        }
+
+        /* Glowing nodes in hero background */
+        .hero-node {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--purple);
+            animation: nodeGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes nodeGlow {
+
+            0%,
+            100% {
+                opacity: .15;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .4;
+                transform: scale(1.2);
+            }
+        }
+
+        .hero-edge {
+            position: absolute;
+            background: rgba(167, 139, 250, .12);
+            transform-origin: left center;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .subject-tag {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .lesson-number {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: rgba(167, 139, 250, .6);
+            margin-bottom: 6px;
+        }
+
+        .lesson-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 17px;
+            color: #fff;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .meta-badge {
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-badge.xp {
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .meta-badge.diff {
+            color: var(--purple);
+            background: rgba(167, 139, 250, .08);
+            border-color: rgba(167, 139, 250, .2);
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .prog-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .prog-outer {
+            flex: 1;
+            max-width: 320px;
+            height: 8px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-inner {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--purple), var(--teal));
+            transition: width .8s ease;
+        }
+
+        .prog-pct {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--purple);
+        }
+
+        /* LAYOUT */
+        .lesson-layout {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 32px 48px 100px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media(max-width:920px) {
+            .lesson-layout {
+                grid-template-columns: 1fr;
+                padding: 20px 20px 80px;
+            }
+
+            .lesson-hero {
+                padding: 24px 20px 20px;
+            }
+        }
+
+        /* LEFT COLUMN */
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* CONTENT CARD */
+        .lcard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .lcard-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lcard-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            background: rgba(167, 139, 250, .12);
+            flex-shrink: 0;
+        }
+
+        .lcard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .lcard-body {
+            padding: 22px;
+        }
+
+        /* THEORY */
+        .theory p {
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.85;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .theory p:last-child {
+            margin-bottom: 0;
+        }
+
+        .theory strong {
+            color: var(--accent);
+            font-weight: 900;
+        }
+
+        .theory h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+            margin: 22px 0 10px;
+            line-height: 1.7;
+        }
+
+        .theory ul {
+            margin: 0 0 14px 20px;
+        }
+
+        .theory ul li {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.75;
+            margin-bottom: 5px;
+        }
+
+        .theory ul li::marker {
+            color: var(--accent);
+        }
+
+        .tip-box {
+            background: rgba(167, 139, 250, .06);
+            border: 1px solid rgba(167, 139, 250, .18);
+            border-left: 4px solid var(--purple);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.75;
+            font-weight: 700;
+        }
+
+        .tip-box.warn {
+            background: rgba(245, 200, 66, .06);
+            border-color: rgba(245, 200, 66, .18);
+            border-left-color: var(--gold);
+        }
+
+        .tip-box.info {
+            background: rgba(78, 205, 196, .06);
+            border-color: rgba(78, 205, 196, .18);
+            border-left-color: var(--teal);
+        }
+
+        .tip-box .tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--purple);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .tip-box.warn .tip-label {
+            color: var(--gold);
+        }
+
+        .tip-box.info .tip-label {
+            color: var(--teal);
+        }
+
+        /* CODE EDITOR */
+        .editor-wrap {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(167, 139, 250, .2);
+        }
+
+        .editor-topbar {
+            background: #161b22;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .editor-lang {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--purple);
+        }
+
+        .editor-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-run {
+            background: var(--purple);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-run:hover {
+            background: #8b6af0;
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        #monaco-editor {
+            height: 240px;
+            width: 100%;
+        }
+
+        .editor-output {
+            background: #0d1117;
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            min-height: 56px;
+        }
+
+        .output-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .output-text {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #c4b5fd;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .output-text.err {
+            color: #f87171;
+        }
+
+        /* ASK ZENO */
+        .zeno-ask-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(167, 139, 250, .15), rgba(78, 205, 196, .1));
+            border: 1px solid rgba(167, 139, 250, .3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: .25s;
+            text-align: left;
+        }
+
+        .zeno-ask-btn:hover {
+            border-color: var(--purple);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(167, 139, 250, .15);
+        }
+
+        .zeno-ask-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .zeno-ask-text strong {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--purple);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .zeno-ask-text span {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .zeno-ask-arrow {
+            margin-left: auto;
+            color: var(--purple);
+            font-size: 18px;
+        }
+
+        .zeno-response {
+            display: none;
+            background: var(--card2);
+            border: 1px solid rgba(167, 139, 250, .25);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 12px;
+        }
+
+        .zeno-response.show {
+            display: block;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-resp-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .zeno-resp-head span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--purple);
+        }
+
+        .zeno-resp-body {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        .zeno-resp-body code {
+            background: rgba(255, 255, 255, .08);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--purple);
+        }
+
+        .zeno-typing {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .zeno-typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--purple);
+            border-radius: 50%;
+            animation: bounce .8s infinite;
+        }
+
+        .zeno-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .zeno-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* NAV BUTTONS */
+        .lesson-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-prev {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            transition: .25s;
+            text-decoration: none;
+            border: none;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, .15);
+            color: var(--muted);
+        }
+
+        .btn-prev:hover {
+            border-color: var(--purple);
+            color: var(--purple);
+        }
+
+        .btn-complete {
+            flex: 1;
+            background: var(--gold);
+            color: #111;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 5px 0 var(--gold-dark);
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--gold-dark);
+        }
+
+        .btn-complete:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--gold-dark);
+        }
+
+        .btn-complete:disabled {
+            background: #555;
+            color: #888;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-next-only {
+            background: var(--purple);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            transition: .2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-next-only:hover {
+            background: #8b6af0;
+            transform: translateY(-2px);
+        }
+
+        /* RIGHT SIDEBAR */
+        .lesson-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 82px;
+        }
+
+        .scard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .scard-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .scard-body {
+            padding: 16px;
+        }
+
+        /* LESSON LIST */
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .lesson-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lesson-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .lesson-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .ll-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+            text-decoration: none;
+        }
+
+        .ll-item:hover {
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .ll-item.active {
+            background: rgba(167, 139, 250, .08);
+            border: 1px solid rgba(167, 139, 250, .2);
+        }
+
+        .ll-item.completed .ll-num {
+            background: rgba(167, 139, 250, .15);
+            color: var(--purple);
+        }
+
+        .ll-item.locked {
+            opacity: .4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ll-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .ll-item.active .ll-num {
+            background: rgba(245, 200, 66, .15);
+            color: var(--gold);
+        }
+
+        .ll-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ll-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ll-item.active .ll-name {
+            color: var(--purple);
+        }
+
+        .ll-dur {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ll-status {
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* ZENO SIDEBAR */
+        .zeno-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .zeno-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            border: 5px solid transparent;
+            border-top-color: var(--gold);
+        }
+
+        .zeno-tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--purple);
+            margin-bottom: 4px;
+        }
+
+        /* STATS */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .stat-val.gold {
+            color: var(--gold);
+        }
+
+        .stat-val.purple {
+            color: var(--purple);
+        }
+
+        /* TOASTS */
+        .xp-toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            color: #111;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: .4s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 8px 32px rgba(245, 200, 66, .4);
+        }
+
+        .xp-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .unlock-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--purple), var(--teal));
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            opacity: 0;
+            transition: .5s cubic-bezier(.34, 1.56, .64, 1);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .unlock-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* MODULE DIVIDER */
+        .mod-div {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            padding: 8px 12px 4px;
+            letter-spacing: 2px;
+        }
+
+        /* FLOATING ZENO */
+        .zeno-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .zeno-float-svg {
+            animation: zenoBob 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes zenoBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .zeno-float-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px 14px 14px 2px;
+            padding: 10px 14px;
+            max-width: 220px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+            animation: slideUpB .4s ease;
+        }
+
+        @keyframes slideUpB {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-speaker {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--purple);
+            margin-bottom: 4px;
+        }
+
+        @media(max-width:600px) {
+            .lesson-nav {
+                flex-wrap: wrap;
+            }
+
+            .btn-complete {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">☀️ Hikari</a>
+        <span class="nav-sep">›</span>
+        <div class="nav-breadcrumb">
+            <a href="../courses.html">Courses</a>
+            <span>›</span>
+            <a href="../course-detail.html?subject=graph">Graph Theory</a>
+            <span>›</span>
+            <span id="nav-lesson-name">Lesson</span>
+        </div>
+        <div class="nav-right">
+            <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+            <a href="../profile.html" class="nav-avatar" id="nav-avatar">?</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="lesson-hero">
+        <div class="hero-particles" id="hero-particles"></div>
+        <!-- Cosmic node decorations -->
+        <div class="hero-node" style="width:12px;height:12px;left:8%;top:30%;animation-delay:0s;"></div>
+        <div class="hero-node"
+            style="width:8px;height:8px;left:15%;top:60%;animation-delay:.8s;background:var(--teal);"></div>
+        <div class="hero-node" style="width:16px;height:16px;right:12%;top:25%;animation-delay:1.2s;"></div>
+        <div class="hero-node"
+            style="width:10px;height:10px;right:22%;top:65%;animation-delay:.4s;background:var(--pink);"></div>
+        <div class="hero-node" style="width:6px;height:6px;left:45%;top:20%;animation-delay:2s;background:var(--teal);">
+        </div>
+        <div class="hero-node" style="width:14px;height:14px;left:30%;top:70%;animation-delay:1.6s;"></div>
+        <div class="hero-edge" style="width:120px;height:1px;left:9%;top:34%;transform:rotate(25deg);"></div>
+        <div class="hero-edge" style="width:160px;height:1px;right:13%;top:30%;transform:rotate(-18deg);"></div>
+        <div class="hero-edge" style="width:90px;height:1px;left:31%;top:73%;transform:rotate(12deg);"></div>
+
+        <div class="hero-content">
+            <span class="subject-tag">🕸️ GRAPH THEORY · COSMIC REALM</span>
+            <div class="lesson-number" id="hero-lesson-num">LESSON 01</div>
+            <div class="lesson-title" id="hero-title">Loading...</div>
+            <div class="lesson-meta">
+                <span class="meta-badge">⏱ <span id="hero-dur">–</span></span>
+                <span class="meta-badge xp">⚡ +50 XP</span>
+                <span class="meta-badge diff" id="hero-mod">Module I</span>
+            </div>
+            <div class="progress-row">
+                <span class="prog-label">PROGRESS</span>
+                <div class="prog-outer">
+                    <div class="prog-inner" id="prog-bar" style="width:0%"></div>
+                </div>
+                <span class="prog-pct" id="prog-pct">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="lesson-layout">
+
+        <!-- LEFT: MAIN CONTENT -->
+        <div class="lesson-main">
+
+            <!-- THEORY CARD -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">📖</div>
+                    <div class="lcard-title">LESSON CONTENT</div>
+                </div>
+                <div class="lcard-body">
+                    <div class="theory" id="theory-content">Loading lesson content...</div>
+                </div>
+            </div>
+
+            <!-- CODE / PSEUDOCODE CARD -->
+            <div class="lcard" id="editor-card">
+                <div class="lcard-head">
+                    <div class="lcard-icon">💻</div>
+                    <div class="lcard-title">TRY IT YOURSELF</div>
+                </div>
+                <div class="lcard-body" style="padding:0;">
+                    <div class="editor-wrap">
+                        <div class="editor-topbar">
+                            <span class="editor-lang">🕸️ PYTHON</span>
+                            <div class="editor-btns">
+                                <button class="btn-reset" onclick="resetCode()">↺ RESET</button>
+                                <button class="btn-run" onclick="runCode()">▶ RUN</button>
+                            </div>
+                        </div>
+                        <div id="monaco-editor"></div>
+                        <div class="editor-output">
+                            <div class="output-label">OUTPUT</div>
+                            <div class="output-text" id="output-text">// Click ▶ RUN to execute your code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASK ZENO -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">🧙</div>
+                    <div class="lcard-title">ASK ZENO FOR A HINT</div>
+                </div>
+                <div class="lcard-body">
+                    <button class="zeno-ask-btn" onclick="askZeno()">
+                        <span class="zeno-ask-icon">🔮</span>
+                        <div class="zeno-ask-text">
+                            <strong>SUMMON ZENO</strong>
+                            <span>Get an AI-powered explanation of this graph theory topic</span>
+                        </div>
+                        <span class="zeno-ask-arrow">›</span>
+                    </button>
+                    <div class="zeno-response" id="zeno-resp">
+                        <div class="zeno-resp-head"><span>🧙 ZENO SAYS</span></div>
+                        <div class="zeno-resp-body" id="zeno-resp-body">
+                            <div class="zeno-typing"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAV BUTTONS -->
+            <div class="lesson-nav">
+                <button class="btn-prev" id="btn-prev" onclick="goLesson(-1)">← PREV</button>
+                <button class="btn-complete" id="btn-complete" onclick="completeLesson()">✅ COMPLETE & CONTINUE
+                    →</button>
+                <button class="btn-next-only" id="btn-next" onclick="goLesson(1)" style="display:none;">NEXT →</button>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: SIDEBAR -->
+        <div class="lesson-sidebar">
+
+            <!-- COURSE PROGRESS -->
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📊 YOUR PROGRESS</div>
+                </div>
+                <div class="scard-body">
+                    <div class="stat-row"><span class="stat-label">Lessons Done</span><span class="stat-val purple"
+                            id="stat-done">0 / 22</span></div>
+                    <div class="stat-row"><span class="stat-label">XP Earned</span><span class="stat-val gold"
+                            id="stat-xp">0 XP</span></div>
+                    <div class="stat-row"><span class="stat-label">Current Module</span><span class="stat-val"
+                            id="stat-mod">Module I</span></div>
+                    <div class="stat-row"><span class="stat-label">Completion</span><span class="stat-val"
+                            id="stat-pct">0%</span></div>
+                </div>
+            </div>
+
+            <!-- LESSON LIST -->
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📋 ALL LESSONS</div>
+                </div>
+                <div class="scard-body" style="padding:8px;">
+                    <div class="lesson-list" id="lesson-list"></div>
+                </div>
+            </div>
+
+            <!-- ZENO TIP -->
+            <div class="scard">
+                <div class="scard-body">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                        <svg width="64" height="80" viewBox="0 0 64 80"
+                            style="image-rendering:pixelated;animation:zenoBob 2s ease-in-out infinite;">
+                            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+                            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+                            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+                            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+                            <rect x="20" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="42" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+                            <rect x="24" y="22" width="16" height="2" fill="#d4a076" />
+                            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+                            <rect x="18" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="40" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="16" y="30" width="4" height="8" fill="#7c3aed" />
+                            <rect x="44" y="30" width="4" height="8" fill="#7c3aed" />
+                            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+                            <rect x="46" y="40" width="4" height="2" fill="#c4b5fd" />
+                            <rect x="48" y="42" width="2" height="2" fill="#f0abfc" />
+                            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+                            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+                            <rect x="20" y="22" width="4" height="4" fill="#e8d5b7" />
+                            <rect x="22" y="8" width="20" height="4" fill="#9d8cf0" />
+                        </svg>
+                        <div class="zeno-bubble">
+                            <div class="zeno-tip-label">🧙 ZENO'S TIP</div>
+                            <span id="zeno-sidebar-tip">Loading tip...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FLOATING ZENO -->
+    <div class="zeno-float" id="zeno-float" style="display:none;">
+        <div class="zeno-float-bubble" id="zeno-float-bubble">
+            <div class="zeno-speaker">🧙 ZENO</div>
+            <span id="zeno-float-text"></span>
+        </div>
+        <svg width="56" height="70" viewBox="0 0 64 80" class="zeno-float-svg" onclick="dismissFloat()">
+            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="44" y="30" width="4" height="8" fill="#7c3aed" />
+            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+            <rect x="46" y="40" width="4" height="4" fill="#c4b5fd" />
+            <rect x="48" y="44" width="2" height="2" fill="#f0abfc" />
+            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+        </svg>
+    </div>
+
+    <!-- TOASTS -->
+    <div class="xp-toast" id="xp-toast">⚡ +50 XP EARNED!</div>
+    <div class="unlock-banner" id="unlock-banner">🔓 NEW LESSON UNLOCKED!</div>
+
+    <script>
+        // ════════════════════════════════════════════
+        // LESSON DATA — All 22 Graph Theory Lessons
+        // ════════════════════════════════════════════
+        const LESSONS = [
+            // ── MODULE I: FOUNDATIONS ──────────────────────────────
+            {
+                id: 1, title: "Introduction to Graphs", emoji: "🌌", dur: "12 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>Welcome to the <strong>Cosmic Realm</strong> of Graph Theory! Graphs are one of the most powerful mathematical structures in computer science — they model relationships between objects in a way that mirrors the real world.</p>
+      <h3>⭐ WHAT IS A GRAPH?</h3>
+      <p>A <strong>graph G = (V, E)</strong> consists of two sets: <strong>V</strong> (vertices/nodes) and <strong>E</strong> (edges/connections). Vertices represent entities; edges represent relationships between them.</p>
+      <div class="tip-box"><span class="tip-label">🌌 COSMIC LORE</span>Graph Theory was born in 1736 when <strong>Leonhard Euler</strong> solved the famous Königsberg Bridge Problem — can you cross all 7 bridges of the city exactly once? His insight laid the foundation for an entire field of mathematics!</div>
+      <h3>🗺️ WHERE GRAPHS APPEAR</h3>
+      <ul>
+        <li><strong>Social Networks</strong> — People are nodes, friendships are edges (Facebook, LinkedIn)</li>
+        <li><strong>Maps & Navigation</strong> — Cities are nodes, roads are edges (Google Maps uses Dijkstra's)</li>
+        <li><strong>The Internet</strong> — Websites are nodes, hyperlinks are edges</li>
+        <li><strong>Computer Networks</strong> — Routers are nodes, cables are edges</li>
+        <li><strong>Compilers</strong> — Variables are nodes, dependencies are edges</li>
+      </ul>
+      <h3>📐 BASIC TERMINOLOGY</h3>
+      <ul>
+        <li><strong>Vertex (Node)</strong> — a point in the graph</li>
+        <li><strong>Edge</strong> — a connection between two vertices</li>
+        <li><strong>Adjacent</strong> — two vertices connected by an edge</li>
+        <li><strong>Degree</strong> — number of edges connected to a vertex</li>
+        <li><strong>Path</strong> — a sequence of vertices connected by edges</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 KEY INSIGHT</span>Any problem involving <strong>pairwise relationships</strong> between objects can be modeled as a graph. Once you see graphs everywhere, you'll know you're thinking like a graph theorist!</div>
+    `,
+                code: `# Graph Theory — Lesson 1: Introduction
+# Representing a simple graph in Python
+
+# A graph as an adjacency dictionary
+# Nodes: A, B, C, D, E (cosmic realm nodes!)
+graph = {
+    'A': ['B', 'C'],
+    'B': ['A', 'D', 'E'],
+    'C': ['A', 'F'],
+    'D': ['B'],
+    'E': ['B', 'F'],
+    'F': ['C', 'E']
+}
+
+# Print all vertices and edges
+print("=== COSMIC GRAPH ===")
+print(f"Vertices: {list(graph.keys())}")
+print(f"Number of vertices: {len(graph)}")
+
+# Count edges (each edge counted twice in undirected graph)
+edge_count = sum(len(v) for v in graph.values()) // 2
+print(f"Number of edges: {edge_count}")
+
+# Find degree of each vertex
+print("\nVertex degrees:")
+for vertex, neighbors in graph.items():
+    print(f"  {vertex}: degree {len(neighbors)} → neighbors: {neighbors}")
+
+# Check adjacency
+def are_adjacent(g, u, v):
+    return v in g.get(u, [])
+
+print(f"\nA-B adjacent? {are_adjacent(graph,'A','B')}")
+print(f"A-D adjacent? {are_adjacent(graph,'A','D')}")`,
+                zenoHint: "Welcome to the Cosmic Realm, adventurer! A graph is simply nodes connected by edges — like stars connected by light beams. The key insight: once you can model a problem as a graph, you have access to centuries of powerful algorithms to solve it! Every social network, every GPS, every search engine uses graph algorithms. 🌌",
+                tips: ["G=(V,E) is the formal notation: V=vertices (nodes), E=edges (connections).", "The degree of a vertex = number of edges attached to it. Sum of all degrees = 2|E|.", "Every tree is a graph, but not every graph is a tree — trees are connected graphs with no cycles!"]
+            },
+            {
+                id: 2, title: "Types of Graphs", emoji: "🔀", dur: "14 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>Not all graphs are created equal! Understanding the different <strong>types of graphs</strong> is crucial — the type determines which algorithms apply and how we represent the graph in code.</p>
+      <h3>➡️ DIRECTED vs UNDIRECTED</h3>
+      <p>In an <strong>undirected graph</strong>, edges have no direction — A↔B means you can travel both ways. In a <strong>directed graph (digraph)</strong>, edges have direction — A→B means travel from A to B only:</p>
+      <ul>
+        <li>Undirected: friendships, roads (usually), electrical circuits</li>
+        <li>Directed: web links, Twitter follows, dependency trees, task scheduling</li>
+      </ul>
+      <h3>⚖️ WEIGHTED vs UNWEIGHTED</h3>
+      <p>In a <strong>weighted graph</strong>, each edge has a numerical value (weight/cost). In an <strong>unweighted graph</strong>, all edges are equal:</p>
+      <ul>
+        <li>Weighted: road distances, network bandwidth, flight costs</li>
+        <li>Unweighted: friend connections, web hyperlinks</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🎯 COMMON GRAPH TYPES</span>
+        <strong>Complete graph Kₙ</strong>: every pair of vertices connected. 
+        <strong>Bipartite</strong>: vertices split into 2 sets, edges only between sets. 
+        <strong>Tree</strong>: connected, acyclic. 
+        <strong>DAG</strong>: Directed Acyclic Graph — no cycles, used in dependency systems.
+      </div>
+      <h3>🔄 CYCLIC vs ACYCLIC</h3>
+      <p>A graph with at least one <strong>cycle</strong> (path that returns to start) is cyclic. A graph with no cycles is <strong>acyclic</strong>. Trees are acyclic connected graphs — they have exactly n-1 edges for n vertices:</p>
+      <div class="tip-box info"><span class="tip-label">💡 SPECIAL GRAPHS</span>
+        <strong>Null graph</strong>: no edges. 
+        <strong>Simple graph</strong>: no self-loops, no multiple edges. 
+        <strong>Multigraph</strong>: allows multiple edges between same vertices.
+        <strong>Planar graph</strong>: can be drawn without edge crossings.
+      </div>
+    `,
+                code: `# Types of Graphs in Python
+
+# 1. Undirected graph (adjacency list)
+undirected = {
+    'A': ['B', 'C'],
+    'B': ['A', 'D'],
+    'C': ['A', 'D'],
+    'D': ['B', 'C']
+}
+
+# 2. Directed graph (digraph)
+directed = {
+    'A': ['B', 'C'],   # A → B and A → C
+    'B': ['D'],         # B → D
+    'C': ['D'],         # C → D
+    'D': []             # D has no outgoing edges
+}
+
+# 3. Weighted graph
+weighted = {
+    'A': [('B', 4), ('C', 2)],
+    'B': [('D', 5), ('C', 1)],
+    'C': [('D', 8), ('E', 10)],
+    'D': [('E', 2)],
+    'E': []
+}
+
+print("Undirected graph:")
+for v, neighbors in undirected.items():
+    print(f"  {v}: {neighbors}")
+
+print("\nDirected graph:")
+for v, neighbors in directed.items():
+    print(f"  {v} → {neighbors}")
+
+print("\nWeighted graph (node, weight):")
+for v, neighbors in weighted.items():
+    print(f"  {v}: {neighbors}")
+
+# Is the directed graph a DAG?
+def has_cycle_directed(graph):
+    visited = set()
+    rec_stack = set()
+    def dfs(v):
+        visited.add(v)
+        rec_stack.add(v)
+        for neighbor in graph.get(v, []):
+            if neighbor not in visited:
+                if dfs(neighbor): return True
+            elif neighbor in rec_stack:
+                return True
+        rec_stack.discard(v)
+        return False
+    return any(dfs(v) for v in graph if v not in visited)
+
+print(f"\nDirected graph has cycle: {has_cycle_directed(directed)}")`,
+                zenoHint: "Directed vs undirected is the first fundamental choice in graph modeling! Think of undirected as a handshake (mutual) and directed as an arrow (one-way). DAGs (Directed Acyclic Graphs) are incredibly important in real systems — npm packages, Makefiles, Python imports, and git commits all form DAGs! 🔀",
+                tips: ["In a complete graph Kₙ, there are n(n-1)/2 edges for undirected, n(n-1) for directed.", "Trees are special: connected + acyclic + exactly n-1 edges for n vertices.", "DAGs are used everywhere: build systems, package managers, blockchain, course prerequisites!"]
+            },
+            {
+                id: 3, title: "Graph Representation", emoji: "📐", dur: "16 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>Before we can run algorithms on graphs, we need to store them in memory. The choice of <strong>representation</strong> significantly impacts both space usage and algorithm performance.</p>
+      <h3>📋 ADJACENCY MATRIX</h3>
+      <p>A 2D array/matrix where <code>matrix[i][j] = 1</code> if there's an edge from vertex i to vertex j (0 otherwise). For weighted graphs, store the weight instead of 1:</p>
+      <ul>
+        <li><strong>Space</strong>: O(V²) — uses a lot of memory for sparse graphs</li>
+        <li><strong>Edge lookup</strong>: O(1) — instantly check if edge exists</li>
+        <li><strong>Best for</strong>: dense graphs, fast edge lookups</li>
+      </ul>
+      <h3>📝 ADJACENCY LIST</h3>
+      <p>A dictionary/array where each vertex stores a list of its neighbors. The most commonly used representation in practice:</p>
+      <ul>
+        <li><strong>Space</strong>: O(V + E) — efficient for sparse graphs</li>
+        <li><strong>Edge lookup</strong>: O(degree(V)) — search through neighbors</li>
+        <li><strong>Best for</strong>: sparse graphs (most real-world graphs!)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 WHICH TO USE?</span>Use <strong>adjacency list</strong> for almost everything — most real-world graphs are sparse (few edges relative to vertices). Use <strong>adjacency matrix</strong> only when you need O(1) edge lookups and have a dense graph.</div>
+      <h3>🔗 EDGE LIST</h3>
+      <p>Simply a list of all edges as pairs (u, v) or triples (u, v, weight). Simple but slow for most operations:</p>
+      <div class="tip-box info"><span class="tip-label">💡 INCIDENCE MATRIX</span>A V×E matrix where rows=vertices, columns=edges, entry=1 if vertex is endpoint of that edge. Used in specialized linear algebra-based graph algorithms.</div>
+    `,
+                code: `# Graph Representations — all three methods
+
+vertices = ['A', 'B', 'C', 'D']
+# Edges: A-B, A-C, B-C, B-D, C-D
+
+# ── 1. ADJACENCY MATRIX ──
+# Index mapping: A=0, B=1, C=2, D=3
+adj_matrix = [
+    # A  B  C  D
+    [0, 1, 1, 0],  # A
+    [1, 0, 1, 1],  # B
+    [1, 1, 0, 1],  # C
+    [0, 1, 1, 0],  # D
+]
+
+print("Adjacency Matrix:")
+print("   " + "  ".join(vertices))
+for i, row in enumerate(adj_matrix):
+    print(f"  {vertices[i]}: {row}")
+
+# Edge exists in O(1)
+def edge_exists_matrix(m, u, v, vmap):
+    return m[vmap[u]][vmap[v]] == 1
+
+vmap = {v: i for i, v in enumerate(vertices)}
+print(f"\nA-B edge? {edge_exists_matrix(adj_matrix,'A','B',vmap)}")
+print(f"A-D edge? {edge_exists_matrix(adj_matrix,'A','D',vmap)}")
+
+# ── 2. ADJACENCY LIST ──
+adj_list = {
+    'A': ['B', 'C'],
+    'B': ['A', 'C', 'D'],
+    'C': ['A', 'B', 'D'],
+    'D': ['B', 'C']
+}
+print("\nAdjacency List:")
+for v, nbrs in adj_list.items():
+    print(f"  {v}: {nbrs}")
+
+# ── 3. EDGE LIST ──
+edge_list = [('A','B'), ('A','C'), ('B','C'), ('B','D'), ('C','D')]
+print(f"\nEdge List: {edge_list}")
+print(f"Space: matrix={len(vertices)**2} cells, list={sum(len(v) for v in adj_list.values())} entries")`,
+                zenoHint: "The choice of graph representation is like choosing your weapon — each has strengths and weaknesses! In competitive programming and interviews, adjacency lists dominate because most real graphs are sparse. The matrix shines when you need to check O(1) if two specific nodes are connected. Master both, and you'll always pick the right tool! 📐",
+                tips: ["Sparse graph: E << V² (most real-world graphs). Use adjacency list!", "Dense graph: E ≈ V². Adjacency matrix may be more efficient.", "Converting between representations is a common interview question — practice it!"]
+            },
+            {
+                id: 4, title: "Graph Traversal — BFS", emoji: "🌊", dur: "18 min", mod: "Module II — Traversals", modNum: 2,
+                theory: `
+      <p><strong>Breadth-First Search (BFS)</strong> is a graph traversal algorithm that explores all vertices at the current depth before going deeper. It uses a <strong>queue</strong> and is perfect for finding shortest paths in unweighted graphs.</p>
+      <h3>🌊 HOW BFS WORKS</h3>
+      <p>Start from a source vertex, visit all its neighbors, then their neighbors, and so on — level by level, like ripples in a cosmic pond:</p>
+      <ul>
+        <li>Add source to queue, mark as visited</li>
+        <li>While queue is not empty: dequeue vertex, process it, enqueue unvisited neighbors</li>
+        <li>Continue until queue is empty</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ COMPLEXITY</span><strong>Time: O(V + E)</strong> — each vertex and edge processed once. <strong>Space: O(V)</strong> — queue and visited set. This is optimal for traversal!</div>
+      <h3>🎯 WHEN TO USE BFS</h3>
+      <ul>
+        <li><strong>Shortest path</strong> in unweighted graphs (guaranteed!)</li>
+        <li><strong>Level-order traversal</strong> of trees</li>
+        <li><strong>Finding connected components</strong></li>
+        <li><strong>Bipartite graph check</strong></li>
+        <li><strong>Web crawlers</strong> — explore links layer by layer</li>
+      </ul>
+      <h3>📏 BFS SHORTEST PATH</h3>
+      <p>BFS guarantees the <strong>minimum number of edges</strong> in the path from source to any vertex. Track the previous vertex to reconstruct the path:</p>
+      <div class="tip-box info"><span class="tip-label">💡 BFS TREE</span>The edges used by BFS form a <strong>BFS tree</strong> — a spanning tree of the graph rooted at the source. The depth of each vertex in this tree = shortest path distance from source!</div>
+    `,
+                code: `from collections import deque
+
+# BFS — Breadth-First Search
+
+def bfs(graph, start):
+    """BFS traversal from start vertex."""
+    visited = set([start])
+    queue = deque([start])
+    order = []
+    
+    while queue:
+        vertex = queue.popleft()
+        order.append(vertex)
+        
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    
+    return order
+
+def bfs_shortest_path(graph, start, end):
+    """Find shortest path using BFS."""
+    if start == end: return [start]
+    
+    visited = {start}
+    queue = deque([[start]])  # Queue of paths
+    
+    while queue:
+        path = queue.popleft()
+        vertex = path[-1]
+        
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                new_path = path + [neighbor]
+                if neighbor == end:
+                    return new_path
+                visited.add(neighbor)
+                queue.append(new_path)
+    return None  # No path found
+
+# Test graph (cosmic realm map)
+graph = {
+    'A': ['B', 'C'],
+    'B': ['A', 'D', 'E'],
+    'C': ['A', 'F'],
+    'D': ['B'],
+    'E': ['B', 'F'],
+    'F': ['C', 'E']
+}
+
+print("BFS traversal from A:", bfs(graph, 'A'))
+
+# BFS levels (distance from source)
+def bfs_levels(graph, start):
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        v = queue.popleft()
+        for nb in graph[v]:
+            if nb not in dist:
+                dist[nb] = dist[v] + 1
+                queue.append(nb)
+    return dist
+
+print("\nDistances from A:", bfs_levels(graph, 'A'))
+print("Shortest A→F:", bfs_shortest_path(graph, 'A', 'F'))`,
+                zenoHint: "BFS is your level-by-level cosmic explorer! The key insight: BFS visits nodes in order of their distance from the source — that's WHY it gives shortest paths in unweighted graphs. The queue is what makes it breadth-first: FIFO ensures you finish all nodes at distance k before visiting distance k+1. In interviews, BFS = shortest path in unweighted graphs. Memorize that! 🌊",
+                tips: ["BFS uses a QUEUE (FIFO). DFS uses a STACK (LIFO). Never mix them up!", "BFS gives shortest path (by edge count) in UNWEIGHTED graphs — use Dijkstra for weighted!", "Visited set is CRUCIAL — without it, BFS on cyclic graphs runs forever!"]
+            },
+            {
+                id: 5, title: "Graph Traversal — DFS", emoji: "🌀", dur: "16 min", mod: "Module II — Traversals", modNum: 2,
+                theory: `
+      <p><strong>Depth-First Search (DFS)</strong> explores as far as possible along each branch before backtracking. It uses a <strong>stack</strong> (or recursion) and is the foundation of many advanced graph algorithms.</p>
+      <h3>🌀 HOW DFS WORKS</h3>
+      <p>Start from a source, go as deep as possible along one path, then backtrack and explore other paths — like a determined adventurer exploring every tunnel before returning:</p>
+      <ul>
+        <li><strong>Recursive DFS</strong>: naturally uses the call stack</li>
+        <li><strong>Iterative DFS</strong>: explicitly uses a stack data structure</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ COMPLEXITY</span><strong>Time: O(V + E)</strong> — same as BFS. <strong>Space: O(V)</strong> — recursion depth or stack size. Recursion depth can hit Python's limit for large graphs!</div>
+      <h3>🎯 WHEN TO USE DFS</h3>
+      <ul>
+        <li><strong>Cycle detection</strong> in directed and undirected graphs</li>
+        <li><strong>Topological sorting</strong> — ordering tasks by dependencies</li>
+        <li><strong>Finding connected components</strong> (strongly connected in digraphs)</li>
+        <li><strong>Solving mazes</strong> — explore path, backtrack on dead ends</li>
+        <li><strong>Tree algorithms</strong> — pre/in/post-order traversals are DFS!</li>
+      </ul>
+      <h3>🕐 DFS TIMESTAMPS</h3>
+      <p>Each vertex gets two timestamps: <strong>discovery time</strong> (when first visited) and <strong>finish time</strong> (when all neighbors processed). These timestamps reveal graph structure — used in Tarjan's and Kosaraju's algorithms:</p>
+      <div class="tip-box info"><span class="tip-label">💡 BFS vs DFS</span>BFS = use when you need shortest path or level info. DFS = use when you need to explore all possibilities, detect cycles, or perform topological sort. Both O(V+E) time.</div>
+    `,
+                code: `import sys
+sys.setrecursionlimit(10000)
+
+# DFS — Depth-First Search
+
+def dfs_recursive(graph, vertex, visited=None, order=None):
+    """Recursive DFS traversal."""
+    if visited is None: visited = set()
+    if order is None:   order = []
+    
+    visited.add(vertex)
+    order.append(vertex)
+    
+    for neighbor in graph[vertex]:
+        if neighbor not in visited:
+            dfs_recursive(graph, neighbor, visited, order)
+    
+    return order
+
+def dfs_iterative(graph, start):
+    """Iterative DFS using explicit stack."""
+    visited = set()
+    stack = [start]
+    order = []
+    
+    while stack:
+        vertex = stack.pop()  # LIFO — last in, first out
+        if vertex not in visited:
+            visited.add(vertex)
+            order.append(vertex)
+            # Push neighbors (reverse for consistent order)
+            for nb in reversed(graph[vertex]):
+                if nb not in visited:
+                    stack.append(nb)
+    return order
+
+# Cycle detection in undirected graph
+def has_cycle_undirected(graph):
+    visited = set()
+    def dfs(v, parent):
+        visited.add(v)
+        for nb in graph[v]:
+            if nb not in visited:
+                if dfs(nb, v): return True
+            elif nb != parent:   # Back edge = cycle!
+                return True
+        return False
+    return any(dfs(v, None) for v in graph if v not in visited)
+
+graph = {
+    'A': ['B', 'C'], 'B': ['A', 'D', 'E'],
+    'C': ['A', 'F'], 'D': ['B'],
+    'E': ['B', 'F'], 'F': ['C', 'E']
+}
+
+print("DFS (recursive):", dfs_recursive(graph, 'A'))
+print("DFS (iterative):", dfs_iterative(graph, 'A'))
+print(f"Has cycle: {has_cycle_undirected(graph)}")`,
+                zenoHint: "DFS is the deep-diver of graph traversals! The magic is in the call stack — recursion IS a stack, which is why recursive DFS is so elegant. The back edge concept is the key to cycle detection: if DFS finds a neighbor already visited (that isn't the parent), you've found a cycle — a path that loops back on itself. Think of it like finding your own footprints! 🌀",
+                tips: ["Recursive DFS is elegant but can hit Python's recursion limit. Use iterative for large graphs!", "DFS back edges = cycles in undirected graphs. Cross/back edges = cycles in directed graphs.", "DFS finish times in reverse = topological order! This is Tarjan's key insight."]
+            },
+            {
+                id: 6, title: "Connected Components", emoji: "🔗", dur: "14 min", mod: "Module II — Traversals", modNum: 2,
+                theory: `
+      <p>A <strong>connected component</strong> is a maximal subgraph where every vertex is reachable from every other vertex. Finding components tells us how many disconnected 'islands' exist in our graph.</p>
+      <h3>🔗 CONNECTED vs DISCONNECTED</h3>
+      <p>An <strong>undirected graph</strong> is connected if there's a path between every pair of vertices. If not, it has multiple connected components. For directed graphs, we distinguish between <strong>weakly</strong> and <strong>strongly</strong> connected:</p>
+      <ul>
+        <li><strong>Weakly connected</strong>: connected if we ignore edge directions</li>
+        <li><strong>Strongly connected</strong>: every vertex reachable from every other (following directions)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🎯 FINDING COMPONENTS</span>Simple BFS/DFS approach: run BFS/DFS from each unvisited vertex. Each run finds one component. Time: O(V+E).</div>
+      <h3>🏝️ UNION-FIND DATA STRUCTURE</h3>
+      <p>The <strong>Union-Find (Disjoint Set Union)</strong> structure efficiently tracks components. Two key operations:</p>
+      <ul>
+        <li><strong>Find(x)</strong> — find the root/representative of x's component</li>
+        <li><strong>Union(x, y)</strong> — merge the components of x and y</li>
+      </ul>
+      <p>With <strong>path compression</strong> and <strong>union by rank</strong>, both operations run in nearly O(1) amortized time!</p>
+      <div class="tip-box info"><span class="tip-label">💡 APPLICATIONS</span>Connected components are used in image processing (blob detection), network analysis (find isolated servers), social networks (friend clusters), and Kruskal's MST algorithm!</div>
+    `,
+                code: `from collections import deque
+
+# Connected Components
+
+def find_components(graph):
+    """Find all connected components using BFS."""
+    visited = set()
+    components = []
+    
+    for vertex in graph:
+        if vertex not in visited:
+            # BFS from this vertex
+            component = []
+            queue = deque([vertex])
+            visited.add(vertex)
+            
+            while queue:
+                v = queue.popleft()
+                component.append(v)
+                for nb in graph[v]:
+                    if nb not in visited:
+                        visited.add(nb)
+                        queue.append(nb)
+            
+            components.append(sorted(component))
+    
+    return components
+
+# Disconnected graph (3 components)
+graph = {
+    'A': ['B', 'C'], 'B': ['A'], 'C': ['A'],  # Component 1
+    'D': ['E'],       'E': ['D', 'F'], 'F': ['E'],  # Component 2
+    'G': [], 'H': ['I'], 'I': ['H']              # Components 3,4
+}
+
+comps = find_components(graph)
+print(f"Number of components: {len(comps)}")
+for i, c in enumerate(comps, 1):
+    print(f"  Component {i}: {c}")
+
+# Union-Find (Disjoint Set Union)
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+        self.count = n  # Number of components
+    
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])  # Path compression
+        return self.parent[x]
+    
+    def union(self, x, y):
+        px, py = self.find(x), self.find(y)
+        if px == py: return False  # Already same component
+        # Union by rank
+        if self.rank[px] < self.rank[py]: px, py = py, px
+        self.parent[py] = px
+        if self.rank[px] == self.rank[py]: self.rank[px] += 1
+        self.count -= 1
+        return True
+
+uf = UnionFind(6)  # 6 nodes: 0-5
+edges = [(0,1),(1,2),(3,4)]
+for u, v in edges: uf.union(u, v)
+print(f"\nUnion-Find components: {uf.count}")`,
+                zenoHint: "Connected components are like cosmic island clusters — groups of nodes that can reach each other but not nodes in other clusters! Union-Find is the legendary data structure for this: with path compression, finding which component a node belongs to is essentially O(1). It's used in Kruskal's MST and many competitive programming problems! 🔗",
+                tips: ["Run BFS/DFS from each unvisited vertex to find all components in O(V+E).", "Union-Find with path compression + union by rank achieves nearly O(1) per operation.", "Connected components count = number of BFS/DFS 'starts' needed to visit all vertices."]
+            },
+            {
+                id: 7, title: "Bipartite Graphs", emoji: "⚖️", dur: "13 min", mod: "Module II — Traversals", modNum: 2,
+                theory: `
+      <p>A <strong>bipartite graph</strong> is one where vertices can be divided into two independent sets U and V, such that every edge connects a vertex in U to a vertex in V. No edges exist within a set!</p>
+      <h3>⚖️ DEFINITION & DETECTION</h3>
+      <p>A graph is bipartite if and only if it contains <strong>no odd-length cycles</strong>. To detect bipartiteness, use BFS/DFS with 2-coloring:</p>
+      <ul>
+        <li>Assign the source vertex color 0</li>
+        <li>Assign all its neighbors color 1</li>
+        <li>Continue alternating colors</li>
+        <li>If you find two adjacent vertices with the same color → NOT bipartite!</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 KEY THEOREM</span>A graph is bipartite ↔ it has no odd cycles ↔ it can be 2-colored. This is a fundamental theorem in graph theory!</div>
+      <h3>🌍 REAL-WORLD BIPARTITE EXAMPLES</h3>
+      <ul>
+        <li><strong>Job matching</strong>: applicants (U) ↔ job positions (V)</li>
+        <li><strong>Recommendation systems</strong>: users (U) ↔ items/movies (V)</li>
+        <li><strong>Course-student</strong>: students (U) ↔ courses (V)</li>
+        <li><strong>Network routing</strong>: sources (U) ↔ destinations (V)</li>
+      </ul>
+      <h3>🔀 BIPARTITE MATCHING</h3>
+      <p>Finding the maximum matching in a bipartite graph (max pairs that can be matched) is a classic problem solvable with the <strong>Hopcroft-Karp</strong> or <strong>Hungarian</strong> algorithm:</p>
+      <div class="tip-box info"><span class="tip-label">💡 COMPLETE BIPARTITE</span>K_{m,n} is the complete bipartite graph — every vertex in set U connected to every vertex in V. It has m×n edges total. K_{3,3} (3 utilities, 3 houses) is famously non-planar!</div>
+    `,
+                code: `from collections import deque
+
+def is_bipartite(graph):
+    """
+    Check if graph is bipartite using BFS 2-coloring.
+    Returns (True/False, coloring dict or None)
+    """
+    color = {}
+    
+    for start in graph:
+        if start in color:
+            continue
+        
+        # BFS from this vertex
+        color[start] = 0
+        queue = deque([start])
+        
+        while queue:
+            v = queue.popleft()
+            for nb in graph[v]:
+                if nb not in color:
+                    color[nb] = 1 - color[v]  # Flip color
+                    queue.append(nb)
+                elif color[nb] == color[v]:
+                    return False, None  # Same color = not bipartite
+    
+    return True, color
+
+# Bipartite graph: job matching example
+# U = {students}, V = {courses}
+bipartite_graph = {
+    'Arjun':  ['Python', 'DBMS'],
+    'Priya':  ['Graph', 'IoT'],
+    'Shaurya':['Python', 'Graph'],
+    'Python': ['Arjun', 'Shaurya'],
+    'DBMS':   ['Arjun'],
+    'Graph':  ['Priya', 'Shaurya'],
+    'IoT':    ['Priya']
+}
+
+result, coloring = is_bipartite(bipartite_graph)
+print(f"Is bipartite: {result}")
+if coloring:
+    set_u = [v for v, c in coloring.items() if c == 0]
+    set_v = [v for v, c in coloring.items() if c == 1]
+    print(f"Set U: {set_u}")
+    print(f"Set V: {set_v}")
+
+# Non-bipartite (odd cycle: A-B-C-A)
+cycle_3 = {'A':['B','C'], 'B':['A','C'], 'C':['A','B']}
+print(f"\nTriangle bipartite? {is_bipartite(cycle_3)[0]}")
+
+# Even cycle IS bipartite
+cycle_4 = {'A':['B','D'],'B':['A','C'],'C':['B','D'],'D':['C','A']}
+print(f"Square bipartite? {is_bipartite(cycle_4)[0]}")`,
+                zenoHint: "Bipartite graphs are the matchmakers of graph theory! The 2-coloring trick is elegant: if you can color every node black or white such that no two adjacent nodes share the same color, the graph is bipartite. This is literally the same problem as 2-coloring a map! Odd cycles are the enemy of bipartiteness — one triangle and the whole structure falls apart! ⚖️",
+                tips: ["2-colorable = bipartite = no odd cycles. These three conditions are equivalent!", "BFS-based 2-coloring detects bipartiteness in O(V+E) — optimal!", "Bipartite matching is the foundation of many optimization problems in operations research."]
+            },
+            {
+                id: 8, title: "Topological Sort", emoji: "📋", dur: "17 min", mod: "Module III — Shortest Paths", modNum: 3,
+                theory: `
+      <p><strong>Topological Sort</strong> orders vertices of a DAG (Directed Acyclic Graph) such that for every directed edge u→v, vertex u comes before v. It's the algorithm behind task scheduling, build systems, and course prerequisites!</p>
+      <h3>📋 WHEN IS IT VALID?</h3>
+      <p>Topological sort exists <strong>only for DAGs</strong>. If the graph has a cycle, no valid ordering exists (you'd need A before B, B before C, C before A — impossible!):</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ CYCLES FORBIDDEN</span>Always check for cycles before topological sort! A graph with cycles has no valid topological ordering. This is why package managers error on circular dependencies!</div>
+      <h3>🔢 KAHN'S ALGORITHM (BFS-based)</h3>
+      <p>Uses <strong>in-degree</strong> (number of incoming edges) to process nodes:</p>
+      <ul>
+        <li>Find all vertices with in-degree 0 (no prerequisites)</li>
+        <li>Process them, reduce neighbors' in-degree by 1</li>
+        <li>Add newly zero-in-degree vertices to queue</li>
+        <li>Repeat until queue is empty</li>
+      </ul>
+      <h3>🌀 DFS-BASED TOPOLOGICAL SORT</h3>
+      <p>Run DFS on all vertices. When a vertex's DFS <strong>finishes</strong> (all its subtree explored), add it to a stack. The stack's reverse order is the topological sort:</p>
+      <div class="tip-box info"><span class="tip-label">💡 APPLICATIONS</span>Task scheduling, build systems (Make, Gradle), package dependencies (npm, pip), course planning, spreadsheet evaluation, instruction scheduling in compilers!</div>
+    `,
+                code: `from collections import deque
+
+# ── KAHN'S ALGORITHM (BFS-based) ──
+def topological_sort_kahn(graph):
+    """Kahn's algorithm for topological sort."""
+    # Calculate in-degrees
+    in_degree = {v: 0 for v in graph}
+    for v in graph:
+        for nb in graph[v]:
+            in_degree[nb] = in_degree.get(nb, 0) + 1
+            if nb not in in_degree: in_degree[nb] = 0
+
+    # Start with zero in-degree vertices
+    queue = deque([v for v, d in in_degree.items() if d == 0])
+    order = []
+
+    while queue:
+        v = queue.popleft()
+        order.append(v)
+        for nb in graph[v]:
+            in_degree[nb] -= 1
+            if in_degree[nb] == 0:
+                queue.append(nb)
+
+    # If not all vertices processed → cycle exists!
+    if len(order) != len(graph):
+        return None  # Cycle detected
+    return order
+
+# ── DFS-BASED ──
+def topological_sort_dfs(graph):
+    visited = set()
+    stack = []
+    def dfs(v):
+        visited.add(v)
+        for nb in graph.get(v, []):
+            if nb not in visited: dfs(nb)
+        stack.append(v)  # Add AFTER processing all neighbors
+    for v in graph:
+        if v not in visited: dfs(v)
+    return list(reversed(stack))
+
+# Course prerequisite graph (DAG)
+courses = {
+    'Math':    ['Algorithms', 'Graph Theory'],
+    'Python':  ['Algorithms', 'AI/ML'],
+    'Algorithms': ['Advanced DS'],
+    'Graph Theory': ['Advanced DS'],
+    'AI/ML':   [],
+    'Advanced DS': [],
+    'DBMS':    ['Advanced DS']
+}
+
+print("Kahn's sort:", topological_sort_kahn(courses))
+print("DFS sort:   ", topological_sort_dfs(courses))
+
+# Cyclic graph — should return None for Kahn's
+cyclic = {'A':['B'], 'B':['C'], 'C':['A']}
+print(f"\nCyclic graph sort: {topological_sort_kahn(cyclic)}")`,
+                zenoHint: "Topological sort is the academic scheduler of graph theory! Think of it as arranging tasks so you always do prerequisites first. Kahn's algorithm is intuitive: start with nodes that have no prerequisites (in-degree 0), process them, and unlock their dependents. If you can't process all nodes, there's a cycle! This algorithm runs every time you run 'pip install' or 'npm install'! 📋",
+                tips: ["Topological sort only works on DAGs — always check for cycles first!", "Kahn's algorithm also detects cycles: if result.length < graph.length, a cycle exists.", "Multiple valid topological orderings can exist — any valid ordering satisfies the constraints."]
+            },
+            // ── MODULE III: SHORTEST PATHS ─────────────────────────
+            {
+                id: 9, title: "Dijkstra's Algorithm", emoji: "⚡", dur: "22 min", mod: "Module III — Shortest Paths", modNum: 3,
+                theory: `
+      <p><strong>Dijkstra's Algorithm</strong> finds the shortest path from a source vertex to all other vertices in a weighted graph with <strong>non-negative edge weights</strong>. It's one of the most famous and widely used graph algorithms!</p>
+      <h3>⚡ THE CORE IDEA</h3>
+      <p>Greedily pick the unvisited vertex with the smallest known distance. Update its neighbors if a shorter path is found (relaxation). Repeat until all vertices processed:</p>
+      <ul>
+        <li>Initialize: dist[source] = 0, dist[all others] = ∞</li>
+        <li>Use a <strong>min-priority queue</strong> to always process shortest-distance vertex first</li>
+        <li>For each neighbor: if current_dist + edge_weight &lt; known_dist, update it</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ COMPLEXITY</span><strong>With binary heap (heapq)</strong>: O((V+E) log V). <strong>With Fibonacci heap</strong>: O(E + V log V). In Python, heapq gives the practical O((V+E) log V) implementation.</div>
+      <h3>🎯 KEY PROPERTIES</h3>
+      <ul>
+        <li>Correct for <strong>non-negative weights only</strong> — use Bellman-Ford for negative weights</li>
+        <li>Greedy algorithm — once a vertex is finalized, its distance never changes</li>
+        <li>Finds shortest distances to ALL vertices from source in one run</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ NEGATIVE WEIGHTS</span>Dijkstra FAILS with negative edge weights! A negative edge can make a "finalized" vertex's distance shorter, breaking the greedy guarantee. Use Bellman-Ford or SPFA for negative weights!</div>
+      <div class="tip-box info"><span class="tip-label">💡 REAL USAGE</span>Google Maps, GPS navigation, network routing protocols (OSPF), airline route optimization — all use Dijkstra's or variants of it!</div>
+    `,
+                code: `import heapq
+
+def dijkstra(graph, start):
+    """
+    Dijkstra's shortest path algorithm.
+    graph: {vertex: [(neighbor, weight), ...]}
+    Returns: distances dict and previous dict for path reconstruction
+    """
+    dist = {v: float('inf') for v in graph}
+    dist[start] = 0
+    prev = {v: None for v in graph}
+    
+    # Min-heap: (distance, vertex)
+    heap = [(0, start)]
+    visited = set()
+    
+    while heap:
+        d, v = heapq.heappop(heap)
+        
+        if v in visited: continue  # Skip if already finalized
+        visited.add(v)
+        
+        for neighbor, weight in graph[v]:
+            new_dist = d + weight
+            if new_dist < dist[neighbor]:
+                dist[neighbor] = new_dist
+                prev[neighbor] = v
+                heapq.heappush(heap, (new_dist, neighbor))
+    
+    return dist, prev
+
+def reconstruct_path(prev, start, end):
+    """Reconstruct shortest path from prev dict."""
+    path = []
+    current = end
+    while current is not None:
+        path.append(current)
+        current = prev[current]
+    path.reverse()
+    return path if path[0] == start else []
+
+# Weighted graph (cosmic realm with distances)
+graph = {
+    'A': [('B', 4), ('C', 2)],
+    'B': [('C', 1), ('D', 5)],
+    'C': [('B', 1), ('D', 8), ('E', 10)],
+    'D': [('E', 2)],
+    'E': []
+}
+
+distances, previous = dijkstra(graph, 'A')
+
+print("Shortest distances from A:")
+for vertex, dist in sorted(distances.items()):
+    path = reconstruct_path(previous, 'A', vertex)
+    print(f"  A → {vertex}: {dist}  path: {' → '.join(path)}")`,
+                zenoHint: "Dijkstra's is the cornerstone of shortest path algorithms! The heap (priority queue) is the secret weapon — it always gives you the nearest unvisited node in O(log n) time. The relaxation step is the magic: if I can reach B faster by going through A, update B's distance! This greedy 'always process closest first' strategy is provably optimal for non-negative weights. 📍",
+                tips: ["heapq in Python is a min-heap — push (distance, vertex) tuples for Dijkstra.", "Always skip already-visited vertices when popping from heap — lazy deletion!", "For undirected graphs, add edges in BOTH directions to the adjacency list."]
+            },
+            {
+                id: 10, title: "Bellman-Ford Algorithm", emoji: "🛡", dur: "18 min", mod: "Module III — Shortest Paths", modNum: 3,
+                theory: `
+      <p><strong>Bellman-Ford</strong> finds shortest paths from a source to all vertices and handles <strong>negative edge weights</strong>. It also detects <strong>negative weight cycles</strong> — something Dijkstra cannot do!</p>
+      <h3>🔄 HOW IT WORKS</h3>
+      <p>Relax <strong>all edges V-1 times</strong>. Each iteration guarantees at least one more vertex has its final shortest distance. After V-1 iterations, all shortest paths are found (if no negative cycles):</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ NEGATIVE CYCLES</span>If after V-1 relaxations, we can still relax any edge → a negative weight cycle exists! Shortest path is undefined (you can loop forever to reduce distance to -∞).</div>
+      <h3>⏱ COMPLEXITY</h3>
+      <p><strong>Time: O(V·E)</strong> — V-1 passes, each relaxing all E edges. Much slower than Dijkstra's O((V+E)logV), but handles negative weights:</p>
+      <ul>
+        <li>Use <strong>Dijkstra</strong>: positive weights, fast (maps, routing)</li>
+        <li>Use <strong>Bellman-Ford</strong>: may have negative weights, need cycle detection (finance, networks)</li>
+        <li>Use <strong>Floyd-Warshall</strong>: need ALL pairs shortest paths</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 REAL USAGE</span>Bellman-Ford is used in the RIP (Routing Information Protocol) for internet routing. It also underlies currency arbitrage detection — finding negative cycles in currency exchange rate graphs!</div>
+    `,
+                code: `def bellman_ford(vertices, edges, start):
+    """
+    Bellman-Ford shortest path.
+    edges: list of (u, v, weight)
+    Returns: (distances, has_negative_cycle)
+    """
+    # Initialize distances
+    dist = {v: float('inf') for v in vertices}
+    dist[start] = 0
+    prev = {v: None for v in vertices}
+    
+    # Relax all edges V-1 times
+    for i in range(len(vertices) - 1):
+        updated = False
+        for u, v, w in edges:
+            if dist[u] != float('inf') and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                prev[v] = u
+                updated = True
+        if not updated:
+            break  # Early termination if no updates
+    
+    # Check for negative weight cycles (V-th iteration)
+    has_neg_cycle = False
+    for u, v, w in edges:
+        if dist[u] != float('inf') and dist[u] + w < dist[v]:
+            has_neg_cycle = True
+            break
+    
+    return dist, prev, has_neg_cycle
+
+# Graph with negative edges (but no negative cycle)
+vertices = ['S', 'A', 'B', 'C', 'D']
+edges = [
+    ('S', 'A', 6),  ('S', 'B', 7),
+    ('A', 'B', 8),  ('A', 'C', 5), ('A', 'D', -4),
+    ('B', 'C', -3), ('B', 'D', 9),
+    ('C', 'S', -2),
+    ('D', 'C', 7)
+]
+
+distances, previous, neg_cycle = bellman_ford(vertices, edges, 'S')
+
+print("Bellman-Ford distances from S:")
+for v, d in distances.items():
+    print(f"  S → {v}: {d}")
+print(f"Negative cycle detected: {neg_cycle}")
+
+# Graph WITH negative cycle
+v2 = ['A', 'B', 'C']
+e2 = [('A','B', 1), ('B','C', -4), ('C','A', 2)]  # cycle sum = -1
+_, _, neg = bellman_ford(v2, e2, 'A')
+print(f"\nGraph with cycle A→B→C→A (total=-1): negative cycle = {neg}")`,
+                zenoHint: "Bellman-Ford is the patient warrior — it doesn't rush like Dijkstra, but it's more thorough! The V-1 iterations guarantee every shortest path is found (since no simple path has more than V-1 edges). The V-th iteration check is brilliant: if you can STILL relax, it means a negative cycle exists because you're going around it endlessly reducing distances! 🛡",
+                tips: ["Bellman-Ford: O(V·E) — slower than Dijkstra but handles negative edges.", "After V-1 relaxations, run one more pass — any further relaxation = negative cycle!", "SPFA (Shortest Path Faster Algorithm) is an optimized Bellman-Ford with a queue."]
+            },
+            {
+                id: 11, title: "Floyd-Warshall Algorithm", emoji: "🌐", dur: "16 min", mod: "Module III — Shortest Paths", modNum: 3,
+                theory: `
+      <p><strong>Floyd-Warshall</strong> finds <strong>all-pairs shortest paths</strong> — the shortest path between EVERY pair of vertices in a single run. It uses dynamic programming and handles negative weights (but not negative cycles).</p>
+      <h3>🧮 THE DP FORMULATION</h3>
+      <p>Define <code>dist[i][j][k]</code> = shortest path from i to j using only vertices {1,...,k} as intermediates. The key recurrence:</p>
+      <ul>
+        <li><code>dist[i][j][k] = min(dist[i][j][k-1], dist[i][k][k-1] + dist[k][j][k-1])</code></li>
+        <li>Simplified: for each intermediate vertex k, check if going through k improves path i→j</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ COMPLEXITY</span><strong>Time: O(V³)</strong>. <strong>Space: O(V²)</strong>. The triple nested loop makes it impractical for large graphs (V > 1000 or so). But for small graphs, it's elegant and simple.</div>
+      <h3>🎯 WHEN TO USE EACH</h3>
+      <ul>
+        <li><strong>Dijkstra</strong>: single source, non-negative weights, fast</li>
+        <li><strong>Bellman-Ford</strong>: single source, negative weights, cycle detection</li>
+        <li><strong>Floyd-Warshall</strong>: all pairs, small/dense graphs, closure problems</li>
+      </ul>
+      <h3>🔍 TRANSITIVE CLOSURE</h3>
+      <p>A variant of Floyd-Warshall solves <strong>transitive closure</strong>: can vertex i reach vertex j? Just replace min/+ with OR/AND in the recurrence:</p>
+      <div class="tip-box info"><span class="tip-label">💡 NEGATIVE CYCLE DETECTION</span>If dist[i][i] &lt; 0 after Floyd-Warshall, vertex i is on a negative cycle! This is the Floyd-Warshall way to detect negative cycles.</div>
+    `,
+                code: `def floyd_warshall(n, edges):
+    """
+    Floyd-Warshall all-pairs shortest paths.
+    n: number of vertices (0-indexed)
+    edges: list of (u, v, weight)
+    Returns: dist matrix
+    """
+    INF = float('inf')
+    # Initialize distance matrix
+    dist = [[INF] * n for _ in range(n)]
+    
+    # Distance from vertex to itself is 0
+    for i in range(n): dist[i][i] = 0
+    
+    # Set known edge weights
+    for u, v, w in edges:
+        dist[u][v] = min(dist[u][v], w)
+    
+    # The DP: try each vertex as intermediate
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if dist[i][k] + dist[k][j] < dist[i][j]:
+                    dist[i][j] = dist[i][k] + dist[k][j]
+    
+    # Check for negative cycles
+    for i in range(n):
+        if dist[i][i] < 0:
+            return None  # Negative cycle!
+    
+    return dist
+
+# Example: 5-city network
+# Vertices: 0=A, 1=B, 2=C, 3=D, 4=E
+edges = [
+    (0,1,3),(0,3,7),(1,0,8),(1,2,2),(2,0,5),
+    (2,3,1),(3,1,2),(4,0,4),(4,2,6)
+]
+n = 5
+labels = 'ABCDE'
+
+dist = floyd_warshall(n, edges)
+
+if dist:
+    print("All-pairs shortest paths:")
+    print("    " + "   ".join(labels))
+    for i in range(n):
+        row = []
+        for j in range(n):
+            row.append(f"{dist[i][j]:3}" if dist[i][j] < float('inf') else "  ∞")
+        print(f"  {labels[i]}: {' '.join(row)}")
+    
+    print(f"\nShortest A→E: {dist[0][4]}")
+    print(f"Shortest E→B: {dist[4][1]}")`,
+                zenoHint: "Floyd-Warshall is the most elegant O(V³) dynamic programming! The key insight: 'can we do better by routing through node k?' — ask this for every k, for every pair (i,j). Three nested loops, 10 lines of code, and you have every shortest path in the graph. The transitive closure variant (replace min/+ with or/and) tells you if any two nodes can reach each other! 🌐",
+                tips: ["Floyd-Warshall: O(V³) — works for ~500 vertices in competitive programming.", "Detect negative cycles: if dist[i][i] < 0 after running Floyd-Warshall.", "Transitive closure variant: dist[i][j] = True if path exists, False otherwise."]
+            },
+            // ── MODULE IV: SPANNING TREES ──────────────────────────
+            {
+                id: 12, title: "Minimum Spanning Tree", emoji: "🌳", dur: "15 min", mod: "Module IV — Spanning Trees", modNum: 4,
+                theory: `
+      <p>A <strong>Spanning Tree</strong> of a graph is a subgraph that includes ALL vertices but only enough edges to keep them connected (no cycles). A <strong>Minimum Spanning Tree (MST)</strong> is the spanning tree with the minimum total edge weight.</p>
+      <h3>🌳 MST PROPERTIES</h3>
+      <ul>
+        <li>Has exactly <strong>V-1 edges</strong> for V vertices</li>
+        <li>Is <strong>acyclic</strong> — no cycles allowed</li>
+        <li>Connects all vertices (spanning)</li>
+        <li>May not be unique (if equal-weight edges exist)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🎯 CUT PROPERTY</span>For any cut (partition of vertices into two sets), the <strong>minimum weight edge</strong> crossing the cut must be in EVERY MST. This is the theoretical foundation for both Kruskal's and Prim's algorithms!</div>
+      <h3>🔧 TWO MST ALGORITHMS</h3>
+      <ul>
+        <li><strong>Kruskal's</strong>: Sort edges by weight, greedily add if no cycle (Union-Find)</li>
+        <li><strong>Prim's</strong>: Start from one vertex, greedily add cheapest edge to tree (like Dijkstra)</li>
+      </ul>
+      <h3>🌍 REAL-WORLD APPLICATIONS</h3>
+      <ul>
+        <li><strong>Network design</strong>: cheapest way to connect all cities with cables</li>
+        <li><strong>Approximation algorithms</strong>: 2-approximation for Traveling Salesman</li>
+        <li><strong>Cluster analysis</strong>: remove heaviest edges from MST to cluster</li>
+        <li><strong>Circuit design</strong>: minimizing wire length in PCBs</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 KRUSKAL vs PRIM</span>Kruskal's is better for sparse graphs (sort E edges: O(E log E)). Prim's with binary heap is O(E log V) — better for dense graphs. Both give optimal MST!</div>
+    `,
+                code: `import heapq
+
+# ── KRUSKAL'S ALGORITHM ──
+class UnionFind:
+    def __init__(self, vertices):
+        self.parent = {v: v for v in vertices}
+        self.rank = {v: 0 for v in vertices}
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+    def union(self, x, y):
+        px, py = self.find(x), self.find(y)
+        if px == py: return False
+        if self.rank[px] < self.rank[py]: px, py = py, px
+        self.parent[py] = px
+        if self.rank[px] == self.rank[py]: self.rank[px] += 1
+        return True
+
+def kruskal(vertices, edges):
+    """Kruskal's MST algorithm."""
+    uf = UnionFind(vertices)
+    mst = []
+    total = 0
+    for weight, u, v in sorted((w,u,v) for u,v,w in edges):
+        if uf.union(u, v):
+            mst.append((u, v, weight))
+            total += weight
+    return mst, total
+
+# ── PRIM'S ALGORITHM ──
+def prim(graph, start):
+    """Prim's MST algorithm."""
+    visited = {start}
+    heap = [(w, start, nb) for nb, w in graph[start]]
+    heapq.heapify(heap)
+    mst = []
+    total = 0
+    while heap and len(visited) < len(graph):
+        w, u, v = heapq.heappop(heap)
+        if v in visited: continue
+        visited.add(v)
+        mst.append((u, v, w))
+        total += w
+        for nb, weight in graph[v]:
+            if nb not in visited:
+                heapq.heappush(heap, (weight, v, nb))
+    return mst, total
+
+# Network: cities and cable costs
+vertices = ['A','B','C','D','E','F']
+edges = [('A','B',4),('A','C',2),('B','C',1),('B','D',5),
+         ('C','D',8),('C','E',10),('D','E',2),('D','F',6),('E','F',3)]
+
+mst_k, cost_k = kruskal(vertices, edges)
+print(f"Kruskal's MST (cost={cost_k}):")
+for u,v,w in mst_k: print(f"  {u}—{v}: {w}")
+
+# Adjacency list for Prim's (undirected)
+adj = {v:[] for v in vertices}
+for u,v,w in edges:
+    adj[u].append((v,w)); adj[v].append((u,w))
+mst_p, cost_p = prim(adj, 'A')
+print(f"\nPrim's MST (cost={cost_p}):")
+for u,v,w in mst_p: print(f"  {u}—{v}: {w}")`,
+                zenoHint: "MST is like building the cheapest internet network connecting all cities! Kruskal's is beautifully greedy: sort edges cheapest first, add if it doesn't create a cycle. Union-Find makes the cycle check nearly O(1). Prim's grows the tree from one vertex, always picking the cheapest edge to expand — exactly like Dijkstra but for trees! 🌳",
+                tips: ["Kruskal's: sort all edges O(E log E). Prim's: greedy expansion O(E log V) with heap.", "MST always has exactly V-1 edges. If your result has fewer, the graph is disconnected!", "MST is used as a 2-approximation for the NP-hard Traveling Salesman Problem."]
+            },
+            {
+                id: 13, title: "Kruskal's Algorithm", emoji: "⚒️", dur: "16 min", mod: "Module IV — Spanning Trees", modNum: 4,
+                theory: `
+      <p><strong>Kruskal's Algorithm</strong> builds the MST by greedily adding the smallest-weight edges that don't create a cycle. It processes edges in sorted order using the <strong>Union-Find</strong> data structure for efficient cycle detection.</p>
+      <h3>⚒️ STEP-BY-STEP</h3>
+      <ul>
+        <li><strong>Step 1</strong>: Sort all edges by weight in ascending order</li>
+        <li><strong>Step 2</strong>: Initialize n separate components (one per vertex)</li>
+        <li><strong>Step 3</strong>: For each edge (u,v): if u and v are in different components, add edge to MST and merge components</li>
+        <li><strong>Step 4</strong>: Repeat until MST has V-1 edges</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ COMPLEXITY</span><strong>O(E log E)</strong> dominated by sorting edges. Union-Find operations are nearly O(1) each. Overall: O(E log E) ≈ O(E log V) since E ≤ V².</div>
+      <h3>🔍 PROOF OF CORRECTNESS</h3>
+      <p>Kruskal's is correct due to the <strong>Cut Property</strong>: the minimum weight edge crossing any cut is in the MST. By processing edges in order, we always pick the globally cheapest edge that extends the forest without creating a cycle — this is exactly the min-weight edge for some cut!</p>
+      <div class="tip-box info"><span class="tip-label">💡 DISCONNECTED GRAPHS</span>If the graph is disconnected, Kruskal's produces a <strong>Minimum Spanning Forest</strong> — one MST for each connected component. A complete MST exists only for connected graphs!</div>
+    `,
+                code: `# Kruskal's Algorithm — Deep Dive with Visualization
+
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+        self.components = n
+    
+    def find(self, x):
+        """Find with path compression."""
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]  # Path halving
+            x = self.parent[x]
+        return x
+    
+    def union(self, x, y):
+        """Union by rank."""
+        rx, ry = self.find(x), self.find(y)
+        if rx == ry: return False  # Already same component
+        if self.rank[rx] < self.rank[ry]: rx, ry = ry, rx
+        self.parent[ry] = rx
+        if self.rank[rx] == self.rank[ry]: self.rank[rx] += 1
+        self.components -= 1
+        return True
+
+def kruskal_verbose(n, edges, labels=None):
+    """
+    Kruskal's with step-by-step output.
+    n: number of vertices
+    edges: list of (u, v, weight) using 0-indexed vertices
+    """
+    if labels is None: labels = [str(i) for i in range(n)]
+    
+    uf = UnionFind(n)
+    sorted_edges = sorted(edges, key=lambda e: e[2])
+    mst_edges = []
+    total_weight = 0
+    
+    print(f"Processing {len(sorted_edges)} edges (sorted):")
+    
+    for u, v, w in sorted_edges:
+        can_add = uf.union(u, v)
+        status = "✅ ADDED" if can_add else "❌ SKIP (cycle)"
+        print(f"  {labels[u]}—{labels[v]} (w={w}): {status}")
+        
+        if can_add:
+            mst_edges.append((u, v, w))
+            total_weight += w
+        
+        if len(mst_edges) == n - 1:
+            break  # MST complete
+    
+    return mst_edges, total_weight
+
+# Build a network of 6 cosmic nodes
+labels = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']
+edges = [
+    (0,1,4),(0,2,2),(1,2,1),(1,3,5),
+    (2,3,8),(2,4,10),(3,4,2),(3,5,6),(4,5,3)
+]
+
+mst, cost = kruskal_verbose(6, edges, labels)
+
+print(f"\n🌟 MST edges: {[(labels[u],labels[v],w) for u,v,w in mst]}")
+print(f"🌟 Total cost: {cost}")
+print(f"🌟 Edges in MST: {len(mst)} (should be V-1 = {6-1})")`,
+                zenoHint: "Kruskal's is elegantly simple: sort edges, pick cheapest that doesn't create a cycle! The Union-Find is the hero that makes cycle detection nearly free. Path compression is the magical optimization: when finding the root of a component, flatten the path so future lookups are faster. After millions of operations, Union-Find with path compression + rank is essentially O(1) per operation! ⚒️",
+                tips: ["Path compression flattens the tree during find() — future lookups are O(1)!", "Union by rank keeps trees shallow — prevents worst-case O(n) find operations.", "Kruskal's processes edges globally; Prim's grows from a single vertex. Both give MST!"]
+            },
+            // ── MODULE V: ADVANCED TOPICS ─────────────────────────
+            {
+                id: 14, title: "Prim's Algorithm", emoji: "🌿", dur: "16 min", mod: "Module IV — Spanning Trees", modNum: 4,
+                theory: `
+      <p><strong>Prim's Algorithm</strong> grows the MST one vertex at a time, starting from any vertex and greedily adding the cheapest edge that connects a new vertex to the growing tree. It's structurally similar to Dijkstra's!</p>
+      <h3>🌿 HOW IT WORKS</h3>
+      <ul>
+        <li>Start: add any vertex to the tree, add all its edges to a priority queue</li>
+        <li>Loop: pop the cheapest edge from the queue</li>
+        <li>If the destination is already in the tree → skip (would create cycle)</li>
+        <li>Otherwise: add vertex to tree, add its edges to queue</li>
+        <li>Repeat until all vertices are in the tree</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ COMPLEXITY</span>With binary heap: <strong>O(E log V)</strong>. With Fibonacci heap: <strong>O(E + V log V)</strong>. For dense graphs where E ≈ V², Prim's beats Kruskal's O(E log E).</div>
+      <h3>🔄 PRIM'S vs KRUSKAL'S</h3>
+      <ul>
+        <li><strong>Prim's</strong>: vertex-centric, grows connected tree, good for dense graphs</li>
+        <li><strong>Kruskal's</strong>: edge-centric, manages forest, good for sparse graphs</li>
+        <li>Both greedy, both O(E log V) or O(E log E) practically</li>
+        <li>Both give correct MST (may differ if ties exist)</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 PRIM'S KEY DIFFERENCE</span>Unlike Kruskal's which uses Union-Find, Prim's uses a visited set. The priority queue stores (weight, from_vertex, to_vertex) — always expand the cheapest bridge between tree and non-tree vertices!</div>
+    `,
+                code: `import heapq
+
+def prim_detailed(graph, start):
+    """
+    Prim's MST with step-by-step trace.
+    graph: {vertex: [(neighbor, weight)]}
+    """
+    in_tree = {start}
+    mst_edges = []
+    total_cost = 0
+    
+    # Priority queue: (weight, from, to)
+    pq = []
+    for nb, w in graph[start]:
+        heapq.heappush(pq, (w, start, nb))
+    
+    print(f"Start: {start}")
+    step = 1
+    
+    while pq and len(in_tree) < len(graph):
+        w, u, v = heapq.heappop(pq)
+        
+        if v in in_tree:
+            print(f"  Step {step}: {u}→{v} w={w} ❌ skip (already in tree)")
+            step += 1
+            continue
+        
+        # Add vertex v to tree
+        in_tree.add(v)
+        mst_edges.append((u, v, w))
+        total_cost += w
+        print(f"  Step {step}: {u}→{v} w={w} ✅ added | Tree: {sorted(in_tree)}")
+        step += 1
+        
+        # Add v's outgoing edges to queue
+        for nb, weight in graph[v]:
+            if nb not in in_tree:
+                heapq.heappush(pq, (weight, v, nb))
+    
+    return mst_edges, total_cost
+
+# Undirected weighted graph
+edges_raw = [
+    ('A','B',4),('A','C',2),('B','C',1),('B','D',5),
+    ('C','D',8),('C','E',10),('D','E',2),('D','F',6),('E','F',3)
+]
+
+graph = {}
+for u,v,w in edges_raw:
+    graph.setdefault(u,[]).append((v,w))
+    graph.setdefault(v,[]).append((u,w))
+
+print("=== PRIM'S MST from A ===")
+mst, cost = prim_detailed(graph, 'A')
+print(f"\nMST edges: {[(u,v,w) for u,v,w in mst]}")
+print(f"Total MST cost: {cost}")`,
+                zenoHint: "Prim's is Dijkstra's twin for spanning trees! The structure is almost identical — both use a min-heap, both greedily process the nearest unvisited node. The key difference: Dijkstra tracks cumulative path distance from source; Prim's tracks the single edge weight to add a new node. Both are O(E log V) with a binary heap. Master one and the other comes for free! 🌿",
+                tips: ["Prim's = Dijkstra's but track edge weight to reach vertex, not total path distance!", "For VERY dense graphs (E ≈ V²), Prim's with O(V²) adjacency matrix can be faster than heap-based.", "Prim's always produces a CONNECTED spanning tree — useful when you need a connected result."]
+            },
+            {
+                id: 15, title: "Strongly Connected Components", emoji: "💫", dur: "18 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p>In a <strong>directed graph</strong>, a <strong>Strongly Connected Component (SCC)</strong> is a maximal subgraph where every vertex is reachable from every other vertex. SCCs reveal the deep structure of directed graphs!</p>
+      <h3>💫 KOSARAJU'S ALGORITHM</h3>
+      <p>The most intuitive SCC algorithm — two DFS passes:</p>
+      <ul>
+        <li><strong>Pass 1</strong>: Run DFS on original graph, record finish times</li>
+        <li><strong>Transpose</strong>: Reverse all edge directions</li>
+        <li><strong>Pass 2</strong>: Run DFS on transposed graph in reverse finish order</li>
+        <li>Each DFS tree in pass 2 = one SCC!</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ COMPLEXITY</span>Both Kosaraju's and Tarjan's run in <strong>O(V + E)</strong> — optimal! Tarjan's does it in a single DFS pass and is preferred in practice.</div>
+      <h3>🔮 TARJAN'S ALGORITHM</h3>
+      <p>Uses a <strong>discovery time</strong> and <strong>low-link value</strong> for each vertex. A vertex u is the root of an SCC if low[u] == disc[u]. Uses an explicit stack to collect SCC members:</p>
+      <h3>🌍 APPLICATIONS</h3>
+      <ul>
+        <li><strong>Compiler optimization</strong>: find loops and reducible code regions</li>
+        <li><strong>Social network analysis</strong>: find tightly-knit groups</li>
+        <li><strong>2-SAT problem</strong>: satisfiability solving using SCCs!</li>
+        <li><strong>Web page ranking</strong>: identify cliques of mutually-linking pages</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 SCC DAG</span>After finding all SCCs, you can condense the graph into a DAG where each SCC is a single node. This "condensation" is always a DAG — a key insight for many graph problems!</div>
+    `,
+                code: `# Kosaraju's Algorithm for SCCs
+
+def kosaraju(graph, vertices):
+    """
+    Find all SCCs using Kosaraju's algorithm.
+    graph: {v: [neighbors]} (directed)
+    """
+    # ── PASS 1: DFS on original, record finish order ──
+    visited = set()
+    finish_stack = []
+    
+    def dfs1(v):
+        visited.add(v)
+        for nb in graph.get(v, []):
+            if nb not in visited:
+                dfs1(nb)
+        finish_stack.append(v)
+    
+    for v in vertices:
+        if v not in visited:
+            dfs1(v)
+    
+    # ── TRANSPOSE: Reverse all edges ──
+    transposed = {v: [] for v in vertices}
+    for v in graph:
+        for nb in graph[v]:
+            transposed[nb].append(v)
+    
+    # ── PASS 2: DFS on transposed in reverse finish order ──
+    visited2 = set()
+    sccs = []
+    
+    def dfs2(v, component):
+        visited2.add(v)
+        component.append(v)
+        for nb in transposed.get(v, []):
+            if nb not in visited2:
+                dfs2(nb, component)
+    
+    while finish_stack:
+        v = finish_stack.pop()
+        if v not in visited2:
+            component = []
+            dfs2(v, component)
+            sccs.append(sorted(component))
+    
+    return sccs
+
+# Directed graph with SCCs
+vertices = list('ABCDEFGH')
+graph = {
+    'A': ['B'],       'B': ['C', 'E', 'F'],
+    'C': ['D', 'G'],  'D': ['C', 'H'],
+    'E': ['A', 'F'],  'F': ['G'],
+    'G': ['F'],       'H': ['D', 'G']
+}
+
+sccs = kosaraju(graph, vertices)
+print(f"Found {len(sccs)} SCCs:")
+for i, scc in enumerate(sccs, 1):
+    print(f"  SCC {i}: {scc}")
+
+# Condensation DAG
+print("\nCondensed DAG (SCC → SCC edges):")
+scc_map = {v: i for i, scc in enumerate(sccs) for v in scc}
+dag_edges = set()
+for v in graph:
+    for nb in graph[v]:
+        if scc_map[v] != scc_map[nb]:
+            dag_edges.add((scc_map[v], scc_map[nb]))
+for u, v in sorted(dag_edges):
+    print(f"  SCC{u+1} → SCC{v+1}")`,
+                zenoHint: "SCCs are the 'mutual reachability clusters' of directed graphs! Kosaraju's two-pass trick is genius: the finish order in DFS reveals the SCC structure, and running DFS on the reversed graph in reverse finish order perfectly isolates each SCC. The condensation DAG insight is profound: any directed graph becomes a DAG when you collapse SCCs into nodes! 💫",
+                tips: ["Kosaraju's: 2 DFS passes. Tarjan's: 1 DFS pass. Both O(V+E).", "SCC condensation always produces a DAG — this is a key theorem!", "2-SAT (2-satisfiability) can be solved in O(n) using SCC on an implication graph!"]
+            },
+            {
+                id: 16, title: "Network Flow — Max Flow", emoji: "🌊", dur: "20 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p><strong>Maximum Flow</strong> asks: given a directed graph with edge capacities, what's the maximum amount of 'flow' we can push from a <strong>source</strong> to a <strong>sink</strong>? This models water pipes, network bandwidth, and matching problems!</p>
+      <h3>🌊 KEY CONCEPTS</h3>
+      <ul>
+        <li><strong>Capacity c(u,v)</strong>: max flow on edge u→v</li>
+        <li><strong>Flow f(u,v)</strong>: actual flow on edge (0 ≤ f ≤ c)</li>
+        <li><strong>Conservation</strong>: flow in = flow out (except source/sink)</li>
+        <li><strong>Residual graph</strong>: tracks remaining capacity + allows "undoing" flow</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 MAX-FLOW MIN-CUT THEOREM</span>The maximum flow equals the minimum cut capacity! A <strong>cut</strong> is a partition of vertices into S (containing source) and T (containing sink). This fundamental theorem connects flow and cuts!</div>
+      <h3>🔄 FORD-FULKERSON METHOD</h3>
+      <p>Repeatedly find an <strong>augmenting path</strong> from source to sink in the residual graph, push maximum possible flow along it, update residual capacities. Repeat until no augmenting path exists:</p>
+      <h3>⚡ EDMONDS-KARP</h3>
+      <p>Ford-Fulkerson using <strong>BFS</strong> to find shortest augmenting path. Time complexity: <strong>O(V·E²)</strong> — guaranteed polynomial regardless of capacities:</p>
+      <div class="tip-box info"><span class="tip-label">💡 APPLICATIONS</span>Network bandwidth optimization, job scheduling (bipartite matching!), airline scheduling, image segmentation, sports elimination problems!</div>
+    `,
+                code: `from collections import deque
+
+def edmonds_karp(graph, source, sink):
+    """
+    Edmonds-Karp: Max flow using BFS augmenting paths.
+    graph: {u: {v: capacity}} (residual graph)
+    """
+    def bfs_path(g, s, t):
+        """Find shortest augmenting path using BFS."""
+        visited = {s}
+        queue = deque([(s, [s])])
+        while queue:
+            v, path = queue.popleft()
+            for nb, cap in g[v].items():
+                if nb not in visited and cap > 0:
+                    if nb == t:
+                        return path + [nb]
+                    visited.add(nb)
+                    queue.append((nb, path + [nb]))
+        return None
+    
+    max_flow = 0
+    step = 0
+    
+    while True:
+        path = bfs_path(graph, source, sink)
+        if not path: break
+        
+        # Find bottleneck (min capacity on path)
+        flow = min(graph[path[i]][path[i+1]] 
+                   for i in range(len(path)-1))
+        
+        # Update residual graph
+        for i in range(len(path)-1):
+            u, v = path[i], path[i+1]
+            graph[u][v] -= flow
+            graph[v].setdefault(u, 0)
+            graph[v][u] += flow
+        
+        max_flow += flow
+        step += 1
+        path_str = ' → '.join(path)
+        print(f"  Augment {step}: {path_str}, flow={flow}")
+    
+    return max_flow
+
+# Build residual graph for a network
+# S=source, T=sink, A,B,C,D = intermediate nodes
+nodes = ['S','A','B','C','D','T']
+capacities = [
+    ('S','A',10),('S','B',8),
+    ('A','C',6), ('A','B',2),
+    ('B','D',8),
+    ('C','T',9), ('C','D',3),
+    ('D','T',10)
+]
+
+# Build adjacency dict
+g = {n: {} for n in nodes}
+for u,v,cap in capacities:
+    g[u][v] = cap
+
+print("=== EDMONDS-KARP MAX FLOW ===")
+mf = edmonds_karp(g, 'S', 'T')
+print(f"\nMaximum flow S → T: {mf}")`,
+                zenoHint: "Max flow is one of the most powerful algorithmic frameworks — it solves hundreds of problems! The residual graph is the brilliant insight: when you 'push' flow, you create a backward edge that allows 'undoing' that flow. This seemingly simple idea makes Ford-Fulkerson work. The Max-Flow Min-Cut theorem is one of the most beautiful results in optimization — the bottleneck capacity equals the max flow! 🌊",
+                tips: ["The residual graph backward edges are key — they allow 'undoing' flow decisions.", "Max-Flow = Min-Cut is one of the most important theorems in combinatorial optimization!", "Bipartite matching can be solved as a max-flow problem! All edges have capacity 1."]
+            },
+            {
+                id: 17, title: "Cycle Detection", emoji: "🔄", dur: "15 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p><strong>Cycle detection</strong> is fundamental in graph theory — cycles (paths that return to the starting vertex) can indicate problems (dependency cycles, deadlocks) or useful structure (circuits). Methods differ for directed vs undirected graphs.</p>
+      <h3>🔄 UNDIRECTED GRAPH CYCLES</h3>
+      <p>In undirected graphs, detect cycles using DFS: a <strong>back edge</strong> (edge to an already-visited ancestor) indicates a cycle. Use Union-Find for an elegant O(E·α(V)) solution:</p>
+      <div class="tip-box"><span class="tip-label">🔑 KEY INSIGHT</span>In DFS of an undirected graph, ignore the edge back to the parent. Any other edge to a visited vertex is a back edge — meaning a cycle exists!</div>
+      <h3>➡️ DIRECTED GRAPH CYCLES</h3>
+      <p>For directed graphs, we need a <strong>recursion stack</strong> (or coloring). Three colors: WHITE (unvisited), GRAY (in current DFS path), BLACK (fully processed). A GRAY vertex found during DFS = back edge = cycle:</p>
+      <ul>
+        <li><strong>WHITE</strong>: not yet visited</li>
+        <li><strong>GRAY</strong>: currently in DFS recursion stack</li>
+        <li><strong>BLACK</strong>: completely processed</li>
+      </ul>
+      <h3>🐢 FLOYD'S CYCLE DETECTION (for linked lists/sequences)</h3>
+      <p>For sequences (like linked lists), Floyd's "tortoise and hare" algorithm detects cycles in O(n) time and O(1) space — no visited set needed!</p>
+      <div class="tip-box info"><span class="tip-label">💡 APPLICATIONS</span>Deadlock detection in OS scheduling, dependency resolution in package managers, detecting circular references in garbage collectors, validating DAGs before topological sort!</div>
+    `,
+                code: `# Cycle Detection — All Methods
+
+# ── 1. UNDIRECTED: DFS method ──
+def has_cycle_undirected_dfs(graph):
+    visited = set()
+    def dfs(v, parent):
+        visited.add(v)
+        for nb in graph[v]:
+            if nb not in visited:
+                if dfs(nb, v): return True
+            elif nb != parent:  # Back edge!
+                return True
+        return False
+    return any(dfs(v, -1) for v in graph if v not in visited)
+
+# ── 2. UNDIRECTED: Union-Find method ──
+def has_cycle_uf(vertices, edges):
+    parent = {v: v for v in vertices}
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(x, y):
+        rx, ry = find(x), find(y)
+        if rx == ry: return False  # Cycle!
+        parent[ry] = rx
+        return True
+    return not all(union(u, v) for u, v in edges)
+
+# ── 3. DIRECTED: 3-color DFS ──
+def has_cycle_directed(graph):
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color = {v: WHITE for v in graph}
+    
+    def dfs(v):
+        color[v] = GRAY
+        for nb in graph.get(v, []):
+            if color[nb] == GRAY: return True   # Back edge!
+            if color[nb] == WHITE:
+                if dfs(nb): return True
+        color[v] = BLACK
+        return False
+    
+    return any(dfs(v) for v in graph if color[v] == WHITE)
+
+# ── 4. FLOYD'S TORTOISE & HARE (sequence) ──
+def has_cycle_floyd(sequence, start):
+    """Detect cycle in a sequence defined by next(x)."""
+    slow = fast = start
+    while True:
+        slow = sequence.get(slow)
+        fast = sequence.get(sequence.get(fast))
+        if slow is None or fast is None: return False
+        if slow == fast: return True
+
+# Tests
+undirected = {'A':['B','C'],'B':['A','D'],'C':['A','D'],'D':['B','C']}
+print(f"Undirected cycle (DFS): {has_cycle_undirected_dfs(undirected)}")
+print(f"Undirected cycle (UF):  {has_cycle_uf('ABCD', [('A','B'),('B','C'),('C','D'),('D','A')])}")
+
+dag  = {'A':['B','C'],'B':['D'],'C':['D'],'D':[]}
+cyc  = {'A':['B'],'B':['C'],'C':['A']}
+print(f"Directed DAG cycle:     {has_cycle_directed(dag)}")
+print(f"Directed cyclic cycle:  {has_cycle_directed(cyc)}")
+
+seq = {'A':'B','B':'C','C':'D','D':'B'}  # B→C→D→B cycle
+print(f"Floyd tortoise&hare:    {has_cycle_floyd(seq,'A')}")`,
+                zenoHint: "The 3-color DFS for directed graphs is a masterpiece of simplicity! GRAY means 'I'm currently in your DFS ancestry path' — finding a GRAY neighbor means you've found a back edge, which IS a cycle. Floyd's tortoise and hare is one of computer science's most elegant algorithms: two pointers at different speeds, if they meet, there's a cycle. O(1) space! 🔄",
+                tips: ["Undirected: back edge = cycle. But ignore edge to direct parent!", "Directed: need recursion stack (GRAY color) to distinguish cross-edges from back-edges.", "Floyd's algorithm detects cycles in linked structures in O(n) time and O(1) space!"]
+            },
+            {
+                id: 18, title: "Graph Coloring", emoji: "🎨", dur: "16 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p><strong>Graph Coloring</strong> assigns colors to vertices such that no two adjacent vertices share the same color. The minimum number of colors needed is the <strong>chromatic number χ(G)</strong>. It's NP-hard in general but has powerful applications!</p>
+      <h3>🎨 THE PROBLEM</h3>
+      <p>Given graph G, find the minimum number of colors to color all vertices such that for every edge (u,v): color(u) ≠ color(v). This is called a <strong>proper k-coloring</strong>:</p>
+      <div class="tip-box"><span class="tip-label">🗺️ FOUR COLOR THEOREM</span>The famous <strong>Four Color Theorem</strong> (1976, first computer-assisted proof): any planar graph (map) can be colored with just 4 colors! This means any political map needs at most 4 colors so no two neighboring countries share a color.</div>
+      <h3>🧮 GREEDY GRAPH COLORING</h3>
+      <p>The greedy approach assigns the smallest available color not used by any neighbor. It may not find the optimal (minimum) coloring but works well in practice:</p>
+      <ul>
+        <li>Process vertices in some order</li>
+        <li>For each vertex: assign smallest color not used by its neighbors</li>
+        <li>Greedy uses at most Δ+1 colors (Δ = max degree)</li>
+      </ul>
+      <h3>🎯 APPLICATIONS</h3>
+      <ul>
+        <li><strong>Register allocation</strong> in compilers — variables are nodes, conflicts are edges</li>
+        <li><strong>Exam scheduling</strong> — exams are nodes, conflicts (shared students) are edges</li>
+        <li><strong>Frequency assignment</strong> in wireless networks</li>
+        <li><strong>Sudoku</strong> — it's a graph coloring problem on a 81-vertex graph!</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 BIPARTITE = 2-COLORABLE</span>A graph is bipartite if and only if its chromatic number is at most 2! Trees are also 2-colorable. K_n (complete graph) requires n colors. Any planar graph: ≤ 4 colors (proven, not trivial!).</div>
+    `,
+                code: `# Graph Coloring
+
+def greedy_coloring(graph):
+    """
+    Greedy graph coloring.
+    Returns: dict {vertex: color_number}
+    """
+    coloring = {}
+    
+    for vertex in graph:
+        # Find colors used by neighbors
+        neighbor_colors = {
+            coloring[nb] for nb in graph[vertex]
+            if nb in coloring
+        }
+        
+        # Find smallest available color
+        color = 0
+        while color in neighbor_colors:
+            color += 1
+        
+        coloring[vertex] = color
+    
+    return coloring
+
+def chromatic_number_greedy(graph):
+    """Estimate chromatic number using greedy."""
+    coloring = greedy_coloring(graph)
+    return max(coloring.values()) + 1 if coloring else 0
+
+# Exam scheduling example
+# Each exam is a node; edge = shared student (conflict)
+exams = {
+    'Math':    ['Physics', 'CS', 'Stats'],
+    'Physics': ['Math', 'Chemistry'],
+    'CS':      ['Math', 'Stats', 'AI'],
+    'Chemistry': ['Physics', 'Biology'],
+    'Stats':   ['Math', 'CS'],
+    'AI':      ['CS', 'Stats'],
+    'Biology': ['Chemistry']
+}
+
+coloring = greedy_coloring(exams)
+colors_used = chromatic_number_greedy(exams)
+print(f"Exams can be scheduled in {colors_used} time slots:")
+
+slots = {}
+for exam, color in coloring.items():
+    slots.setdefault(f"Slot {color+1}", []).append(exam)
+
+for slot, slot_exams in sorted(slots.items()):
+    print(f"  {slot}: {', '.join(slot_exams)}")
+
+# Verify coloring is valid
+def verify_coloring(graph, coloring):
+    for v in graph:
+        for nb in graph[v]:
+            if coloring.get(v) == coloring.get(nb):
+                return False, f"Conflict: {v} and {nb}"
+    return True, "Valid!"
+
+valid, msg = verify_coloring(exams, coloring)
+print(f"\nColoring valid? {valid} — {msg}")
+
+# Peterson graph (chromatic number = 3)
+petersen = {
+    0:[1,4,5],1:[0,2,6],2:[1,3,7],3:[2,4,8],4:[3,0,9],
+    5:[0,7,8],6:[1,8,9],7:[2,9,5],8:[3,5,6],9:[4,6,7]
+}
+print(f"\nPetersen graph chromatic number: {chromatic_number_greedy(petersen)}")`,
+                zenoHint: "Graph coloring is where graph theory meets real scheduling! The exam scheduling example shows how powerful this is: exams are nodes, 'same student takes both' is an edge, and colors are time slots. Minimize colors = minimize exam days! Greedy gives a good but not always optimal solution. Perfect graph coloring is NP-hard — it's in the same class as the hardest problems in CS! 🎨",
+                tips: ["Greedy coloring uses at most Δ+1 colors (Δ = max degree) — provable upper bound.", "2-colorable = bipartite. Check for odd cycles to determine if 2-coloring is possible.", "Register allocation in compilers is literally graph coloring — variables conflict if live at same time!"]
+            },
+            {
+                id: 19, title: "Eulerian & Hamiltonian Paths", emoji: "🛤️", dur: "17 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p>Two classic path problems with surprisingly different complexity: <strong>Eulerian paths</strong> (visit every EDGE once) can be solved in O(V+E), while <strong>Hamiltonian paths</strong> (visit every VERTEX once) are NP-hard!</p>
+      <h3>🌉 EULERIAN PATHS & CIRCUITS</h3>
+      <p>An <strong>Eulerian path</strong> visits every edge exactly once. An <strong>Eulerian circuit</strong> does so and returns to start. Euler's famous Königsberg Bridge Problem asked about an Eulerian circuit:</p>
+      <ul>
+        <li><strong>Undirected Eulerian circuit</strong>: every vertex has even degree AND graph is connected</li>
+        <li><strong>Undirected Eulerian path</strong>: exactly 2 vertices have odd degree AND connected</li>
+        <li><strong>Directed Eulerian circuit</strong>: in-degree = out-degree for ALL vertices</li>
+        <li><strong>Directed Eulerian path</strong>: exactly one vertex has out-degree - in-degree = 1 (start), one has in - out = 1 (end)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⏱ HIERHOLZER'S ALGORITHM</span>Find Eulerian circuit in O(V+E) using a stack. Start anywhere, follow edges until stuck. Then backtrack and take alternative routes, merging into the circuit!</div>
+      <h3>🏁 HAMILTONIAN PATHS & CIRCUITS</h3>
+      <p>A <strong>Hamiltonian path</strong> visits every vertex exactly once. A <strong>Hamiltonian circuit</strong> returns to start. Unlike Euler: <strong>no efficient algorithm exists</strong> (NP-complete)!</p>
+      <div class="tip-box warn"><span class="tip-label">⚠️ NP-COMPLETE</span>Determining if a Hamiltonian path exists is NP-complete — no polynomial-time algorithm is known! The Traveling Salesman Problem (TSP) is a weighted Hamiltonian circuit problem. We use heuristics and approximations for large instances.</div>
+      <div class="tip-box info"><span class="tip-label">💡 KEY DIFFERENCE</span>Eulerian: every EDGE once → O(V+E). Hamiltonian: every VERTEX once → NP-hard. This is a striking example of how similar-sounding problems can have vastly different complexity!</div>
+    `,
+                code: `from collections import defaultdict
+
+# ── EULERIAN PATH/CIRCUIT ──
+
+def has_eulerian_circuit(graph):
+    """Check if undirected graph has Eulerian circuit."""
+    # Must be connected (ignoring isolated vertices)
+    if not is_connected(graph): return False
+    # All vertices must have even degree
+    return all(len(neighbors) % 2 == 0 
+               for neighbors in graph.values())
+
+def has_eulerian_path(graph):
+    """Check if undirected graph has Eulerian path."""
+    if not is_connected(graph): return False
+    odd = sum(1 for v in graph if len(graph[v]) % 2 == 1)
+    return odd == 0 or odd == 2
+
+def is_connected(graph):
+    """Check if graph is connected (ignoring isolated)."""
+    non_empty = [v for v in graph if graph[v]]
+    if not non_empty: return True
+    from collections import deque
+    visited = {non_empty[0]}
+    queue = deque([non_empty[0]])
+    while queue:
+        v = queue.popleft()
+        for nb in graph[v]:
+            if nb not in visited:
+                visited.add(nb); queue.append(nb)
+    return all(v in visited for v in non_empty)
+
+def hierholzer(graph_orig):
+    """Find Eulerian circuit using Hierholzer's algorithm."""
+    # Work on copy (we'll remove edges)
+    graph = {v: list(nbs) for v, nbs in graph_orig.items()}
+    
+    start = next(iter(graph))
+    stack = [start]
+    circuit = []
+    
+    while stack:
+        v = stack[-1]
+        if graph[v]:
+            nb = graph[v].pop()
+            graph[nb].remove(v)  # Remove both directions
+            stack.append(nb)
+        else:
+            circuit.append(stack.pop())
+    
+    return list(reversed(circuit))
+
+# Test: Königsberg-like bridge problem
+# 4 landmasses, 7 bridges
+bridges = {
+    'A': ['B', 'B', 'C', 'D'],
+    'B': ['A', 'A', 'C', 'D'],
+    'C': ['A', 'B'],
+    'D': ['A', 'B']
+}
+print("Königsberg-style graph:")
+print(f"  Eulerian circuit? {has_eulerian_circuit(bridges)}")
+print(f"  Eulerian path?    {has_eulerian_path(bridges)}")
+for v, nbs in bridges.items():
+    print(f"  deg({v})={len(nbs)} ({'even' if len(nbs)%2==0 else 'ODD'})")
+
+# Graph that DOES have Eulerian circuit
+eulerian = {
+    'A':['B','E'], 'B':['A','C','D'],
+    'C':['B','D'], 'D':['B','C','E'], 'E':['A','D']
+}
+print(f"\nEulerian graph circuit? {has_eulerian_circuit(eulerian)}")
+print(f"Euler circuit: {hierholzer(eulerian)}")`,
+                zenoHint: "Euler solved the Königsberg Bridge Problem in 1736 by proving the degree condition — this is where graph theory BEGAN! The magical insight: you can only traverse a Eulerian circuit if every vertex has even degree (you need to leave as many times as you arrive). Hamiltonian is a completely different beast — it looks similar but is NP-complete, making it one of the most important unsolved problems in CS! 🛤️",
+                tips: ["Eulerian circuit ↔ all vertices have even degree AND graph is connected. Checkable in O(V+E)!", "Hierholzer's O(V+E) algorithm finds the actual Eulerian circuit efficiently.", "Hamiltonian path is NP-complete — for large graphs, use heuristics like genetic algorithms!"]
+            },
+            {
+                id: 20, title: "Planar Graphs", emoji: "🗺️", dur: "14 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p>A <strong>planar graph</strong> can be drawn in a plane without any edge crossings. Planar graphs have special properties and are important in circuit design, map coloring, and algorithm design.</p>
+      <h3>🗺️ EULER'S FORMULA</h3>
+      <p>For a connected planar graph: <strong>V - E + F = 2</strong>, where V=vertices, E=edges, F=faces (including the outer infinite face). This beautiful formula constrains planar graphs:</p>
+      <div class="tip-box"><span class="tip-label">📐 PLANARITY CONSTRAINTS</span>For a simple connected planar graph with V≥3: E ≤ 3V-6. For bipartite planar graphs: E ≤ 2V-4. These inequalities are used to prove non-planarity!</div>
+      <h3>🚫 NON-PLANAR GRAPHS</h3>
+      <p>By Kuratowski's theorem, a graph is planar ↔ it has no subgraph homeomorphic to K₅ (complete 5-graph) or K₃,₃ (complete bipartite 3,3):</p>
+      <ul>
+        <li><strong>K₅</strong>: 5 vertices, 10 edges — violates E ≤ 3V-6 (10 > 9)</li>
+        <li><strong>K₃,₃</strong>: 6 vertices, 9 edges — violates bipartite E ≤ 2V-4 (9 > 8)</li>
+      </ul>
+      <h3>🎨 FOUR COLOR THEOREM</h3>
+      <p>Every planar graph is 4-colorable! This means every political map can be colored with 4 colors so no neighboring regions share colors:</p>
+      <div class="tip-box info"><span class="tip-label">💡 PRACTICAL PLANARITY TESTING</span>The O(V+E) algorithm by Hopcroft-Tarjan tests planarity optimally. In practice, for small graphs, the inequality E ≤ 3V-6 quickly rules out many non-planar graphs!</div>
+    `,
+                code: `# Planar Graphs — Analysis Tools
+
+def euler_formula_check(V, E, F):
+    """Check Euler's formula: V - E + F = 2"""
+    result = V - E + F
+    print(f"V={V}, E={E}, F={F}")
+    print(f"V - E + F = {V} - {E} + {F} = {result}")
+    print(f"Euler's formula holds: {result == 2}")
+
+def planarity_bound_check(V, E, bipartite=False):
+    """
+    Check if graph could be planar using edge bound.
+    For simple connected graphs with V >= 3:
+    - General: E <= 3V - 6
+    - Bipartite: E <= 2V - 4
+    """
+    if V < 3:
+        return True, "Too small to determine"
+    
+    if bipartite:
+        bound = 2 * V - 4
+        label = f"bipartite bound: E ≤ 2V-4 = {bound}"
+    else:
+        bound = 3 * V - 6
+        label = f"general bound: E ≤ 3V-6 = {bound}"
+    
+    possibly_planar = E <= bound
+    return possibly_planar, label
+
+# K5 — non-planar
+V5, E5 = 5, 10
+ok, info = planarity_bound_check(V5, E5)
+print(f"K5 (V={V5},E={E5}): possibly planar? {ok} ({info})")
+
+# K3,3 — non-planar (bipartite)
+V33, E33 = 6, 9
+ok2, info2 = planarity_bound_check(V33, E33, bipartite=True)
+print(f"K3,3 (V={V33},E={E33}): possibly planar? {ok2} ({info2})")
+
+# Petersen graph — non-planar
+V_p, E_p = 10, 15
+ok3, info3 = planarity_bound_check(V_p, E_p)
+print(f"Petersen (V={V_p},E={E_p}): possibly planar? {ok3} ({info3})")
+
+# A planar graph: cube graph Q3 (V=8, E=12, F=6)
+print("\nCube graph (Q3):")
+euler_formula_check(V=8, E=12, F=6)
+
+# Tetrahedron: V=4, E=6, F=4
+print("\nTetrahedron:")
+euler_formula_check(V=4, E=6, F=4)
+
+# Faces formula for planar graph
+def faces_from_euler(V, E):
+    """Calculate faces using Euler's formula."""
+    return 2 - V + E  # F = 2 - V + E
+
+for name, v, e in [("Cube",8,12),("Icosahedron",12,30),("Dodecahedron",20,30)]:
+    F = faces_from_euler(v, e)
+    print(f"{name}: V={v},E={e},F={F} → V-E+F={v-e+F}")`,
+                zenoHint: "Euler's formula V-E+F=2 is one of the most beautiful equations in mathematics! It works for ANY connected planar graph — from a triangle to the most complex circuit board layout. The bound E≤3V-6 is your quick non-planarity test: if a graph violates it, it's definitely non-planar. K5 and K3,3 are the fundamental 'forbidden' subgraphs — like the prime numbers of non-planarity! 🗺️",
+                tips: ["Euler: V-E+F=2 for connected planar graphs. F includes the outer infinite face!", "E > 3V-6 → NOT planar. E ≤ 3V-6 → MIGHT be planar (not guaranteed).", "K5 and K3,3 are the two 'forbidden minors' — every non-planar graph contains one (Kuratowski)."]
+            },
+            {
+                id: 21, title: "Graph Problems & Interview Prep", emoji: "🏆", dur: "20 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p>You've mastered graph theory — now let's synthesize everything into <strong>interview-ready problem-solving patterns</strong>! These are the most commonly asked graph problems in technical interviews at top companies.</p>
+      <h3>🎯 THE GRAPH PROBLEM PLAYBOOK</h3>
+      <p>When you see a graph problem, ask these questions in order:</p>
+      <ul>
+        <li>Is it directed or undirected? Weighted or unweighted?</li>
+        <li>Do I need shortest path? → BFS (unweighted) or Dijkstra (weighted)</li>
+        <li>Do I need to visit all nodes/edges? → DFS/BFS traversal</li>
+        <li>Is there a cycle? → DFS with recursion stack (directed) or Union-Find (undirected)</li>
+        <li>Connected components? → BFS/DFS + count runs</li>
+        <li>Ordering with dependencies? → Topological sort (DAG check first)</li>
+        <li>Minimum connection cost? → Kruskal's or Prim's MST</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 TOP INTERVIEW PATTERNS</span>
+        Number of Islands (BFS/DFS), Course Schedule (topological sort + cycle detection), Clone Graph (DFS + hashmap), Network Delay Time (Dijkstra), Pacific Atlantic Water Flow (multi-source BFS), Word Ladder (BFS), Alien Dictionary (topological sort)
+      </div>
+      <h3>📋 REPRESENTATION CHEATSHEET</h3>
+      <ul>
+        <li>Use <strong>adjacency list</strong> (dict) for most problems</li>
+        <li>Use <strong>adjacency matrix</strong> if E is close to V²</li>
+        <li>Use <strong>edge list</strong> for Kruskal's and Bellman-Ford</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 SPACE-TIME SUMMARY</span>
+        BFS/DFS: O(V+E) time, O(V) space. 
+        Dijkstra: O((V+E)logV). 
+        Bellman-Ford: O(VE). 
+        Floyd-Warshall: O(V³). 
+        Kruskal's: O(E logE). 
+        Prim's: O(E logV).
+      </div>
+    `,
+                code: `from collections import deque
+import heapq
+
+# ══ PATTERN 1: Number of Islands ══
+def num_islands(grid):
+    """Count connected components of '1's."""
+    if not grid: return 0
+    rows, cols = len(grid), len(grid[0])
+    count = 0
+    
+    def dfs(r, c):
+        if r<0 or r>=rows or c<0 or c>=cols or grid[r][c]!='1':
+            return
+        grid[r][c] = '#'  # Mark visited
+        for dr,dc in [(-1,0),(1,0),(0,-1),(0,1)]:
+            dfs(r+dr, c+dc)
+    
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == '1':
+                dfs(r, c)
+                count += 1
+    return count
+
+# ══ PATTERN 2: Course Schedule (Cycle in DAG) ══
+def can_finish(numCourses, prerequisites):
+    """Can we finish all courses? (No cycle in DAG)"""
+    graph = {i:[] for i in range(numCourses)}
+    for course, prereq in prerequisites:
+        graph[prereq].append(course)
+    
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color = [WHITE] * numCourses
+    
+    def has_cycle(v):
+        color[v] = GRAY
+        for nb in graph[v]:
+            if color[nb] == GRAY: return True
+            if color[nb] == WHITE and has_cycle(nb): return True
+        color[v] = BLACK
+        return False
+    
+    return not any(has_cycle(v) for v in range(numCourses) if color[v]==WHITE)
+
+# ══ PATTERN 3: Network Delay (Dijkstra) ══
+def network_delay_time(times, n, k):
+    """Min time for signal to reach all nodes from k."""
+    graph = {i:[] for i in range(1, n+1)}
+    for u,v,w in times: graph[u].append((v,w))
+    
+    dist = {i: float('inf') for i in range(1, n+1)}
+    dist[k] = 0
+    heap = [(0, k)]
+    
+    while heap:
+        d, v = heapq.heappop(heap)
+        if d > dist[v]: continue
+        for nb, w in graph[v]:
+            if d+w < dist[nb]:
+                dist[nb] = d+w
+                heapq.heappush(heap, (d+w, nb))
+    
+    max_dist = max(dist.values())
+    return max_dist if max_dist < float('inf') else -1
+
+# ── RUN ALL ──
+grid = [['1','1','0','0'],['1','1','0','0'],
+        ['0','0','1','0'],['0','0','0','1']]
+print(f"Islands: {num_islands(grid)}")  # 3
+
+prereqs = [[1,0],[2,1],[3,2]]
+print(f"Can finish courses: {can_finish(4, prereqs)}")  # True
+
+cyclic_prereqs = [[1,0],[0,1]]
+print(f"Circular prereqs: {can_finish(2, cyclic_prereqs)}")  # False
+
+times = [[2,1,1],[2,3,1],[3,4,1]]
+print(f"Network delay: {network_delay_time(times, 4, 2)}")  # 2`,
+                zenoHint: "Congratulations, you're now a Graph Theory Master! 🏆 The three patterns here — island counting, cycle detection, and Dijkstra — appear in 70% of graph interview questions! The island problem teaches multi-source BFS/DFS. Course schedule teaches DAG validation. Network delay is Dijkstra in disguise. Recognize the pattern first, then code the algorithm — that's the interview champion's mindset! ⚡",
+                tips: ["'Number of islands' = count connected components in a grid — classic BFS/DFS.", "Course schedule = cycle detection in a directed graph — always use 3-color DFS!", "For interviews: BFS=shortest unweighted path, Dijkstra=shortest weighted path. Never mix them!"]
+            },
+            {
+                id: 22, title: "Graph Theory Mini Project", emoji: "🚀", dur: "35 min", mod: "Module V — Advanced Topics", modNum: 5,
+                theory: `
+      <p>🎉 LEGENDARY STATUS ACHIEVED! You've conquered the Cosmic Realm of Graph Theory! Now forge everything into a complete <strong>Graph Analysis Toolkit</strong> — a real-world utility combining all major algorithms.</p>
+      <h3>🚀 THE PROJECT: COSMIC NETWORK ANALYZER</h3>
+      <p>Build a comprehensive graph analysis system that:</p>
+      <ul>
+        <li>Represents a network using adjacency list and matrix</li>
+        <li>Runs BFS and DFS traversals with visual path output</li>
+        <li>Finds shortest paths using Dijkstra's algorithm</li>
+        <li>Builds the MST using Kruskal's algorithm</li>
+        <li>Detects cycles and checks bipartiteness</li>
+        <li>Computes connected components with Union-Find</li>
+        <li>Performs topological sort on a dependency graph</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 WHAT YOU'VE MASTERED</span>Graph types, BFS, DFS, connected components, bipartite checking, topological sort, Dijkstra, Bellman-Ford, Floyd-Warshall, Kruskal's MST, Prim's MST, SCCs, max flow, cycle detection, graph coloring, Eulerian paths, planar graphs, and interview patterns!</div>
+      <h3>💎 NEXT STEPS</h3>
+      <ul>
+        <li><strong>Competitive Programming</strong>: LeetCode graph section, Codeforces graphs tag</li>
+        <li><strong>Research</strong>: spectral graph theory, random graphs, network science</li>
+        <li><strong>Libraries</strong>: NetworkX (Python), Boost.Graph (C++)</li>
+        <li><strong>Applications</strong>: build a real route finder, social network analyzer, or dependency resolver!</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 MASTER CHECKLIST</span>Can you code BFS/DFS from scratch in 5 minutes? Can you implement Dijkstra with heapq? Do you know when to use each MST algorithm? Can you detect cycles in directed and undirected graphs? If yes to all — you're interview-ready! 🌌</div>
+    `,
+                code: `import heapq
+from collections import deque, defaultdict
+
+# ═══════════════════════════════════════
+# COSMIC NETWORK ANALYZER
+# ═══════════════════════════════════════
+
+class CosmicGraph:
+    """Comprehensive graph analysis toolkit."""
+    
+    def __init__(self, vertices, edges, directed=False, weighted=True):
+        self.vertices = vertices
+        self.directed = directed
+        self.adj = {v: [] for v in vertices}
+        self.edges = edges
+        
+        for u, v, w in edges:
+            self.adj[u].append((v, w))
+            if not directed:
+                self.adj[v].append((u, w))
+    
+    # ── BFS ──
+    def bfs(self, start):
+        visited, order, dist = {start}, [start], {start: 0}
+        queue = deque([start])
+        while queue:
+            v = queue.popleft()
+            for nb, _ in self.adj[v]:
+                if nb not in visited:
+                    visited.add(nb); order.append(nb)
+                    dist[nb] = dist[v] + 1
+                    queue.append(nb)
+        return order, dist
+    
+    # ── DFS ──
+    def dfs(self, start, visited=None, order=None):
+        if visited is None: visited, order = set(), []
+        visited.add(start); order.append(start)
+        for nb, _ in self.adj[start]:
+            if nb not in visited:
+                self.dfs(nb, visited, order)
+        return order
+    
+    # ── DIJKSTRA ──
+    def dijkstra(self, start):
+        dist = {v: float('inf') for v in self.vertices}
+        dist[start] = 0
+        prev = {v: None for v in self.vertices}
+        heap = [(0, start)]
+        visited = set()
+        while heap:
+            d, v = heapq.heappop(heap)
+            if v in visited: continue
+            visited.add(v)
+            for nb, w in self.adj[v]:
+                if d + w < dist[nb]:
+                    dist[nb] = d + w; prev[nb] = v
+                    heapq.heappush(heap, (d+w, nb))
+        return dist, prev
+    
+    # ── KRUSKAL MST ──
+    def kruskal_mst(self):
+        parent = {v: v for v in self.vertices}
+        rank   = {v: 0 for v in self.vertices}
+        def find(x):
+            while parent[x]!=x: parent[x]=parent[parent[x]]; x=parent[x]
+            return x
+        def union(x,y):
+            rx,ry=find(x),find(y)
+            if rx==ry: return False
+            if rank[rx]<rank[ry]: rx,ry=ry,rx
+            parent[ry]=rx
+            if rank[rx]==rank[ry]: rank[rx]+=1
+            return True
+        mst=[]; cost=0
+        for u,v,w in sorted(self.edges, key=lambda e:e[2]):
+            if union(u,v): mst.append((u,v,w)); cost+=w
+        return mst, cost
+    
+    # ── CONNECTED COMPONENTS ──
+    def components(self):
+        visited = set(); comps = []
+        for v in self.vertices:
+            if v not in visited:
+                comp = self.dfs(v, visited, [])
+                comps.append(sorted(comp))
+        return comps
+    
+    # ── CYCLE CHECK ──
+    def has_cycle(self):
+        color = {v: 0 for v in self.vertices}
+        def dfs_color(v):
+            color[v] = 1
+            for nb, _ in self.adj[v]:
+                if color[nb] == 1: return True
+                if color[nb] == 0 and dfs_color(nb): return True
+            color[v] = 2; return False
+        return any(dfs_color(v) for v in self.vertices if color[v]==0)
+
+# ── BUILD THE COSMIC NETWORK ──
+vertices = ['Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Alpha']
+edges = [
+    ('Earth','Mars',4),('Earth','Jupiter',8),('Mars','Jupiter',11),
+    ('Mars','Saturn',8),('Jupiter','Saturn',7),('Jupiter','Uranus',1),
+    ('Saturn','Uranus',6),('Saturn','Neptune',2),('Uranus','Neptune',5),
+    ('Neptune','Alpha',3),('Saturn','Alpha',9)
+]
+
+G = CosmicGraph(vertices, edges, directed=False, weighted=True)
+
+print("=== COSMIC NETWORK ANALYSIS ===\n")
+order, dist = G.bfs('Earth')
+print(f"BFS from Earth: {order}")
+print(f"Hop distances: { {v:d for v,d in dist.items()} }\n")
+
+sp, prev = G.dijkstra('Earth')
+print("Shortest distances (weighted) from Earth:")
+for v, d in sorted(sp.items()): print(f"  Earth → {v}: {d}")
+
+mst, mst_cost = G.kruskal_mst()
+print(f"\nMST (Kruskal's) — cost {mst_cost}:")
+for u,v,w in mst: print(f"  {u}—{v}: {w}")
+
+print(f"\nConnected components: {len(G.components())}")
+print(f"Has cycle: {G.has_cycle()}")`,
+                zenoHint: "YOU ARE NOW A GRAPH THEORY LEGEND! 🌌👑 This toolkit combines every algorithm you've learned. The real magic? Once you have this foundation, you can tackle any graph problem — whether it's routing packets across the internet, finding communities in social networks, or scheduling jobs on a supercomputer. Graphs are EVERYWHERE. You now see the world differently. Go build something amazing! ⚡",
+                tips: ["NetworkX is Python's graph library — pip install networkx — for production graph work!", "LeetCode graph problems: start with 'Number of Islands', then work through all graph-tagged problems.", "You've mastered the algorithms — now practice until you can code them from memory in 10 minutes!"]
+            }
+        ];
+
+        // ════════════════════════════════════════════
+        // APP STATE
+        // ════════════════════════════════════════════
+        const TOTAL = LESSONS.length;
+        const FIRST_FREE = 3;
+        let currentLesson = 1;
+        let monacoEditor = null;
+
+        function init() {
+            const params = new URLSearchParams(window.location.search);
+            const n = parseInt(params.get('lesson') || '1', 10);
+            currentLesson = Math.max(1, Math.min(n, TOTAL));
+
+            const name = sessionStorage.getItem('hikari_name') || '?';
+            document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+            const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            document.getElementById('nav-xp').textContent = xp;
+
+            spawnParticles();
+            renderLesson(currentLesson);
+            renderSidebarList();
+            renderStats();
+            showZenoFloat(getZenoGreeting());
+            initMonaco();
+        }
+
+        function spawnParticles() {
+            const c = document.getElementById('hero-particles');
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'hero-particle';
+                p.style.cssText = `left:${Math.random() * 100}%;bottom:-10px;animation-duration:${5 + Math.random() * 7}s;animation-delay:${Math.random() * 6}s;opacity:${0.2 + Math.random() * 0.5};width:${2 + Math.random() * 3}px;height:${2 + Math.random() * 3}px;background:${Math.random() > 0.5 ? '#a78bfa' : '#4ecdc4'};`;
+                c.appendChild(p);
+            }
+        }
+
+        function renderLesson(n) {
+            const L = LESSONS[n - 1];
+            if (!L) return;
+
+            document.title = `Hikari — Graph Theory: ${L.title}`;
+            document.getElementById('nav-lesson-name').textContent = L.title;
+            document.getElementById('hero-lesson-num').textContent = `LESSON ${String(n).padStart(2, '0')}`;
+            document.getElementById('hero-title').textContent = L.title;
+            document.getElementById('hero-dur').textContent = L.dur;
+            document.getElementById('hero-mod').textContent = L.mod;
+
+            const done = getDone();
+            const pct = Math.round((done / TOTAL) * 100);
+            document.getElementById('prog-bar').style.width = pct + '%';
+            document.getElementById('prog-pct').textContent = pct + '%';
+
+            document.getElementById('theory-content').innerHTML = L.theory;
+
+            document.getElementById('zeno-resp').classList.remove('show');
+
+            const tip = L.tips[Math.floor(Math.random() * L.tips.length)];
+            document.getElementById('zeno-sidebar-tip').textContent = tip;
+
+            if (monacoEditor) {
+                monacoEditor.setValue(L.code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+
+            const isCompleted = n <= done;
+            const isLocked = n > FIRST_FREE && n > done + 1;
+            const btnComplete = document.getElementById('btn-complete');
+            const btnNext = document.getElementById('btn-next');
+
+            if (isCompleted) {
+                btnComplete.style.display = 'none';
+                btnNext.style.display = 'flex';
+            } else if (isLocked) {
+                btnComplete.disabled = true;
+                btnComplete.textContent = '🔒 COMPLETE PREV LESSON FIRST';
+                btnNext.style.display = 'none';
+            } else {
+                btnComplete.disabled = false;
+                btnComplete.textContent = '✅ COMPLETE & CONTINUE →';
+                btnComplete.style.display = 'block';
+                btnNext.style.display = 'none';
+            }
+
+            document.getElementById('btn-prev').style.display = n === 1 ? 'none' : 'flex';
+            window.history.replaceState(null, '', `?lesson=${n}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderSidebarList() {
+            const done = getDone();
+            const list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+            let lastMod = 0;
+
+            LESSONS.forEach((L, i) => {
+                const n = i + 1;
+                const isUnlocked = n <= FIRST_FREE || n <= done + 1;
+                const isCompleted = n <= done;
+                const isActive = n === currentLesson;
+
+                if (L.modNum !== lastMod) {
+                    lastMod = L.modNum;
+                    const div = document.createElement('div');
+                    div.className = 'mod-div';
+                    div.textContent = `MOD ${String(L.modNum).padStart(2, '0')}`;
+                    list.appendChild(div);
+                }
+
+                const item = document.createElement('a');
+                item.className = 'll-item' + (isCompleted ? ' completed' : '') + (isActive ? ' active' : '') + (!isUnlocked ? ' locked' : '');
+                item.href = isUnlocked ? `?lesson=${n}` : '#';
+                item.innerHTML = `
+      <div class="ll-num">${String(n).padStart(2, '0')}</div>
+      <div class="ll-info">
+        <div class="ll-name">${L.emoji} ${L.title}</div>
+        <div class="ll-dur">${L.dur}</div>
+      </div>
+      <span class="ll-status">${isCompleted ? '✅' : isActive ? '▶' : isUnlocked ? '○' : '🔒'}</span>
+    `;
+                if (isUnlocked) {
+                    item.addEventListener('click', e => {
+                        e.preventDefault();
+                        currentLesson = n;
+                        renderLesson(n);
+                        renderSidebarList();
+                        renderStats();
+                    });
+                }
+                list.appendChild(item);
+            });
+        }
+
+        function renderStats() {
+            const done = getDone();
+            const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            const L = LESSONS[currentLesson - 1];
+            document.getElementById('stat-done').textContent = `${done} / ${TOTAL}`;
+            document.getElementById('stat-xp').textContent = `${xp} XP`;
+            document.getElementById('stat-mod').textContent = L ? L.mod.split('—')[0].trim() : '';
+            document.getElementById('stat-pct').textContent = Math.round((done / TOTAL) * 100) + '%';
+        }
+
+        function completeLesson() {
+            const n = currentLesson;
+            const done = getDone();
+            if (n > done + 1 && n > FIRST_FREE) return;
+            if (n <= done) { goLesson(1); return; }
+
+            const newDone = Math.max(done, n);
+            sessionStorage.setItem('prog_graph', newDone);
+
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            xp += 50;
+            sessionStorage.setItem('hikari_xp', xp);
+            document.getElementById('nav-xp').textContent = xp;
+
+            showToast('⚡ +50 XP EARNED!');
+            if (n < TOTAL) setTimeout(() => showUnlock(), 800);
+
+            setTimeout(() => {
+                if (n < TOTAL) {
+                    currentLesson = n + 1;
+                    renderLesson(currentLesson);
+                    renderSidebarList();
+                    renderStats();
+                } else {
+                    showToast('🏆 GRAPH THEORY COMPLETE!');
+                    setTimeout(() => { window.location.href = '../courses.html'; }, 2000);
+                }
+            }, 500);
+        }
+
+        function goLesson(dir) {
+            const n = currentLesson + dir;
+            if (n < 1 || n > TOTAL) return;
+            currentLesson = n;
+            renderLesson(n);
+            renderSidebarList();
+            renderStats();
+        }
+
+        function getDone() {
+            return parseInt(sessionStorage.getItem('prog_graph') || '0');
+        }
+
+        // Monaco Editor
+        function initMonaco() {
+            require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+            require(['vs/editor/editor.main'], function () {
+                monacoEditor = monaco.editor.create(document.getElementById('monaco-editor'), {
+                    value: LESSONS[currentLesson - 1].code,
+                    language: 'python',
+                    theme: 'vs-dark',
+                    minimap: { enabled: false },
+                    fontSize: 13,
+                    lineNumbers: 'on',
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    fontFamily: "'Courier New', monospace",
+                    padding: { top: 12, bottom: 12 }
+                });
+            });
+        }
+
+        function runCode() {
+            const output = document.getElementById('output-text');
+            output.className = 'output-text';
+            try {
+                const simOutput = simulatePython(monacoEditor ? monacoEditor.getValue() : '');
+                output.textContent = simOutput;
+            } catch (e) {
+                output.className = 'output-text err';
+                output.textContent = `Error: ${e.message}`;
+            }
+        }
+
+        function simulatePython(code) {
+            const results = [];
+            code.split('\n').forEach(line => {
+                const t = line.trim();
+                if (t.startsWith('#')) return;
+                if (t.startsWith('print(')) {
+                    const c = t.slice(6, -1);
+                    if (c.startsWith('"') || c.startsWith("'")) results.push(c.slice(1, -1));
+                    else if (c.match(/^\d/)) { try { results.push(eval(c)); } catch (e) { } }
+                    else results.push('[Run in Python environment for full output]');
+                }
+            });
+            return results.length ? results.join('\n') : '✅ Code looks good! (Connect to Python backend for real execution)';
+        }
+
+        function resetCode() {
+            if (monacoEditor) {
+                monacoEditor.setValue(LESSONS[currentLesson - 1].code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+        }
+
+        // Zeno AI
+        const GEMINI_KEY = "YOUR_GEMINI_API_KEY_HERE";
+
+        async function askZeno() {
+            const resp = document.getElementById('zeno-resp');
+            const body = document.getElementById('zeno-resp-body');
+            resp.classList.add('show');
+            body.innerHTML = '<div class="zeno-typing"><span></span><span></span><span></span></div>';
+
+            const L = LESSONS[currentLesson - 1];
+            const prompt = `You are Zeno, the Archmage of Wisdom and AI tutor for Hikari platform. A student is studying "${L.title}" in Graph Theory course. Give a helpful, encouraging explanation (3-4 sentences), use simple language, add one RPG/cosmic metaphor. Context: ${L.zenoHint}`;
+
+            try {
+                let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+                xp += 5;
+                sessionStorage.setItem('hikari_xp', xp);
+                document.getElementById('nav-xp').textContent = xp;
+
+                if (GEMINI_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+                    await simulateTyping(body, L.zenoHint);
+                    return;
+                }
+
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { maxOutputTokens: 300, temperature: 0.7 }
+                    })
+                });
+                const data = await res.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || L.zenoHint;
+                await simulateTyping(body, text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>'));
+            } catch (e) {
+                await simulateTyping(body, L.zenoHint);
+            }
+        }
+
+        async function simulateTyping(el, text) {
+            el.innerHTML = '';
+            let i = 0;
+            return new Promise(resolve => {
+                const t = setInterval(() => {
+                    if (i >= text.length) { clearInterval(t); resolve(); return; }
+                    el.innerHTML += text[i++];
+                }, 12);
+            });
+        }
+
+        function getZenoGreeting() {
+            const name = sessionStorage.getItem('hikari_name') || 'Adventurer';
+            const msgs = [
+                `Welcome to the Cosmic Realm, ${name}! Every node is a star, every edge a beam of light! 🌌`,
+                `Graph Theory is the language of connections, ${name}. Once you see it, everything becomes a graph! 🕸️`,
+                `Read the theory, try the code, and summon me if you're stuck. I'm always here! 🧙`,
+                `From Euler's bridges to Dijkstra's roads — you're walking the path of giants! ⚡`
+            ];
+            return msgs[Math.floor(Math.random() * msgs.length)];
+        }
+
+        function showZenoFloat(msg) {
+            const f = document.getElementById('zeno-float');
+            const t = document.getElementById('zeno-float-text');
+            f.style.display = 'flex';
+            t.textContent = '';
+            let i = 0;
+            const iv = setInterval(() => {
+                if (i >= msg.length) { clearInterval(iv); return; }
+                t.textContent += msg[i++];
+            }, 22);
+            setTimeout(() => { f.style.display = 'none'; }, 9000);
+        }
+
+        function dismissFloat() {
+            document.getElementById('zeno-float').style.display = 'none';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('xp-toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function showUnlock() {
+            const b = document.getElementById('unlock-banner');
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

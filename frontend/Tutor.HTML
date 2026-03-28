@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hikari — Ask Zeno</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #f5c842;
+      --gold-dark: #c9a020;
+      --teal: #4ecdc4;
+      --teal-dark: #3ab5ac;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --red: #e74c3c;
+      --orange: #f39c12;
+      --bg: #0a0e18;
+      --card: #111827;
+      --card2: #161f30;
+      --text: #f0f4f8;
+      --muted: #8b95a9;
+      --border: rgba(255, 255, 255, 0.07);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      height: 62px;
+      background: rgba(8, 12, 22, 0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 32px;
+    }
+
+    .nav-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      margin-left: auto;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-left: 24px;
+    }
+
+    .xp-chip {
+      background: rgba(245, 200, 66, 0.15);
+      border: 1px solid rgba(245, 200, 66, 0.3);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .nav-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      border: 2px solid var(--purple);
+    }
+
+    /* MAIN LAYOUT */
+    .page-wrap {
+      margin-top: 62px;
+      display: flex;
+      height: calc(100vh - 62px);
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--teal);
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .subject-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subject-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .subject-tab:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .subject-tab.active {
+      background: rgba(167, 139, 250, 0.15);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .subject-tab .tab-emoji {
+      font-size: 16px;
+    }
+
+    .tab-xp {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .quick-chips-wrap {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(78, 205, 196, 0.08);
+      border: 1px solid rgba(78, 205, 196, 0.2);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .quick-chip:hover {
+      background: rgba(78, 205, 196, 0.18);
+      border-color: var(--teal);
+      transform: translateX(4px);
+    }
+
+    .chat-history {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+
+    .chat-history::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chat-history::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-history::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    .history-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .history-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .history-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+    }
+
+    .history-item p {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item span {
+      font-size: 10px;
+      color: rgba(139, 149, 169, 0.5);
+    }
+
+    /* CENTER — CHAT */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .zeno-avatar-sm {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .chat-header-info h2 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .chat-header-info p {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2ecc71;
+      display: inline-block;
+      margin-right: 6px;
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 780px;
+    }
+
+    .msg.user {
+      flex-direction: row-reverse;
+      margin-left: auto;
+    }
+
+    .msg-avatar {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      align-self: flex-end;
+    }
+
+    .msg-avatar.zeno {
+      background: linear-gradient(135deg, #4a1880, #7c3aed);
+      border: 2px solid var(--purple);
+    }
+
+    .msg-avatar.user-av {
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+      border: 2px solid var(--teal);
+      font-size: 12px;
+      font-weight: 900;
+      font-family: 'Nunito', sans-serif;
+      color: #fff;
+    }
+
+    .msg-bubble {
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.7;
+      max-width: 600px;
+    }
+
+    .msg.zeno-msg .msg-bubble {
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .msg.user .msg-bubble {
+      background: rgba(78, 205, 196, 0.12);
+      border: 1px solid rgba(78, 205, 196, 0.25);
+      border-bottom-right-radius: 4px;
+      color: var(--text);
+    }
+
+    .msg-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      margin-bottom: 6px;
+    }
+
+    .msg.zeno-msg .msg-label {
+      color: var(--purple);
+    }
+
+    .msg.user .msg-label {
+      color: var(--teal);
+      text-align: right;
+    }
+
+    .msg-bubble pre {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      margin-top: 10px;
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+    }
+
+    .msg-bubble code {
+      background: rgba(167, 139, 250, 0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+      color: var(--purple);
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      padding: 16px 18px;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--purple);
+      opacity: 0.6;
+      animation: typingBounce 1.2s ease infinite;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typingBounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.4;
+      }
+
+      50% {
+        transform: translateY(-6px);
+        opacity: 1;
+      }
+    }
+
+    .chat-input-area {
+      padding: 20px 28px;
+      border-top: 1px solid var(--border);
+      background: rgba(10, 14, 24, 0.8);
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .quick-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(245, 200, 66, 0.08);
+      border: 1px solid rgba(245, 200, 66, 0.2);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .quick-btn:hover {
+      background: rgba(245, 200, 66, 0.18);
+      border-color: var(--gold);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      resize: none;
+      min-height: 52px;
+      max-height: 120px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--purple);
+    }
+
+    .chat-input::placeholder {
+      color: var(--muted);
+    }
+
+    .send-btn {
+      background: var(--gold);
+      color: #111;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 0 var(--gold-dark);
+      white-space: nowrap;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--gold-dark);
+    }
+
+    .send-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 var(--gold-dark);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      width: 260px;
+      min-width: 260px;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .right-panel::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .right-panel::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    .panel-section {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    /* Zeno SVG large */
+    .zeno-display {
+      display: flex;
+      justify-content: center;
+      padding: 20px 0 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .stat-val.gold {
+      color: var(--gold);
+    }
+
+    .stat-val.purple {
+      color: var(--purple);
+    }
+
+    .stat-val.teal {
+      color: var(--teal);
+    }
+
+    .xp-bar-wrap {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      height: 8px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--purple), var(--gold));
+      transition: width 0.6s ease;
+    }
+
+    .topic-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 3px 3px 3px 0;
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      color: var(--purple);
+    }
+
+    .tip-card {
+      background: rgba(245, 200, 66, 0.06);
+      border: 1px solid rgba(245, 200, 66, 0.15);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .tip-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tip-text strong {
+      color: var(--gold);
+    }
+
+    /* Welcome card */
+    .welcome-msg {
+      text-align: center;
+      padding: 40px 20px;
+      max-width: 480px;
+      margin: auto;
+    }
+
+    .welcome-msg .big-emoji {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .welcome-msg h3 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: var(--gold);
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+
+    .welcome-msg p {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* XP Toast */
+    .xp-toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--gold);
+      color: #111;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 10px 24px;
+      border-radius: 24px;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 9999;
+      box-shadow: 0 4px 20px rgba(245, 200, 66, 0.5);
+      pointer-events: none;
+    }
+
+    .xp-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ZENO PIXEL SVG */
+    .zeno-pixel {
+      image-rendering: pixelated;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">☀️ Hikari</a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="courses.html">Courses</a>
+      <a href="Quiz.HTML">Quiz</a>
+      <a href="Tutor.HTML">AI Tutor</a>
+      <a href="leaderboard.html">Leaderboard</a>
+
+    </div>
+    <div class="nav-right">
+      <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+      <div class="nav-avatar" id="nav-avatar">?</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="page-wrap">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">SUBJECT</div>
+        <div class="subject-tabs">
+          <button class="subject-tab active" data-subject="python" onclick="setSubject(this,'python')">
+            <span class="tab-emoji">🐍</span> Python
+            <span class="tab-xp">LV3</span>
+          </button>
+          <button class="subject-tab" data-subject="dbms" onclick="setSubject(this,'dbms')">
+            <span class="tab-emoji">🗄️</span> DBMS
+            <span class="tab-xp">LV2</span>
+          </button>
+          <button class="subject-tab" data-subject="graph" onclick="setSubject(this,'graph')">
+            <span class="tab-emoji">🕸️</span> Graph Theory
+            <span class="tab-xp">LV1</span>
+          </button>
+          <button class="subject-tab" data-subject="iot" onclick="setSubject(this,'iot')">
+            <span class="tab-emoji">📡</span> IoT
+            <span class="tab-xp">LV1</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="quick-chips-wrap">
+        <div class="quick-label">QUICK ASK</div>
+        <div class="quick-chips">
+          <button class="quick-chip" onclick="sendQuick('Explain this concept in simple terms')">💡 Explain a
+            concept</button>
+          <button class="quick-chip" onclick="sendQuick('Give me a coding example')">💻 Show me an example</button>
+          <button class="quick-chip" onclick="sendQuick('Quiz me on this topic')">🎯 Quiz me!</button>
+          <button class="quick-chip" onclick="sendQuick('What are common mistakes to avoid?')">⚠️ Common
+            mistakes</button>
+          <button class="quick-chip" onclick="sendQuick('Give me a practice problem')">🏋️ Practice problem</button>
+        </div>
+      </div>
+
+      <div class="chat-history" style="padding:16px 20px;">
+        <div class="history-label">RECENT CHATS</div>
+        <div class="history-item">
+          <p>🐍 Python list comprehensions...</p>
+          <span>2 hours ago</span>
+        </div>
+        <div class="history-item">
+          <p>🗄️ What is normalization?</p>
+          <span>Yesterday</span>
+        </div>
+        <div class="history-item">
+          <p>🕸️ BFS vs DFS difference</p>
+          <span>3 days ago</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CHAT CENTER -->
+    <main class="chat-main">
+      <div class="chat-header">
+        <!-- Small Zeno SVG -->
+        <svg class="zeno-avatar-sm zeno-pixel" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+          <!-- hat -->
+          <rect x="10" y="2" width="24" height="4" fill="#6d28d9" />
+          <rect x="14" y="6" width="16" height="4" fill="#7c3aed" />
+          <rect x="18" y="4" width="4" height="2" fill="#f5c842" />
+          <!-- face -->
+          <rect x="14" y="10" width="16" height="14" fill="#f4c27d" />
+          <rect x="16" y="14" width="4" height="4" fill="#1a1a2e" />
+          <rect x="24" y="14" width="4" height="4" fill="#1a1a2e" />
+          <rect x="18" y="20" width="8" height="2" fill="#c0956c" />
+          <!-- beard -->
+          <rect x="14" y="24" width="16" height="6" fill="#e0e0e0" />
+          <!-- robe -->
+          <rect x="10" y="30" width="24" height="14" fill="#6d28d9" />
+          <!-- staff glow -->
+          <rect x="36" y="14" width="4" height="4" fill="#a78bfa" opacity="0.9" />
+        </svg>
+        <div class="chat-header-info">
+          <h2>🧙 ZENO — ARCHMAGE OF WISDOM</h2>
+          <p><span class="status-dot"></span>Online · <span id="current-subject-label">Python Mode</span></p>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <!-- Welcome shown initially -->
+        <div class="welcome-msg" id="welcome-card">
+          <div class="big-emoji">🧙</div>
+          <h3>GREETINGS,<br />ADVENTURER!</h3>
+          <p>I am Zeno, the Archmage of Wisdom. Ask me anything about Python, DBMS, Graph Theory, or IoT — and I shall
+            guide your quest to mastery!</p>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="quick-row">
+          <button class="quick-btn" onclick="sendQuick('Explain the basics')">⚡ Basics</button>
+          <button class="quick-btn" onclick="sendQuick('Give me a hint for my current lesson')">💡 Hint</button>
+          <button class="quick-btn" onclick="sendQuick('Show me a code example')">💻 Example</button>
+          <button class="quick-btn" onclick="sendQuick('Quiz me on this')">🎯 Quiz me</button>
+        </div>
+        <div class="input-row">
+          <textarea class="chat-input" id="chat-input"
+            placeholder="Ask Zeno anything... (Enter to send, Shift+Enter for new line)" rows="1"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">ASK ZENO →</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+      <!-- Zeno SVG -->
+      <div class="panel-section">
+        <div class="panel-label">YOUR GUIDE</div>
+        <div class="zeno-display">
+          <svg class="zeno-pixel" width="100" height="130" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg"
+            style="animation:zenoBob 2s ease-in-out infinite;">
+            <!-- Hat brim -->
+            <rect x="20" y="44" width="60" height="8" fill="#5b21b6" />
+            <!-- Hat cone -->
+            <rect x="30" y="4" width="40" height="44" fill="#6d28d9" />
+            <rect x="38" y="4" width="8" height="6" fill="#f5c842" />
+            <!-- Stars on hat -->
+            <rect x="36" y="16" width="4" height="4" fill="#f5c842" />
+            <rect x="56" y="24" width="4" height="4" fill="#a78bfa" />
+            <!-- Face -->
+            <rect x="28" y="52" width="44" height="32" fill="#f4c27d" />
+            <!-- Eyes -->
+            <rect x="34" y="60" width="10" height="10" fill="#1a1a2e" />
+            <rect x="36" y="62" width="4" height="4" fill="#fff" />
+            <rect x="56" y="60" width="10" height="10" fill="#1a1a2e" />
+            <rect x="58" y="62" width="4" height="4" fill="#fff" />
+            <!-- Smile -->
+            <rect x="40" y="76" width="20" height="4" fill="#c0956c" />
+            <rect x="38" y="78" width="4" height="4" fill="#c0956c" />
+            <rect x="58" y="78" width="4" height="4" fill="#c0956c" />
+            <!-- Beard -->
+            <rect x="28" y="84" width="44" height="14" fill="#e0e0e0" />
+            <rect x="32" y="98" width="8" height="6" fill="#e0e0e0" />
+            <rect x="44" y="98" width="12" height="8" fill="#e0e0e0" />
+            <rect x="60" y="98" width="8" height="6" fill="#e0e0e0" />
+            <!-- Robe body -->
+            <rect x="20" y="106" width="60" height="24" fill="#6d28d9" />
+            <rect x="16" y="110" width="12" height="20" fill="#6d28d9" />
+            <rect x="72" y="110" width="12" height="20" fill="#6d28d9" />
+            <!-- Robe details -->
+            <rect x="44" y="108" width="12" height="20" fill="#5b21b6" />
+            <!-- Staff -->
+            <rect x="76" y="60" width="6" height="66" fill="#92400e" />
+            <!-- Staff orb -->
+            <rect x="72" y="48" width="14" height="14" fill="#a78bfa"
+              style="animation:orbGlow 1.5s ease infinite alternate;" />
+            <rect x="74" y="50" width="10" height="10" fill="#c4b5fd" />
+            <!-- Hands -->
+            <rect x="14" y="112" width="8" height="8" fill="#f4c27d" />
+            <rect x="78" y="108" width="8" height="8" fill="#f4c27d" />
+          </svg>
+        </div>
+        <style>
+          @keyframes zenoBob {
+
+            0%,
+            100% {
+              transform: translateY(0);
+            }
+
+            50% {
+              transform: translateY(-6px);
+            }
+          }
+
+          @keyframes orbGlow {
+            0% {
+              filter: brightness(1);
+            }
+
+            100% {
+              filter: brightness(1.6) drop-shadow(0 0 8px #a78bfa);
+            }
+          }
+        </style>
+      </div>
+
+      <!-- Stats -->
+      <div class="panel-section">
+        <div class="panel-label">SESSION STATS</div>
+        <div class="stat-row">
+          <span class="stat-label">Questions Asked</span>
+          <span class="stat-val purple" id="questions-asked">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">XP Earned</span>
+          <span class="stat-val gold" id="session-xp">+0 XP</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Topics Covered</span>
+          <span class="stat-val teal" id="topics-count">0</span>
+        </div>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-fill" id="session-xp-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Topics -->
+      <div class="panel-section">
+        <div class="panel-label">TOPICS DISCUSSED</div>
+        <div id="topics-list">
+          <p style="font-size:11px;font-weight:600;color:var(--muted);">Start chatting to see topics here!</p>
+        </div>
+      </div>
+
+      <!-- Tip -->
+      <div class="panel-section">
+        <div class="panel-label">ZENO'S TIP</div>
+        <div class="tip-card">
+          <p class="tip-text" id="zeno-tip">
+            <strong>Pro Tip:</strong> Ask me to quiz you after learning a topic — it's the best way to lock in
+            knowledge! 🧙
+          </p>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- XP Toast -->
+  <div class="xp-toast" id="xp-toast">+5 XP EARNED!</div>
+
+  <script>
+    // ── CONFIG ──────────────────────────────────────────────
+    const API_URL = 'http://localhost:3000/api/ai/ask';
+
+    const ZENO_SYSTEM = `You are Zeno, the Archmage of Wisdom and AI tutor for Hikari — an RPG-themed learning platform for BCA students.
+You teach Python, DBMS, Graph Theory, and IoT.
+Rules:
+- Always be encouraging and warm
+- Use RPG/game metaphors occasionally (quests, XP, leveling up)
+- Keep explanations clear and structured
+- Use code blocks with triple backticks when showing code
+- End each response with a short motivational line (one sentence)
+- Use emojis sparingly — max 2-3 per message
+- Never be condescending
+- Keep responses concise but complete
+- Address the student as "Adventurer" occasionally`;
+
+    // ── STATE ────────────────────────────────────────────────
+    let currentSubject = 'python';
+    let conversationHistory = [];
+    let questionsAsked = 0;
+    let sessionXP = 0;
+    let topicsSet = new Set();
+    let isLoading = false;
+
+    const subjectLabels = {
+      python: 'Python Mode 🐍',
+      dbms: 'DBMS Mode 🗄️',
+      graph: 'Graph Theory Mode 🕸️',
+      iot: 'IoT Mode 📡'
+    };
+
+    const zenoTips = [
+      '<strong>Pro Tip:</strong> Ask me to quiz you after learning a topic — it\'s the best way to lock in knowledge! 🧙',
+      '<strong>Power Move:</strong> Ask "give me a real-world example" to understand abstract concepts faster!',
+      '<strong>Zeno\'s Wisdom:</strong> Struggling with code? Paste it here and ask "what\'s wrong with this?" — I\'ll debug with you!',
+      '<strong>XP Hack:</strong> Ask me to give you a practice problem, solve it, then show me your answer for feedback!',
+      '<strong>Quest Tip:</strong> Ask me to explain a concept 3 different ways until it truly clicks. Never settle for confusion!'
+    ];
+
+    // ── INIT ─────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      const name = sessionStorage.getItem('hikari_name') || 'A';
+      const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+      document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('nav-xp').textContent = xp;
+
+      // Load saved conversation
+      const saved = sessionStorage.getItem('zeno_history');
+      if (saved) {
+        conversationHistory = JSON.parse(saved);
+        renderSavedHistory();
+      }
+
+      // Rotate tips
+      let tipIdx = 0;
+      setInterval(() => {
+        tipIdx = (tipIdx + 1) % zenoTips.length;
+        document.getElementById('zeno-tip').innerHTML = zenoTips[tipIdx];
+      }, 8000);
+
+      // Enter key
+      document.getElementById('chat-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      // Auto resize textarea
+      const ta = document.getElementById('chat-input');
+      ta.addEventListener('input', () => {
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+      });
+    });
+
+    // ── SUBJECT ──────────────────────────────────────────────
+    function setSubject(btn, subject) {
+      document.querySelectorAll('.subject-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      currentSubject = subject;
+      document.getElementById('current-subject-label').textContent = subjectLabels[subject];
+    }
+
+    // ── SEND MESSAGE ─────────────────────────────────────────
+    function sendMessage() {
+      if (isLoading) return;
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      addUserMessage(text);
+      input.value = '';
+      input.style.height = 'auto';
+      showTyping();
+      callGemini(text);
+    }
+
+    function sendQuick(text) {
+      if (isLoading) return;
+      document.getElementById('chat-input').value = text;
+      sendMessage();
+    }
+
+    // ── RENDER USER MSG ──────────────────────────────────────
+    function addUserMessage(text) {
+      const name = sessionStorage.getItem('hikari_name') || '?';
+      const welcome = document.getElementById('welcome-card');
+      if (welcome) welcome.remove();
+
+      const msgs = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:flex-end;max-width:600px;">
+      <div class="msg-label">YOU</div>
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+    </div>
+    <div class="msg-avatar user-av">${name.charAt(0).toUpperCase()}</div>
+  `;
+      msgs.appendChild(div);
+      scrollToBottom();
+
+      conversationHistory.push({ role: 'user', text });
+    }
+
+    // ── RENDER ZENO MSG ──────────────────────────────────────
+    function addZenoMessage(text) {
+      const msgs = document.getElementById('chat-messages');
+      removeTyping();
+
+      const div = document.createElement('div');
+      div.className = 'msg zeno-msg';
+      const formatted = formatMessage(text);
+      div.innerHTML = `
+    <div class="msg-avatar zeno">🧙</div>
+    <div style="display:flex;flex-direction:column;max-width:600px;">
+      <div class="msg-label">🧙 ZENO</div>
+      <div class="msg-bubble" id="zeno-typing-${Date.now()}">${formatted}</div>
+    </div>
+  `;
+      msgs.appendChild(div);
+      scrollToBottom();
+
+      // Update stats
+      questionsAsked++;
+      sessionXP += 5;
+      document.getElementById('questions-asked').textContent = questionsAsked;
+      document.getElementById('session-xp').textContent = `+${sessionXP} XP`;
+      document.getElementById('session-xp-bar').style.width = Math.min(questionsAsked * 10, 100) + '%';
+
+      // Add topic
+      const topic = currentSubject.charAt(0).toUpperCase() + currentSubject.slice(1);
+      topicsSet.add(topic);
+      document.getElementById('topics-count').textContent = topicsSet.size;
+      renderTopics();
+
+      // Save to sessionStorage
+      conversationHistory.push({ role: 'zeno', text });
+      sessionStorage.setItem('zeno_history', JSON.stringify(conversationHistory.slice(-20)));
+
+      // Add XP to global
+      const curXP = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+      sessionStorage.setItem('hikari_xp', curXP + 5);
+      document.getElementById('nav-xp').textContent = curXP + 5;
+
+      showXPToast();
+    }
+
+    // ── AI BACKEND ───────────────────────────────────────────
+    async function callGemini(userText) {
+      isLoading = true;
+      document.getElementById('send-btn').disabled = true;
+
+      // Build a richer prompt with conversation history for context
+      const historyContext = conversationHistory.slice(-6)
+        .map(m => `${m.role === 'user' ? 'Student' : 'Zeno'}: ${m.text}`)
+        .join('\n');
+
+      const fullPrompt = `Current subject: ${subjectLabels[currentSubject]}
+
+Conversation history:
+${historyContext}
+
+Student: ${userText}`;
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            prompt: fullPrompt,
+            subject: currentSubject
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          // Not logged in — still answer but note session issue
+          addZenoMessage("⚡ It seems you're not logged in, Adventurer! Your question was heard but I cannot track your XP. Log in to save your progress! For now — what would you like to learn?");
+        } else if (data.reply) {
+          addZenoMessage(data.reply);
+        } else {
+          addZenoMessage("My magical circuits are overloaded, Adventurer! 🧙 Please try again in a moment. The Archmage's power is never truly gone!");
+        }
+      } catch (err) {
+        removeTyping();
+        addZenoMessage("⚡ The mystical connection faltered! Make sure the backend server is running on port 3000. Your quest for knowledge cannot be stopped — try again!");
+      }
+
+      isLoading = false;
+      document.getElementById('send-btn').disabled = false;
+    }
+
+    // ── TYPING INDICATOR ─────────────────────────────────────
+    function showTyping() {
+      const msgs = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'msg zeno-msg';
+      div.id = 'typing-indicator';
+      div.innerHTML = `
+    <div class="msg-avatar zeno">🧙</div>
+    <div class="msg-bubble" style="padding:14px 18px;">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  `;
+      msgs.appendChild(div);
+      scrollToBottom();
+    }
+
+    function removeTyping() {
+      const t = document.getElementById('typing-indicator');
+      if (t) t.remove();
+    }
+
+    // ── HELPERS ───────────────────────────────────────────────
+    function scrollToBottom() {
+      const msgs = document.getElementById('chat-messages');
+      setTimeout(() => msgs.scrollTop = msgs.scrollHeight, 50);
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatMessage(text) {
+      // Code blocks
+      text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+      // Inline code
+      text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Bold
+      text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      // Newlines
+      text = text.replace(/\n/g, '<br>');
+      return text;
+    }
+
+    function renderTopics() {
+      const el = document.getElementById('topics-list');
+      if (topicsSet.size === 0) {
+        el.innerHTML = '<p style="font-size:11px;font-weight:600;color:var(--muted);">Start chatting to see topics!</p>';
+        return;
+      }
+      el.innerHTML = [...topicsSet].map(t => `<span class="topic-pill">${t}</span>`).join('');
+    }
+
+    function renderSavedHistory() {
+      conversationHistory.forEach(msg => {
+        if (msg.role === 'user') {
+          addUserMessage(msg.text);
+        } else {
+          addZenoMessage(msg.text);
+        }
+      });
+    }
+
+    function showXPToast() {
+      const t = document.getElementById('xp-toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+  </script>
+</body>
+
+</html>

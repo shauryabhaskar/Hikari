@@ -1,0 +1,3535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikari — AI/ML Lesson</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <style>
+        :root {
+            --gold: #f5c842;
+            --gold-dark: #c9a020;
+            --teal: #4ecdc4;
+            --teal-dark: #3ab5ac;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --bg: #0a0e18;
+            --card: #111827;
+            --card2: #161f30;
+            --text: #f0f4f8;
+            --muted: #8b95a9;
+            --border: rgba(255, 255, 255, 0.07);
+            --accent: #f472b6;
+            --accent-dark: #db2777;
+            --accent-dim: rgba(244, 114, 182, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            opacity: 0;
+            animation: fadeIn .6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 62px;
+            background: rgba(8, 12, 22, .97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 16px;
+        }
+
+        .nav-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: var(--gold);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-sep {
+            color: var(--border);
+            font-size: 18px;
+        }
+
+        .nav-breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-breadcrumb a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav-breadcrumb a:hover {
+            color: var(--accent);
+        }
+
+        .nav-breadcrumb span {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .xp-chip {
+            background: rgba(245, 200, 66, .12);
+            border: 1px solid rgba(245, 200, 66, .3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        /* ── HERO ── */
+        .lesson-hero {
+            margin-top: 62px;
+            padding: 32px 48px 24px;
+            background: linear-gradient(135deg, #100015 0%, #1a0025 40%, #2d0045 70%, #100015 100%);
+            border-bottom: 1px solid rgba(244, 114, 182, .15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hero-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatP linear infinite;
+        }
+
+        @keyframes floatP {
+            0% {
+                transform: translateY(100%) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .6;
+            }
+
+            90% {
+                opacity: .3;
+            }
+
+            100% {
+                transform: translateY(-100px) translateX(15px);
+                opacity: 0;
+            }
+        }
+
+        /* Neural network node decorations */
+        .nn-node {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            animation: nodePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes nodePulse {
+
+            0%,
+            100% {
+                opacity: .1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .4;
+                transform: scale(1.15);
+                box-shadow: 0 0 12px var(--accent);
+            }
+        }
+
+        .nn-edge {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(244, 114, 182, .2), transparent);
+            transform-origin: left center;
+            animation: edgeFlow 2s ease-in-out infinite;
+        }
+
+        @keyframes edgeFlow {
+
+            0%,
+            100% {
+                opacity: .1;
+            }
+
+            50% {
+                opacity: .5;
+            }
+        }
+
+        .data-stream {
+            position: absolute;
+            width: 2px;
+            border-radius: 1px;
+            background: linear-gradient(to top, transparent, var(--accent), transparent);
+            animation: streamFlow 2s linear infinite;
+        }
+
+        @keyframes streamFlow {
+            0% {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: .8;
+            }
+
+            80% {
+                opacity: .6;
+            }
+
+            100% {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .subject-tag {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .lesson-number {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: rgba(244, 114, 182, .6);
+            margin-bottom: 6px;
+        }
+
+        .lesson-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 17px;
+            color: #fff;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .meta-badge {
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-badge.xp {
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .meta-badge.diff {
+            color: var(--accent);
+            background: rgba(244, 114, 182, .08);
+            border-color: rgba(244, 114, 182, .25);
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .prog-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .prog-outer {
+            flex: 1;
+            max-width: 320px;
+            height: 8px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-inner {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+            transition: width .8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prog-inner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .25), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .prog-pct {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--accent);
+        }
+
+        /* ── LAYOUT ── */
+        .lesson-layout {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 32px 48px 100px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media(max-width:920px) {
+            .lesson-layout {
+                grid-template-columns: 1fr;
+                padding: 20px 20px 80px;
+            }
+
+            .lesson-hero {
+                padding: 24px 20px 20px;
+            }
+        }
+
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ── CARDS ── */
+        .lcard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .lcard-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lcard-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            background: rgba(244, 114, 182, .1);
+            flex-shrink: 0;
+        }
+
+        .lcard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .lcard-body {
+            padding: 22px;
+        }
+
+        /* ── THEORY ── */
+        .theory p {
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.85;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .theory p:last-child {
+            margin-bottom: 0;
+        }
+
+        .theory strong {
+            color: var(--accent);
+            font-weight: 900;
+        }
+
+        .theory h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+            margin: 22px 0 10px;
+            line-height: 1.7;
+        }
+
+        .theory ul {
+            margin: 0 0 14px 20px;
+        }
+
+        .theory ul li {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.75;
+            margin-bottom: 5px;
+        }
+
+        .theory ul li::marker {
+            color: var(--accent);
+        }
+
+        .theory code {
+            background: rgba(244, 114, 182, .1);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--accent);
+        }
+
+        .tip-box {
+            background: rgba(244, 114, 182, .06);
+            border: 1px solid rgba(244, 114, 182, .18);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.75;
+            font-weight: 700;
+        }
+
+        .tip-box.warn {
+            background: rgba(231, 76, 60, .06);
+            border-color: rgba(231, 76, 60, .18);
+            border-left-color: var(--red);
+        }
+
+        .tip-box.info {
+            background: rgba(78, 205, 196, .06);
+            border-color: rgba(78, 205, 196, .18);
+            border-left-color: var(--teal);
+        }
+
+        .tip-box.gold {
+            background: rgba(245, 200, 66, .06);
+            border-color: rgba(245, 200, 66, .18);
+            border-left-color: var(--gold);
+        }
+
+        .tip-box.purple {
+            background: rgba(167, 139, 250, .06);
+            border-color: rgba(167, 139, 250, .18);
+            border-left-color: var(--purple);
+        }
+
+        .tip-box .tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--accent);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .tip-box.warn .tip-label {
+            color: var(--red);
+        }
+
+        .tip-box.info .tip-label {
+            color: var(--teal);
+        }
+
+        .tip-box.gold .tip-label {
+            color: var(--gold);
+        }
+
+        .tip-box.purple .tip-label {
+            color: var(--purple);
+        }
+
+        .theory table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 13px;
+        }
+
+        .theory th {
+            background: rgba(244, 114, 182, .1);
+            color: var(--accent);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 10px 14px;
+            text-align: left;
+            border: 1px solid rgba(244, 114, 182, .2);
+        }
+
+        .theory td {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .theory tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        /* ── EDITOR ── */
+        .editor-wrap {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(244, 114, 182, .2);
+        }
+
+        .editor-topbar {
+            background: #161b22;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .editor-lang {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--accent);
+        }
+
+        .editor-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-run {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-run:hover {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        #monaco-editor {
+            height: 260px;
+            width: 100%;
+        }
+
+        .editor-output {
+            background: #0d1117;
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            min-height: 56px;
+        }
+
+        .output-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .output-text {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #f9a8d4;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .output-text.err {
+            color: #f87171;
+        }
+
+        /* ── ASK ZENO ── */
+        .zeno-ask-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(244, 114, 182, .12), rgba(167, 139, 250, .08));
+            border: 1px solid rgba(244, 114, 182, .3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: .25s;
+            text-align: left;
+        }
+
+        .zeno-ask-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(244, 114, 182, .15);
+        }
+
+        .zeno-ask-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .zeno-ask-text strong {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .zeno-ask-text span {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .zeno-ask-arrow {
+            margin-left: auto;
+            color: var(--accent);
+            font-size: 18px;
+        }
+
+        .zeno-response {
+            display: none;
+            background: var(--card2);
+            border: 1px solid rgba(244, 114, 182, .2);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 12px;
+        }
+
+        .zeno-response.show {
+            display: block;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-resp-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .zeno-resp-head span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--accent);
+        }
+
+        .zeno-resp-body {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        .zeno-resp-body code {
+            background: rgba(244, 114, 182, .1);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--accent);
+        }
+
+        .zeno-typing {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .zeno-typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce .8s infinite;
+        }
+
+        .zeno-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .zeno-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* ── NAV BUTTONS ── */
+        .lesson-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-prev {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            transition: .25s;
+            border: 2px solid rgba(255, 255, 255, .15);
+            color: var(--muted);
+            background: transparent;
+        }
+
+        .btn-prev:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-complete {
+            flex: 1;
+            background: var(--gold);
+            color: #111;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 5px 0 var(--gold-dark);
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--gold-dark);
+        }
+
+        .btn-complete:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--gold-dark);
+        }
+
+        .btn-complete:disabled {
+            background: #555;
+            color: #888;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-next-only {
+            background: var(--accent);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            transition: .2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+        }
+
+        .btn-next-only:hover {
+            background: var(--accent-dark);
+            transform: translateY(-2px);
+        }
+
+        /* ── SIDEBAR ── */
+        .lesson-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 82px;
+        }
+
+        .scard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .scard-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .scard-body {
+            padding: 16px;
+        }
+
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .lesson-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lesson-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .ll-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+            text-decoration: none;
+        }
+
+        .ll-item:hover {
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .ll-item.active {
+            background: rgba(244, 114, 182, .08);
+            border: 1px solid rgba(244, 114, 182, .25);
+        }
+
+        .ll-item.completed .ll-num {
+            background: rgba(244, 114, 182, .15);
+            color: var(--accent);
+        }
+
+        .ll-item.locked {
+            opacity: .4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ll-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .ll-item.active .ll-num {
+            background: rgba(245, 200, 66, .15);
+            color: var(--gold);
+        }
+
+        .ll-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ll-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ll-item.active .ll-name {
+            color: var(--accent);
+        }
+
+        .ll-dur {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ll-status {
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .mod-div {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            padding: 8px 12px 4px;
+            letter-spacing: 2px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .stat-val.gold {
+            color: var(--gold);
+        }
+
+        .stat-val.pink {
+            color: var(--accent);
+        }
+
+        .zeno-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+        }
+
+        .zeno-tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        /* ── TOASTS ── */
+        .xp-toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: .4s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 8px 32px rgba(244, 114, 182, .4);
+        }
+
+        .xp-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .unlock-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            opacity: 0;
+            transition: .5s cubic-bezier(.34, 1.56, .64, 1);
+            white-space: nowrap;
+            font-weight: 900;
+        }
+
+        .unlock-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ── FLOATING ZENO ── */
+        .zeno-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .zeno-float-svg {
+            animation: zenoBob 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes zenoBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .zeno-float-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px 14px 14px 2px;
+            padding: 10px 14px;
+            max-width: 240px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+        }
+
+        .zeno-speaker {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: #0a0e18;
+            border-top: 1px solid var(--border);
+            padding: 24px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">☀️ Hikari</a>
+        <span class="nav-sep">›</span>
+        <div class="nav-breadcrumb">
+            <a href="courses.html">Courses</a><span>›</span>
+            <a href="aiml.html">AI / Machine Learning</a><span>›</span>
+            <span id="nav-lesson-name">Lesson</span>
+        </div>
+        <div class="nav-right">
+            <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+            <a href="profile.html" class="nav-avatar" id="nav-avatar">?</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="lesson-hero">
+        <div class="hero-particles" id="hero-particles"></div>
+        <!-- Neural network decorations -->
+        <div class="nn-node" style="width:10px;height:10px;left:5%;top:25%;animation-delay:0s;"></div>
+        <div class="nn-node"
+            style="width:14px;height:14px;left:12%;top:55%;animation-delay:.6s;background:rgba(167,139,250,.3);border-color:var(--purple);">
+        </div>
+        <div class="nn-node" style="width:8px;height:8px;left:20%;top:35%;animation-delay:1.2s;"></div>
+        <div class="nn-node" style="width:12px;height:12px;right:8%;top:30%;animation-delay:.4s;"></div>
+        <div class="nn-node"
+            style="width:16px;height:16px;right:18%;top:60%;animation-delay:1.8s;background:rgba(167,139,250,.3);border-color:var(--purple);">
+        </div>
+        <div class="nn-node" style="width:6px;height:6px;left:40%;top:15%;animation-delay:2.2s;"></div>
+        <div class="nn-edge" style="width:100px;left:6%;top:28%;transform:rotate(20deg);"></div>
+        <div class="nn-edge" style="width:140px;right:10%;top:35%;transform:rotate(-15deg);"></div>
+        <div class="nn-edge" style="width:80px;left:22%;top:38%;transform:rotate(8deg);"></div>
+        <div class="data-stream" style="height:60px;left:35%;top:0;animation-delay:0s;animation-duration:1.8s;"></div>
+        <div class="data-stream" style="height:40px;left:60%;top:20%;animation-delay:.7s;animation-duration:2.2s;">
+        </div>
+        <div class="data-stream" style="height:50px;right:25%;top:10%;animation-delay:1.4s;animation-duration:1.5s;">
+        </div>
+
+        <div class="hero-content">
+            <span class="subject-tag">🤖 AI / MACHINE LEARNING · THE FRONTIER</span>
+            <div class="lesson-number" id="hero-lesson-num">LESSON 01</div>
+            <div class="lesson-title" id="hero-title">Loading...</div>
+            <div class="lesson-meta">
+                <span class="meta-badge">⏱ <span id="hero-dur">–</span></span>
+                <span class="meta-badge xp">⚡ +50 XP</span>
+                <span class="meta-badge diff" id="hero-mod">Module I</span>
+            </div>
+            <div class="progress-row">
+                <span class="prog-label">PROGRESS</span>
+                <div class="prog-outer">
+                    <div class="prog-inner" id="prog-bar" style="width:0%"></div>
+                </div>
+                <span class="prog-pct" id="prog-pct">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="lesson-layout">
+        <div class="lesson-main">
+
+            <!-- THEORY -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">📖</div>
+                    <div class="lcard-title">LESSON CONTENT</div>
+                </div>
+                <div class="lcard-body">
+                    <div class="theory" id="theory-content">Loading...</div>
+                </div>
+            </div>
+
+            <!-- EDITOR -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">💻</div>
+                    <div class="lcard-title">TRY IT YOURSELF</div>
+                </div>
+                <div class="lcard-body" style="padding:0;">
+                    <div class="editor-wrap">
+                        <div class="editor-topbar">
+                            <span class="editor-lang">🤖 PYTHON · ML</span>
+                            <div class="editor-btns">
+                                <button class="btn-reset" onclick="resetCode()">↺ RESET</button>
+                                <button class="btn-run" onclick="runCode()">▶ RUN</button>
+                            </div>
+                        </div>
+                        <div id="monaco-editor"></div>
+                        <div class="editor-output">
+                            <div class="output-label">OUTPUT</div>
+                            <div class="output-text" id="output-text">// Click ▶ RUN to execute your code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASK ZENO -->
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">🧙</div>
+                    <div class="lcard-title">ASK ZENO FOR A HINT</div>
+                </div>
+                <div class="lcard-body">
+                    <button class="zeno-ask-btn" onclick="askZeno()">
+                        <span class="zeno-ask-icon">🔮</span>
+                        <div class="zeno-ask-text">
+                            <strong>SUMMON ZENO</strong>
+                            <span>Get an AI-powered explanation of this ML concept</span>
+                        </div>
+                        <span class="zeno-ask-arrow">›</span>
+                    </button>
+                    <div class="zeno-response" id="zeno-resp">
+                        <div class="zeno-resp-head"><span>🧙 ZENO SAYS</span></div>
+                        <div class="zeno-resp-body" id="zeno-resp-body">
+                            <div class="zeno-typing"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAVIGATION -->
+            <div class="lesson-nav">
+                <button class="btn-prev" id="btn-prev" onclick="goLesson(-1)">← PREV</button>
+                <button class="btn-complete" id="btn-complete" onclick="completeLesson()">✅ COMPLETE & CONTINUE
+                    →</button>
+                <button class="btn-next-only" id="btn-next" onclick="goLesson(1)" style="display:none;">NEXT →</button>
+            </div>
+
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="lesson-sidebar">
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📊 YOUR PROGRESS</div>
+                </div>
+                <div class="scard-body">
+                    <div class="stat-row"><span class="stat-label">Lessons Done</span><span class="stat-val pink"
+                            id="stat-done">0 / 15</span></div>
+                    <div class="stat-row"><span class="stat-label">XP Earned</span><span class="stat-val gold"
+                            id="stat-xp">0 XP</span></div>
+                    <div class="stat-row"><span class="stat-label">Module</span><span class="stat-val"
+                            id="stat-mod">Module I</span></div>
+                    <div class="stat-row"><span class="stat-label">Completion</span><span class="stat-val"
+                            id="stat-pct">0%</span></div>
+                </div>
+            </div>
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📋 ALL LESSONS</div>
+                </div>
+                <div class="scard-body" style="padding:8px;">
+                    <div class="lesson-list" id="lesson-list"></div>
+                </div>
+            </div>
+            <div class="scard">
+                <div class="scard-body">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                        <svg width="64" height="80" viewBox="0 0 64 80"
+                            style="image-rendering:pixelated;animation:zenoBob 2s ease-in-out infinite;">
+                            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+                            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+                            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+                            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+                            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+                            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+                            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+                            <rect x="46" y="40" width="4" height="4" fill="#f472b6" />
+                            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+                            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+                        </svg>
+                        <div class="zeno-bubble">
+                            <div class="zeno-tip-label">🧙 ZENO'S TIP</div>
+                            <span id="zeno-sidebar-tip">Loading tip...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING ZENO -->
+    <div class="zeno-float" id="zeno-float" style="display:none;">
+        <div class="zeno-float-bubble">
+            <div class="zeno-speaker">🧙 ZENO</div>
+            <span id="zeno-float-text"></span>
+        </div>
+        <svg width="56" height="70" viewBox="0 0 64 80" class="zeno-float-svg" onclick="dismissFloat()">
+            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+            <rect x="46" y="40" width="4" height="4" fill="#f472b6" />
+            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+        </svg>
+    </div>
+
+    <div class="xp-toast" id="xp-toast">⚡ +50 XP EARNED!</div>
+    <div class="unlock-banner" id="unlock-banner">🔓 NEW LESSON UNLOCKED!</div>
+
+    <footer>
+        <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--gold);">☀️ Hikari</span>
+        <div style="display:flex;gap:20px;">
+            <a href="#" style="font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;">About</a>
+            <a href="#" style="font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;">Privacy</a>
+            <a href="#" style="font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;">Terms</a>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:var(--muted);">Made with ❤️ in India</span>
+    </footer>
+
+    <script>
+        // ════════════════════════════════════════════════════════
+        // LESSON DATA — First 15 AI/ML Lessons
+        // ════════════════════════════════════════════════════════
+        const LESSONS = [
+
+            // ── MODULE I: ML FOUNDATIONS ─────────────────────────
+            {
+                id: 1, title: "What is Machine Learning?", emoji: "🧠", dur: "14 min",
+                mod: "Module I — ML Foundations", modNum: 1,
+                theory: `
+    <p>Welcome to <strong>The Frontier</strong> — where machines learn to think! <strong>Machine Learning (ML)</strong> is a subset of Artificial Intelligence that gives systems the ability to learn from data and improve from experience, without being explicitly programmed for every task.</p>
+    <h3>🔍 THE CORE IDEA</h3>
+    <p>Traditional programming: you write rules → computer follows them. Machine Learning: you give examples → computer discovers the rules itself:</p>
+    <ul>
+      <li><strong>Traditional</strong>: if email contains "free money" → spam (you write every rule)</li>
+      <li><strong>ML</strong>: show 10,000 labelled emails → model learns what spam looks like</li>
+    </ul>
+    <div class="tip-box"><span class="tip-label">🤖 ML DEFINITION</span>Arthur Samuel (1959): "Machine learning is the field of study that gives computers the ability to learn without being explicitly programmed." Tom Mitchell (1997): "A program learns from experience E with respect to task T if performance measure P improves with E."</div>
+    <h3>🗺️ THE AI FAMILY TREE</h3>
+    <ul>
+      <li><strong>Artificial Intelligence (AI)</strong> — broadest: any technique making machines "smart"</li>
+      <li><strong>Machine Learning (ML)</strong> — subset of AI: learns from data automatically</li>
+      <li><strong>Deep Learning (DL)</strong> — subset of ML: neural networks with many layers</li>
+      <li><strong>Generative AI</strong> — subset of DL: creates text, images, audio (GPT, DALL-E)</li>
+    </ul>
+    <h3>⚙️ HOW ML WORKS</h3>
+    <ul>
+      <li><strong>Data</strong> — the fuel: the more quality data, the better the model</li>
+      <li><strong>Features</strong> — inputs the model uses to make predictions</li>
+      <li><strong>Labels</strong> — the correct answers in training data (supervised learning)</li>
+      <li><strong>Model</strong> — the mathematical function learned from data</li>
+      <li><strong>Training</strong> — adjusting model parameters to minimize error</li>
+      <li><strong>Inference</strong> — using the trained model on new, unseen data</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 REAL ML APPLICATIONS</span>Gmail spam filter, Netflix recommendations, Google Translate, Instagram face recognition, Spotify Discover Weekly, Ola surge pricing, Paytm fraud detection, IRCTC seat demand forecasting — ALL use ML!</div>
+  `,
+                code: `# What is Machine Learning? — Intuition Demo
+import math, random
+
+print("🧠 MACHINE LEARNING INTUITION")
+print("="*45)
+
+# TRADITIONAL PROGRAMMING approach
+def is_spam_traditional(email):
+    """Rules written by a human programmer."""
+    spam_words = ["free money", "winner", "click here", "congratulations"]
+    return any(word in email.lower() for word in spam_words)
+
+# ML APPROACH — the model "learns" from examples
+class NaiveBayesSpam:
+    """Simplified ML model that learns from data."""
+    def __init__(self):
+        self.spam_words = {}
+        self.ham_words  = {}
+        self.spam_count = 0
+        self.ham_count  = 0
+
+    def train(self, emails):
+        """TRAINING PHASE: learn patterns from labelled data."""
+        for text, label in emails:
+            words = text.lower().split()
+            if label == "spam":
+                self.spam_count += 1
+                for w in words:
+                    self.spam_words[w] = self.spam_words.get(w, 0) + 1
+            else:
+                self.ham_count += 1
+                for w in words:
+                    self.ham_words[w] = self.ham_words.get(w, 0) + 1
+
+    def predict(self, email):
+        """INFERENCE PHASE: predict on new unseen email."""
+        words = email.lower().split()
+        spam_score = math.log(self.spam_count + 1)
+        ham_score  = math.log(self.ham_count + 1)
+        for w in words:
+            spam_score += math.log(self.spam_words.get(w, 0.5))
+            ham_score  += math.log(self.ham_words.get(w, 0.5))
+        return "spam" if spam_score > ham_score else "ham"
+
+# Training data — labelled examples
+training_data = [
+    ("Free money click here win now",         "spam"),
+    ("Congratulations you won a prize",       "spam"),
+    ("Get rich quick scheme free offer",      "spam"),
+    ("Hi Arjun are you free for lunch",       "ham"),
+    ("Meeting rescheduled to 3pm tomorrow",   "ham"),
+    ("Please review the attached report",     "ham"),
+    ("URGENT limited time free offer click",  "spam"),
+    ("Thanks for your help on the project",   "ham"),
+]
+
+model = NaiveBayesSpam()
+model.train(training_data)
+
+print("Training complete! Model learned from 8 emails.\\n")
+print("Traditional vs ML predictions:")
+test_emails = [
+    "Free prize click here immediately",
+    "Can we reschedule our meeting",
+    "Congratulations free money winner",
+    "Project deadline is next Monday",
+]
+for email in test_emails:
+    trad = is_spam_traditional(email)
+    ml   = model.predict(email)
+    print(f"  Email: '{email[:35]}...'")
+    print(f"    Traditional: {'SPAM' if trad else 'HAM ':4}  |  ML: {ml.upper()}")
+    print()
+
+print("Key insight: ML discovered its OWN rules from examples!")
+print("No human wrote 'if email contains free → spam'.")
+print("The model figured it out from the training data. ✨")
+`,
+                zenoHint: "ML is teaching machines by example, not by rules! The 'fit' of a model is how well it learns those examples. The danger: overfit to training data and fail on new data. Under-fit and miss the patterns entirely. The goldilocks zone between those two is where all great ML engineering lives! Every ML system you use — YouTube recommendations, Instagram feed, Spotify — is doing billions of these 'learn from examples' computations per second. 🧠",
+                tips: ["ML = learn from data, not from rules you write. The more quality data, the better.", "Features (inputs) and labels (correct answers) are the two most important concepts in ML.", "Training → Validation → Test split is how you know if your model truly generalised!"]
+            },
+
+            // ── MODULE I ──────────────────────────────────────────
+            {
+                id: 2, title: "Supervised vs Unsupervised", emoji: "🔀", dur: "16 min",
+                mod: "Module I — ML Foundations", modNum: 1,
+                theory: `
+    <p>ML algorithms are broadly categorized by <strong>how they learn</strong>. The three main paradigms — Supervised, Unsupervised, and Reinforcement Learning — each suit different problems.</p>
+    <h3>🏷️ SUPERVISED LEARNING</h3>
+    <p>Learns from <strong>labelled data</strong> — each training example has an input AND the correct output. The model learns to map inputs to outputs:</p>
+    <ul>
+      <li><strong>Classification</strong> — predict a CATEGORY. Email spam (yes/no), disease (benign/malignant), digit recognition (0-9)</li>
+      <li><strong>Regression</strong> — predict a NUMBER. House price, temperature, stock value, salary</li>
+    </ul>
+    <div class="tip-box gold"><span class="tip-label">🏷️ EXAMPLES</span>
+      Classification: Spam/Not Spam, Cat/Dog, Approve/Reject loan. 
+      Regression: House price = f(size, location, age). 
+      Both require labelled training data — expensive to obtain but gives precise learning signal!
+    </div>
+    <h3>🔍 UNSUPERVISED LEARNING</h3>
+    <p>Learns from <strong>unlabelled data</strong> — discovers hidden patterns and structure without being told what to look for:</p>
+    <ul>
+      <li><strong>Clustering</strong> — group similar things: customer segments, gene expression groups, news topic grouping</li>
+      <li><strong>Dimensionality Reduction</strong> — compress features while preserving information (PCA, t-SNE, autoencoders)</li>
+      <li><strong>Anomaly Detection</strong> — find outliers: fraud detection, system intrusion, defect detection</li>
+    </ul>
+    <h3>🎮 REINFORCEMENT LEARNING</h3>
+    <p>An agent learns by <strong>trial and error</strong> — takes actions in an environment, receives rewards or penalties, learns optimal strategy:</p>
+    <ul>
+      <li>AlphaGo, AlphaStar (StarCraft), OpenAI Five (Dota) — superhuman game play</li>
+      <li>Self-driving car route planning</li>
+      <li>Robotics — walking, manipulation</li>
+      <li>RLHF — Reinforcement Learning from Human Feedback (how ChatGPT is aligned!)</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 SEMI-SUPERVISED</span>Real-world data: often 1% labelled + 99% unlabelled. Semi-supervised learning uses both — label the most informative examples (active learning), then generalize to the unlabelled pool. Used in medical imaging, speech recognition!</div>
+  `,
+                code: `# Supervised vs Unsupervised Learning Demo
+import math, random
+
+print("🔀 LEARNING PARADIGMS DEMO")
+print("="*45)
+
+# ── SUPERVISED: Linear Regression ──
+print("\\n1. SUPERVISED — Linear Regression (predict salary):")
+# Training data: [years_experience, salary_lakhs]
+training = [(1,5),(2,7),(3,9),(4,11),(5,13),(6,15),(7,17),(8,20),(9,22),(10,25)]
+
+# Learn: y = m*x + b (gradient descent simplified)
+n = len(training)
+sum_x  = sum(x for x,y in training)
+sum_y  = sum(y for x,y in training)
+sum_xy = sum(x*y for x,y in training)
+sum_x2 = sum(x*x for x,y in training)
+m = (n*sum_xy - sum_x*sum_y) / (n*sum_x2 - sum_x**2)
+b = (sum_y - m*sum_x) / n
+
+print(f"  Learned formula: salary = {m:.2f} × years + {b:.2f}")
+for years in [3, 6, 11, 15]:
+    pred = m * years + b
+    print(f"  Predict({years} years exp): ₹{pred:.1f} LPA")
+
+# ── SUPERVISED: Classification ──
+print("\\n2. SUPERVISED — Classification (iris flowers):")
+# Features: [petal_length, petal_width] → class
+flowers = [
+    ([1.4,0.2],"setosa"),([1.3,0.2],"setosa"),([1.5,0.1],"setosa"),
+    ([4.7,1.4],"versicolor"),([4.5,1.5],"versicolor"),([4.9,1.5],"versicolor"),
+    ([6.0,2.5],"virginica"),([5.8,1.8],"virginica"),([6.3,1.8],"virginica"),
+]
+def classify_knn(test, data, k=3):
+    dists = sorted([(math.dist(test,f),lbl) for f,lbl in data])[:k]
+    votes = {}
+    for _, lbl in dists: votes[lbl] = votes.get(lbl,0)+1
+    return max(votes, key=votes.get)
+
+for test, true_lbl in [([1.4,0.3],"setosa"),([4.6,1.3],"versicolor"),([5.9,2.2],"virginica")]:
+    pred = classify_knn(test, flowers)
+    ok = "✅" if pred==true_lbl else "❌"
+    print(f"  {ok} True:{true_lbl:12} Pred:{pred}")
+
+# ── UNSUPERVISED: K-Means ──
+print("\\n3. UNSUPERVISED — K-Means Clustering (no labels!):")
+points = [(1,1),(1.5,2),(3,4),(5,7),(3.5,5),(4.5,5),(3.5,4.5),(0.5,1.5)]
+# Two initial centroids
+c1, c2 = [1.0,1.5], [4.5,5.5]
+for _ in range(10):
+    g1, g2 = [], []
+    for x,y in points:
+        (g1 if math.dist([x,y],c1)<math.dist([x,y],c2) else g2).append((x,y))
+    if g1: c1=[sum(p[0] for p in g1)/len(g1), sum(p[1] for p in g1)/len(g1)]
+    if g2: c2=[sum(p[0] for p in g2)/len(g2), sum(p[1] for p in g2)/len(g2)]
+print(f"  Cluster A centroid: ({c1[0]:.2f}, {c1[1]:.2f}) → {len(g1)} points")
+print(f"  Cluster B centroid: ({c2[0]:.2f}, {c2[1]:.2f}) → {len(g2)} points")
+print("  No labels used — model found structure on its own!")
+`,
+                zenoHint: "The supervised vs unsupervised distinction is the first architectural decision in any ML project! Supervised needs labels — expensive but powerful. Unsupervised finds hidden structure — but you don't know in advance what it will find. Reinforcement is the most fascinating: the agent has NO data, just an environment and a reward signal. It's how OpenAI's AlphaGo beat the world champion at Go — zero human game data, just self-play! 🔀",
+                tips: ["Supervised: labelled data → learn mapping. Unsupervised: unlabelled data → find structure.", "90% of real ML problems are supervised (classification or regression). Start there!", "Semi-supervised is the real world: label a small subset, generalize to millions of unlabelled examples."]
+            },
+
+            // ── MODULE I ──────────────────────────────────────────
+            {
+                id: 3, title: "The ML Pipeline", emoji: "🔧", dur: "18 min",
+                mod: "Module I — ML Foundations", modNum: 1,
+                theory: `
+    <p>Every ML project follows the same <strong>pipeline</strong> — a structured sequence of steps from raw data to deployed model. Understanding this pipeline is essential before writing a single line of ML code.</p>
+    <h3>🔧 THE 7-STAGE ML PIPELINE</h3>
+    <ul>
+      <li><strong>1. Problem Definition</strong> — What are you predicting? Regression or classification? What metric matters?</li>
+      <li><strong>2. Data Collection</strong> — Gather, scrape, survey, or buy data. No data = no ML.</li>
+      <li><strong>3. Exploratory Data Analysis (EDA)</strong> — Understand distributions, correlations, outliers, missing values</li>
+      <li><strong>4. Data Preprocessing</strong> — Clean, normalize, encode, handle nulls</li>
+      <li><strong>5. Feature Engineering</strong> — Create new features, select important ones, transform existing ones</li>
+      <li><strong>6. Model Training & Selection</strong> — Try algorithms, tune hyperparameters, cross-validate</li>
+      <li><strong>7. Evaluation & Deployment</strong> — Test on held-out data, deploy API, monitor in production</li>
+    </ul>
+    <div class="tip-box warn"><span class="tip-label">⚠️ THE 80/20 RULE</span>Data scientists spend 80% of time on stages 2-5 (data collection, cleaning, EDA, feature engineering) and only 20% on actual model training. "Garbage in, garbage out" — a clean, rich dataset beats a complex algorithm on dirty data every time!</div>
+    <h3>📊 TRAIN / VALIDATION / TEST SPLIT</h3>
+    <p>Always split your data into three parts before any modelling:</p>
+    <ul>
+      <li><strong>Train (70%)</strong> — model learns from this data</li>
+      <li><strong>Validation (15%)</strong> — tune hyperparameters; pick best model</li>
+      <li><strong>Test (15%)</strong> — NEVER look at this until final evaluation. Sacred holdout!</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 DATA LEAKAGE</span>Data leakage = accidentally letting test information influence training. The most common ML mistake! Example: scaling data BEFORE splitting — the scaler learns test set statistics and the model gets an unfair advantage. Always split FIRST, then preprocess!</div>
+    <h3>🔄 CROSS-VALIDATION</h3>
+    <p>K-fold cross-validation: split into K equal parts, train on K-1, validate on 1, rotate K times. Average all scores for a robust estimate. Standard is K=5 or K=10.</p>
+  `,
+                code: `# The Complete ML Pipeline Demo
+import math, random
+
+print("🔧 ML PIPELINE — END TO END")
+print("="*50)
+
+# ── STAGE 1: Raw Dataset (House Prices) ──
+random.seed(42)
+raw_data = []
+for i in range(60):
+    area      = random.randint(500, 2500)
+    bedrooms  = random.randint(1, 5)
+    age       = random.randint(0, 30)
+    price     = area * 4500 + bedrooms * 200000 - age * 15000 + random.gauss(0, 50000)
+    missing   = random.random() < 0.05  # 5% missing values
+    raw_data.append({"area":area,"bedrooms":bedrooms,"age":None if missing else age,"price":price})
+
+print(f"Stage 1 — Raw data: {len(raw_data)} samples, {sum(1 for r in raw_data if r['age'] is None)} missing values")
+
+# ── STAGE 2: Data Cleaning ──
+def impute_missing(data, field):
+    valid = [r[field] for r in data if r[field] is not None]
+    mean  = sum(valid)/len(valid)
+    for r in data:
+        if r[field] is None: r[field] = round(mean, 1)
+    return data
+
+data = impute_missing(raw_data, "age")
+print(f"Stage 2 — Cleaned: {sum(1 for r in data if r['age'] is None)} missing values remaining")
+
+# ── STAGE 3: EDA ──
+prices = [r["price"] for r in data]
+avg_p  = sum(prices)/len(prices)
+std_p  = math.sqrt(sum((p-avg_p)**2 for p in prices)/len(prices))
+print(f"Stage 3 — EDA: price mean=₹{avg_p/1e6:.2f}M std=₹{std_p/1e6:.2f}M")
+
+# ── STAGE 4: Feature Engineering ──
+for r in data:
+    r["price_per_sqft"] = r["price"] / r["area"]   # New feature!
+    r["area_norm"]      = (r["area"] - 500) / 2000  # Normalize 0-1
+    r["age_norm"]       = r["age"] / 30
+print(f"Stage 4 — Feature engineering: 2 new features added, 2 normalized")
+
+# ── STAGE 5: Train/Val/Test Split ──
+random.shuffle(data)
+n     = len(data)
+train = data[:int(n*.70)]
+val   = data[int(n*.70):int(n*.85)]
+test  = data[int(n*.85):]
+print(f"Stage 5 — Split: train={len(train)} val={len(val)} test={len(test)}")
+
+# ── STAGE 6: Model Training (Linear Regression) ──
+def fit_lr(dataset):
+    # Simple gradient descent
+    w = {"area_norm":0.0,"age_norm":0.0,"bedrooms":0.0}
+    b = avg_p; lr = 0.01
+    for _ in range(200):
+        for r in dataset:
+            pred = sum(w[k]*r[k] for k in w) + b
+            err  = pred - r["price"]
+            for k in w: w[k] -= lr * err * r[k] / 1e10
+            b -= lr * err / 1e10
+    return w, b
+
+w, b = fit_lr(train)
+print(f"Stage 6 — Model trained: weights={'+'.join(f'{v:.2f}*{k}' for k,v in w.items())[:60]}")
+
+# ── STAGE 7: Evaluation ──
+def rmse(dataset, w, b):
+    errors = [(sum(w[k]*r[k] for k in w)+b - r["price"])**2 for r in dataset]
+    return math.sqrt(sum(errors)/len(errors))
+
+train_rmse = rmse(train, w, b)
+val_rmse   = rmse(val, w, b)
+test_rmse  = rmse(test, w, b)
+print(f"Stage 7 — RMSE: train=₹{train_rmse/1000:.0f}K val=₹{val_rmse/1000:.0f}K test=₹{test_rmse/1000:.0f}K")
+print(f"\\nPipeline complete! ✅")
+`,
+                zenoHint: "The ML pipeline is the sacred ritual of every data scientist! The biggest secret: 80% of the work is data, not modelling. A messy dataset will crush even the most complex neural network, but clean features can make a simple linear model shine. Data leakage is the #1 silent killer — it makes your validation score look amazing while your production model fails. Always split before preprocessing! 🔧",
+                tips: ["80% time spent on data collection, cleaning, and feature engineering. Embrace it!", "Split data FIRST, then preprocess. Preprocessing before splitting = data leakage!", "Cross-validation: rotate your validation fold K times. Far more reliable than a single split."]
+            },
+
+            // ── MODULE I ──────────────────────────────────────────
+            {
+                id: 4, title: "Python for ML (numpy, pandas)", emoji: "🐍", dur: "22 min",
+                mod: "Module I — ML Foundations", modNum: 1,
+                theory: `
+    <p><strong>numpy</strong> and <strong>pandas</strong> are the two most essential Python libraries for ML. numpy provides fast numerical arrays; pandas provides labelled DataFrames for data manipulation. Mastering both is non-negotiable.</p>
+    <h3>🔢 NUMPY — NUMERICAL PYTHON</h3>
+    <p>numpy arrays (ndarrays) are the fundamental data structure for ML. They are:</p>
+    <ul>
+      <li><strong>Typed</strong> — all elements same dtype (float64, int32, etc.)</li>
+      <li><strong>Vectorized</strong> — operations apply to whole arrays without loops (10-100x faster)</li>
+      <li><strong>Broadcast</strong> — operations between different shapes work intelligently</li>
+      <li><strong>Memory-efficient</strong> — stored in contiguous C-level memory</li>
+    </ul>
+    <div class="tip-box"><span class="tip-label">⚡ VECTORIZATION SPEED</span>Python loop over 1M elements: ~100ms. NumPy vectorized operation: ~1ms. 100x speedup! This is why ML libraries are all built on numpy — training on millions of samples requires this kind of speed.</div>
+    <h3>📊 PANDAS — DATA ANALYSIS</h3>
+    <p>pandas DataFrames are tables with labelled rows and columns. The most common operations in any ML project:</p>
+    <ul>
+      <li><code>df.head()</code>, <code>df.info()</code>, <code>df.describe()</code> — quick EDA</li>
+      <li><code>df.isnull().sum()</code> — count missing values</li>
+      <li><code>df.fillna()</code>, <code>df.dropna()</code> — handle missing data</li>
+      <li><code>df['col'].value_counts()</code> — frequency of categories</li>
+      <li><code>df.groupby('col').mean()</code> — aggregation</li>
+      <li><code>pd.get_dummies(df, columns=['cat'])</code> — one-hot encode</li>
+      <li><code>df.corr()</code> — feature correlation matrix</li>
+    </ul>
+    <h3>📐 KEY numpy OPERATIONS FOR ML</h3>
+    <ul>
+      <li><strong>Dot product</strong>: <code>np.dot(A, B)</code> or <code>A @ B</code> — core of neural networks</li>
+      <li><strong>Random</strong>: <code>np.random.randn(m,n)</code> — weight initialization</li>
+      <li><strong>Reshape</strong>: <code>arr.reshape(m,n)</code> — batch manipulation</li>
+      <li><strong>Axis operations</strong>: <code>arr.sum(axis=0)</code> — along rows or columns</li>
+      <li><strong>Boolean indexing</strong>: <code>arr[arr>0]</code> — filtering</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 THE ML STACK</span>numpy → scipy → pandas → matplotlib → scikit-learn → PyTorch / TensorFlow. Each layer builds on the previous. Master numpy and pandas first; everything else clicks into place!</div>
+  `,
+                code: `# numpy & pandas for ML — Core Operations
+# (Simulated since these need actual libraries)
+
+print("🐍 numpy & pandas FOR ML")
+print("="*45)
+
+# ── numpy SIMULATION ──
+class Array:
+    """Simulating numpy array operations."""
+    def __init__(self, data):
+        if isinstance(data[0], list):
+            self.data = data
+            self.shape = (len(data), len(data[0]))
+            self.ndim = 2
+        else:
+            self.data = data
+            self.shape = (len(data),)
+            self.ndim = 1
+
+    def __add__(self, other):
+        if isinstance(other, (int,float)):
+            return Array([x+other for x in self.flat()])
+        return Array([a+b for a,b in zip(self.flat(), other.flat())])
+
+    def flat(self):
+        if self.ndim==1: return self.data
+        return [x for row in self.data for x in row]
+
+    def mean(self): v=self.flat(); return sum(v)/len(v)
+    def std(self):
+        m=self.mean(); v=self.flat()
+        return (sum((x-m)**2 for x in v)/len(v))**0.5
+    def max(self): return max(self.flat())
+    def min(self): return min(self.flat())
+    def dot(self, other):
+        # Matrix multiply (simplified 2D×1D)
+        return Array([sum(self.data[i][j]*other.data[j]
+                    for j in range(len(other.data)))
+                    for i in range(self.shape[0])])
+
+# ── NUMPY OPERATIONS ──
+print("\\n--- numpy Array Operations ---")
+X = Array([[2,3,5],[1,4,2],[7,1,3]])  # 3×3 matrix
+print(f"Shape: {X.shape}")
+print(f"Mean:  {X.mean():.2f}")
+print(f"Std:   {X.std():.2f}")
+print(f"Max:   {X.max()}, Min: {X.min()}")
+
+# Vectorized normalization (z-score)
+m, s = X.mean(), X.std()
+flat = X.flat()
+z_norm = [(v - m) / s for v in flat]
+print(f"Z-normalized first 3: {[round(z,2) for z in z_norm[:3]]}")
+
+# Dot product — core of all neural networks
+weights = Array([0.5, 0.3, 0.2])
+features = Array([3.0, 1.5, 2.0])
+dot = sum(w*f for w,f in zip(weights.data, features.data))
+print(f"\\nDot product (weights · features) = {dot:.2f}")
+
+# ── PANDAS SIMULATION ──
+print("\\n--- pandas DataFrame Operations ---")
+class DataFrame:
+    def __init__(self, data):
+        self.data = data  # list of dicts
+        self.columns = list(data[0].keys()) if data else []
+
+    def head(self, n=5):
+        print(f"  First {n} rows:")
+        for row in self.data[:n]:
+            print(f"    {row}")
+
+    def describe(self):
+        print("  Numeric stats:")
+        for col in self.columns:
+            vals = [r[col] for r in self.data if isinstance(r.get(col),(int,float))]
+            if vals:
+                mean = sum(vals)/len(vals)
+                std  = (sum((v-mean)**2 for v in vals)/len(vals))**.5
+                print(f"    {col:15} mean={mean:8.2f}  std={std:8.2f}  min={min(vals):.2f}  max={max(vals):.2f}")
+
+    def isnull_sum(self):
+        return {col: sum(1 for r in self.data if r.get(col) is None) for col in self.columns}
+
+    def groupby_mean(self, group_col, value_col):
+        groups = {}
+        for r in self.data:
+            k = r[group_col]
+            groups.setdefault(k,[]).append(r[value_col])
+        return {k: round(sum(v)/len(v),2) for k,v in groups.items()}
+
+import random; random.seed(0)
+df = DataFrame([
+    {"age":random.randint(22,45),"salary":random.randint(30000,120000),
+     "dept":random.choice(["CS","IT","ECE"]),"experience":random.randint(0,15)}
+    for _ in range(20)
+])
+
+df.head(3)
+df.describe()
+print(f"\\n  Null counts: {df.isnull_sum()}")
+print(f"  Avg salary by dept: {df.groupby_mean('dept','salary')}")
+`,
+                zenoHint: "numpy and pandas are your ML spell books! The vectorization insight is crucial: Python loops are slow because of type-checking overhead on each element. numpy stores data as raw C arrays and applies operations at C speed — 100x faster! In neural networks, every forward pass is a chain of matrix multiplications (np.dot). Every gradient update is vectorized subtraction. You cannot do serious ML without these tools! 🐍",
+                tips: ["np.dot(A,B) = A @ B = matrix multiplication. Core operation in every neural network!", "Always normalize features before training: (x - mean) / std. Makes gradient descent converge faster.", "df.corr() correlation matrix: find features most correlated with your target. Free feature selection!"]
+            },
+
+            // ── MODULE II: CORE ALGORITHMS ───────────────────────
+            {
+                id: 5, title: "Linear Regression", emoji: "📈", dur: "20 min",
+                mod: "Module II — Core Algorithms", modNum: 2,
+                theory: `
+    <p><strong>Linear Regression</strong> is the foundation of all ML. Deceptively simple yet incredibly powerful, it models the relationship between features and a continuous target as a straight line (or hyperplane in multiple dimensions).</p>
+    <h3>📐 THE MODEL</h3>
+    <p>For simple linear regression: <strong>ŷ = w₁x + b</strong>. For multiple features: <strong>ŷ = w₁x₁ + w₂x₂ + ... + wₙxₙ + b</strong>. In matrix form: <strong>ŷ = Xw + b</strong>. Where:</p>
+    <ul>
+      <li><strong>ŷ</strong> — predicted value (y-hat)</li>
+      <li><strong>w</strong> — weights (learned parameters), one per feature</li>
+      <li><strong>b</strong> — bias/intercept (learned)</li>
+      <li><strong>x</strong> — input features</li>
+    </ul>
+    <h3>📉 LOSS FUNCTION: MSE</h3>
+    <p><strong>Mean Squared Error (MSE)</strong> measures how wrong our predictions are. We want to MINIMIZE this:</p>
+    <p>MSE = (1/n) × Σ(yᵢ - ŷᵢ)² — squaring penalizes large errors more than small ones</p>
+    <div class="tip-box"><span class="tip-label">⚡ GRADIENT DESCENT</span>The optimization algorithm that minimizes MSE by iteratively updating weights in the direction of steepest descent. Learning rate α controls step size — too large = overshoot, too small = slow. SGD, Adam, RMSProp are all gradient descent variants!</div>
+    <h3>🎯 ASSUMPTIONS OF LINEAR REGRESSION</h3>
+    <ul>
+      <li><strong>Linearity</strong>: relationship between X and y is linear</li>
+      <li><strong>Independence</strong>: observations are independent</li>
+      <li><strong>Homoscedasticity</strong>: constant variance of errors</li>
+      <li><strong>Normality</strong>: errors are normally distributed</li>
+    </ul>
+    <h3>📊 EVALUATION METRICS</h3>
+    <ul>
+      <li><strong>MSE</strong>: Mean Squared Error — penalizes outliers (units²)</li>
+      <li><strong>RMSE</strong>: Root MSE — same units as target (interpretable)</li>
+      <li><strong>MAE</strong>: Mean Absolute Error — robust to outliers</li>
+      <li><strong>R²</strong>: Coefficient of determination — % variance explained (0-1, higher better)</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 ORDINARY LEAST SQUARES</span>Linear regression has an exact analytical solution: w = (XᵀX)⁻¹Xᵀy. No iterations needed! But matrix inversion is O(n³) — too slow for large datasets. Gradient descent scales much better for n>10,000 samples.</div>
+  `,
+                code: `# Linear Regression from Scratch
+import math, random
+
+random.seed(42)
+print("📈 LINEAR REGRESSION FROM SCRATCH")
+print("="*50)
+
+# Generate dataset: salary vs years experience
+def generate_data(n=50):
+    data = []
+    for _ in range(n):
+        x = random.uniform(0, 15)       # years experience
+        y = 3.5*x + 5 + random.gauss(0,2)  # salary in LPA + noise
+        data.append((x, y))
+    return data
+
+data  = generate_data(60)
+train = data[:45]; test = data[45:]
+
+# ── GRADIENT DESCENT ──
+def train_lr(data, lr=0.01, epochs=1000):
+    w, b = 0.0, 0.0
+    n = len(data)
+    history = []
+    for epoch in range(epochs):
+        # Forward pass
+        preds = [w*x + b for x,y in data]
+        # Compute MSE loss
+        mse = sum((p-y)**2 for p,(x,y) in zip(preds,data)) / n
+        # Compute gradients
+        dw = sum(-2*x*(y-p) for (x,y),p in zip(data,preds)) / n
+        db = sum(-2*(y-p)   for (x,y),p in zip(data,preds)) / n
+        # Update weights
+        w -= lr * dw
+        b -= lr * db
+        if epoch % 200 == 0: history.append((epoch, mse, w, b))
+    return w, b, history
+
+print("Training with Gradient Descent...")
+w, b, history = train_lr(train, lr=0.005, epochs=1000)
+print(f"Learned: salary = {w:.3f} × experience + {b:.3f}")
+
+print("\nTraining history:")
+for epoch, mse, wi, bi in history:
+    print(f"  Epoch {epoch:4d}: MSE={mse:.4f}  w={wi:.3f}  b={bi:.3f}")
+
+# ── EVALUATION METRICS ──
+def evaluate(data, w, b):
+    preds = [w*x+b for x,y in data]
+    actuals = [y for x,y in data]
+    n = len(data)
+    mse  = sum((p-a)**2 for p,a in zip(preds,actuals))/n
+    rmse = math.sqrt(mse)
+    mae  = sum(abs(p-a)  for p,a in zip(preds,actuals))/n
+    mean_y = sum(actuals)/n
+    ss_tot = sum((a-mean_y)**2 for a in actuals)
+    ss_res = sum((a-p)**2 for a,p in zip(actuals,preds))
+    r2 = 1 - ss_res/ss_tot if ss_tot>0 else 0
+    return {"MSE":mse,"RMSE":rmse,"MAE":mae,"R2":r2}
+
+train_metrics = evaluate(train, w, b)
+test_metrics  = evaluate(test,  w, b)
+
+print("\nMetrics:")
+print(f"{'Metric':<8} {'Train':>10} {'Test':>10}")
+for k in train_metrics:
+    print(f"  {k:<8} {train_metrics[k]:>10.4f} {test_metrics[k]:>10.4f}")
+
+# ── PREDICTIONS ──
+print("\nPredictions vs Actual (test set, first 5):")
+for i, (x,y) in enumerate(test[:5]):
+    pred = w*x+b
+    err  = abs(y-pred)
+    print(f"  Exp:{x:.1f}yr  Actual:₹{y:.2f}L  Pred:₹{pred:.2f}L  Err:₹{err:.2f}L")
+`,
+                zenoHint: "Linear regression is the 'Hello World' of ML — learn it deeply and everything else makes sense! The gradient descent insight: we compute how much the loss changes with respect to each weight (that's the gradient), then move weights in the OPPOSITE direction. Downhill on a loss surface. Repeat until we reach the valley (minimum). R² close to 1 means the model explains most of the variance. Near 0? The model is barely better than predicting the mean! 📈",
+                tips: ["MSE penalizes large errors quadratically. Use MAE when outliers should not dominate.", "R² = 0.8 means the model explains 80% of variance. Below 0.5 is usually poor.", "Feature scaling (normalize) before linear regression: gradient descent converges much faster!"]
+            },
+
+            // ── MODULE II ─────────────────────────────────────────
+            {
+                id: 6, title: "Logistic Regression", emoji: "📊", dur: "18 min",
+                mod: "Module II — Core Algorithms", modNum: 2,
+                theory: `
+    <p><strong>Logistic Regression</strong> is the go-to algorithm for binary classification, despite the name having "regression" in it. It predicts a <strong>probability</strong> between 0 and 1 using the sigmoid function.</p>
+    <h3>🔮 THE SIGMOID FUNCTION</h3>
+    <p>The sigmoid squashes any real number into [0,1], making it perfect for probability output:</p>
+    <p><strong>σ(z) = 1 / (1 + e⁻ᶻ)</strong> where z = w·x + b</p>
+    <ul>
+      <li>z → +∞: σ(z) → 1 (very confident it's positive class)</li>
+      <li>z = 0: σ(z) = 0.5 (decision boundary)</li>
+      <li>z → -∞: σ(z) → 0 (very confident it's negative class)</li>
+    </ul>
+    <div class="tip-box"><span class="tip-label">🎯 DECISION BOUNDARY</span>By default, predict class 1 if σ(z) > 0.5, else class 0. But you can adjust the threshold! If false negatives are costly (cancer screening), lower threshold to 0.3 to catch more positives. If false positives are costly (fraud alerts), raise to 0.7.</div>
+    <h3>📉 LOSS: BINARY CROSS-ENTROPY</h3>
+    <p>MSE doesn't work for classification. We use <strong>Binary Cross-Entropy (Log Loss)</strong>:</p>
+    <p>BCE = -(1/n) × Σ[yᵢ·log(ŷᵢ) + (1-yᵢ)·log(1-ŷᵢ)]</p>
+    <p>Punishes being confidently wrong very harshly (log goes to -∞ when wrong with 100% confidence).</p>
+    <h3>📊 CLASSIFICATION METRICS</h3>
+    <table>
+      <tr><th>Metric</th><th>Formula</th><th>When to use</th></tr>
+      <tr><td><strong>Accuracy</strong></td><td>(TP+TN)/(TP+TN+FP+FN)</td><td>Balanced classes</td></tr>
+      <tr><td><strong>Precision</strong></td><td>TP/(TP+FP)</td><td>Cost of false positives high</td></tr>
+      <tr><td><strong>Recall</strong></td><td>TP/(TP+FN)</td><td>Cost of false negatives high</td></tr>
+      <tr><td><strong>F1 Score</strong></td><td>2×(P×R)/(P+R)</td><td>Imbalanced classes</td></tr>
+      <tr><td><strong>AUC-ROC</strong></td><td>Area under ROC curve</td><td>Ranking quality, threshold-free</td></tr>
+    </table>
+    <div class="tip-box info"><span class="tip-label">💡 MULTI-CLASS</span>For more than 2 classes, use Softmax (outputs probabilities summing to 1 across all classes). Binary cross-entropy extends to categorical cross-entropy. One-vs-Rest: train K binary classifiers for K classes.</div>
+  `,
+                code: `# Logistic Regression from Scratch
+import math, random
+
+random.seed(42)
+print("📊 LOGISTIC REGRESSION FROM SCRATCH")
+print("="*50)
+
+def sigmoid(z): return 1/(1+math.exp(-max(-500,min(500,z))))
+def bce(y, yhat): yhat=max(1e-9,min(1-1e-9,yhat)); return -(y*math.log(yhat)+(1-y)*math.log(1-yhat))
+
+# Dataset: will a student pass? (study hours, prev score)
+random.seed(10)
+data = []
+for _ in range(80):
+    hours = random.uniform(0, 10)
+    score = random.uniform(30, 100)
+    prob  = sigmoid((hours-4)*0.6 + (score-60)*0.03)
+    label = 1 if random.random() < prob else 0
+    data.append(([hours, score], label))
+
+train, test = data[:60], data[60:]
+
+# ── TRAINING WITH GRADIENT DESCENT ──
+w = [0.0, 0.0]
+b = 0.0
+lr = 0.01
+
+for epoch in range(500):
+    dw = [0.0, 0.0]; db = 0.0; loss = 0.0
+    for x, y in train:
+        z    = sum(wi*xi for wi,xi in zip(w,x)) + b
+        yhat = sigmoid(z)
+        loss += bce(y, yhat)
+        err   = yhat - y
+        for i in range(len(w)): dw[i] += err*x[i]
+        db += err
+    n = len(train)
+    for i in range(len(w)): w[i] -= lr*dw[i]/n
+    b -= lr*db/n
+    if epoch % 100 == 0: print(f"  Epoch {epoch:3d}: Loss={loss/n:.4f}  w={[round(wi,3) for wi in w]}  b={b:.3f}")
+
+# ── EVALUATION ──
+def predict(x, w, b, thresh=0.5):
+    z = sum(wi*xi for wi,xi in zip(w,x)) + b
+    return sigmoid(z), int(sigmoid(z) >= thresh)
+
+TP=TN=FP=FN=0
+for x, y in test:
+    prob, pred = predict(x, w, b)
+    if y==1 and pred==1: TP+=1
+    elif y==0 and pred==0: TN+=1
+    elif y==0 and pred==1: FP+=1
+    else: FN+=1
+
+accuracy  = (TP+TN)/(TP+TN+FP+FN) if (TP+TN+FP+FN)>0 else 0
+precision = TP/(TP+FP) if (TP+FP)>0 else 0
+recall    = TP/(TP+FN) if (TP+FN)>0 else 0
+f1        = 2*precision*recall/(precision+recall) if (precision+recall)>0 else 0
+
+print(f"\nConfusion Matrix: TP={TP} TN={TN} FP={FP} FN={FN}")
+print(f"Accuracy:  {accuracy:.3f}")
+print(f"Precision: {precision:.3f}  (of predicted PASS, how many truly passed?)")
+print(f"Recall:    {recall:.3f}  (of actual PASS, how many did we catch?)")
+print(f"F1 Score:  {f1:.3f}")
+
+# ── PREDICTIONS ──
+print("\nSample predictions:")
+for (x,y) in test[:5]:
+    prob, pred = predict(x, w, b)
+    mark = "✅" if pred==y else "❌"
+    print(f"  {mark} Hours:{x[0]:.1f} Score:{x[1]:.0f} → Prob:{prob:.2f} Pred:{'PASS' if pred else 'FAIL'} True:{'PASS' if y else 'FAIL'}")
+`,
+                zenoHint: "Logistic regression is the gatekeeper algorithm! Despite its name, it classifies — the sigmoid converts a linear score into a probability. The decision threshold of 0.5 is not sacred: in cancer detection, lower it to 0.2 to catch more cases (higher recall), accepting more false alarms. The precision-recall tradeoff is one of the deepest concepts in ML — almost all real applications require you to choose where on this curve to operate. 📊",
+                tips: ["Sigmoid output IS a probability. Interpret it as confidence, not just a class label.", "Precision vs Recall: can't maximise both simultaneously. Choose based on your use case costs!", "F1 score is the harmonic mean of precision and recall — use it for imbalanced datasets."]
+            },
+
+            // ── MODULE II ─────────────────────────────────────────
+            {
+                id: 7, title: "Decision Trees", emoji: "🌳", dur: "20 min",
+                mod: "Module II — Core Algorithms", modNum: 2,
+                theory: `
+    <p><strong>Decision Trees</strong> are interpretable ML models that make predictions by asking a sequence of yes/no questions about features. They form the basis for Random Forests and Gradient Boosted Trees — two of the most powerful algorithms in production ML.</p>
+    <h3>🌳 HOW TREES WORK</h3>
+    <p>A tree splits data at each node by choosing the feature and threshold that best separates the classes. The splitting continues until a stopping criterion is met (max depth, min samples, or pure leaf):</p>
+    <ul>
+      <li><strong>Root node</strong> — the first split using the best feature</li>
+      <li><strong>Internal nodes</strong> — subsequent splits on features</li>
+      <li><strong>Leaf nodes</strong> — final prediction (majority class or mean value)</li>
+    </ul>
+    <h3>📐 SPLITTING CRITERIA</h3>
+    <ul>
+      <li><strong>Gini Impurity</strong> (classification): Gini = 1 - Σ(pᵢ²). Zero = perfectly pure node, 0.5 = maximally impure. sklearn default.</li>
+      <li><strong>Information Gain / Entropy</strong> (classification): Entropy = -Σ(pᵢ log₂ pᵢ). Choose split that maximizes information gain.</li>
+      <li><strong>Variance Reduction</strong> (regression): choose split that minimizes variance of targets in child nodes.</li>
+    </ul>
+    <div class="tip-box warn"><span class="tip-label">⚠️ OVERFITTING</span>An unconstrained tree will memorize ALL training data perfectly (100% training accuracy, terrible test accuracy). This is the classic overfitting case. Always constrain with max_depth, min_samples_leaf, or prune after training!</div>
+    <h3>🌲 RANDOM FORESTS</h3>
+    <p>Build N trees, each on a random bootstrap sample of data and random subset of features. Aggregate predictions (vote for classification, average for regression). This ensemble approach eliminates most of the overfitting problem:</p>
+    <div class="tip-box gold"><span class="tip-label">🏆 REAL-WORLD CHAMPION</span>Random Forest and Gradient Boosted Trees (XGBoost, LightGBM) win most Kaggle tabular data competitions. They require minimal preprocessing, handle mixed feature types, provide feature importance, and are resistant to outliers. Your go-to for structured/tabular data!</div>
+  `,
+                code: `# Decision Tree from Scratch
+import math, random
+from collections import Counter
+
+random.seed(42)
+print("🌳 DECISION TREE FROM SCRATCH")
+print("="*50)
+
+def gini(labels):
+    if not labels: return 0
+    counts = Counter(labels)
+    n = len(labels)
+    return 1 - sum((c/n)**2 for c in counts.values())
+
+def best_split(X, y):
+    best_gain = -1; best_feat = None; best_thresh = None
+    parent_gini = gini(y)
+    n_features = len(X[0])
+    for feat in range(n_features):
+        values = sorted(set(row[feat] for row in X))
+        for thresh in values[:-1]:
+            left_y  = [y[i] for i in range(len(X)) if X[i][feat] <= thresh]
+            right_y = [y[i] for i in range(len(X)) if X[i][feat] >  thresh]
+            if not left_y or not right_y: continue
+            n = len(y)
+            gain = parent_gini - (len(left_y)/n)*gini(left_y) - (len(right_y)/n)*gini(right_y)
+            if gain > best_gain:
+                best_gain, best_feat, best_thresh = gain, feat, thresh
+    return best_feat, best_thresh, best_gain
+
+class Node:
+    def __init__(self, feat=None, thresh=None, left=None, right=None, pred=None):
+        self.feat=feat; self.thresh=thresh; self.left=left; self.right=right; self.pred=pred
+    def is_leaf(self): return self.pred is not None
+
+def build_tree(X, y, depth=0, max_depth=4, min_samples=4):
+    if depth >= max_depth or len(y) < min_samples or len(set(y)) == 1:
+        return Node(pred=Counter(y).most_common(1)[0][0])
+    feat, thresh, gain = best_split(X, y)
+    if feat is None or gain < 1e-6:
+        return Node(pred=Counter(y).most_common(1)[0][0])
+    mask_l = [X[i][feat] <= thresh for i in range(len(X))]
+    Xl,yl = [X[i] for i,m in enumerate(mask_l) if m], [y[i] for i,m in enumerate(mask_l) if m]
+    Xr,yr = [X[i] for i,m in enumerate(mask_l) if not m],[y[i] for i,m in enumerate(mask_l) if not m]
+    return Node(feat,thresh,build_tree(Xl,yl,depth+1,max_depth,min_samples),
+                           build_tree(Xr,yr,depth+1,max_depth,min_samples))
+
+def predict_tree(node, x):
+    if node.is_leaf(): return node.pred
+    if x[node.feat] <= node.thresh: return predict_tree(node.left, x)
+    return predict_tree(node.right, x)
+
+# Dataset: classify Iris flowers (sepal_len, sepal_wid, petal_len, petal_wid)
+dataset = [
+    ([5.1,3.5,1.4,0.2],0),([4.9,3.0,1.4,0.2],0),([5.7,3.8,1.7,0.3],0),
+    ([5.0,3.3,1.4,0.2],0),([5.4,3.7,1.5,0.2],0),([4.6,3.1,1.5,0.2],0),
+    ([7.0,3.2,4.7,1.4],1),([6.4,3.2,4.5,1.5],1),([6.9,3.1,4.9,1.5],1),
+    ([5.5,2.3,4.0,1.3],1),([6.5,2.8,4.6,1.5],1),([6.3,3.3,4.7,1.6],1),
+    ([6.3,3.3,6.0,2.5],2),([5.8,2.7,5.1,1.9],2),([7.1,3.0,5.9,2.1],2),
+    ([6.3,2.9,5.6,1.8],2),([6.5,3.0,5.8,2.2],2),([7.6,3.0,6.6,2.1],2),
+]
+labels = {0:"setosa",1:"versicolor",2:"virginica"}
+feature_names = ["sepal_len","sepal_wid","petal_len","petal_wid"]
+
+random.shuffle(dataset)
+split = int(len(dataset)*0.75)
+Xtr=[d[0] for d in dataset[:split]]; ytr=[d[1] for d in dataset[:split]]
+Xte=[d[0] for d in dataset[split:]]; yte=[d[1] for d in dataset[split:]]
+
+tree = build_tree(Xtr, ytr, max_depth=4)
+
+train_acc = sum(predict_tree(tree,x)==y for x,y in zip(Xtr,ytr))/len(ytr)
+test_acc  = sum(predict_tree(tree,x)==y for x,y in zip(Xte,yte))/len(yte)
+print(f"Train accuracy: {train_acc:.2%}")
+print(f"Test  accuracy: {test_acc:.2%}")
+
+print("\nPredictions on test set:")
+for x,y in zip(Xte[:6],yte[:6]):
+    pred = predict_tree(tree,x)
+    ok = "✅" if pred==y else "❌"
+    print(f"  {ok} True:{labels[y]:11} Pred:{labels[pred]}")
+`,
+                zenoHint: "Decision Trees are the most interpretable complex model! You can literally follow the path from root to leaf and explain every prediction in plain English — 'petal length > 2.5 AND petal width > 1.8 → virginica'. That's why they're used in medical diagnosis and loan decisions where explainability matters. The catch: they overfit brutally without depth constraints. Random Forest fixes this by averaging hundreds of trees — the wisdom of the crowd eliminates individual tree quirks! 🌳",
+                tips: ["Max_depth is your overfitting dial. Small depth = underfit. Large depth = overfit. Tune it!", "Feature importance: how much each feature reduces impurity across all splits. Free insights!", "Random Forest: 100 trees, each on 63% of data (bootstrap). Aggregation reduces variance massively."]
+            },
+
+            // ── MODULE II ─────────────────────────────────────────
+            {
+                id: 8, title: "K-Nearest Neighbors", emoji: "📍", dur: "16 min",
+                mod: "Module II — Core Algorithms", modNum: 2,
+                theory: `
+    <p><strong>K-Nearest Neighbors (KNN)</strong> is the simplest ML algorithm — no training phase! To predict for a new point, find its K nearest neighbors in the training set and vote (classification) or average (regression).</p>
+    <h3>🔍 HOW KNN WORKS</h3>
+    <ul>
+      <li><strong>Training</strong>: just store all training data (lazy learner!)</li>
+      <li><strong>Prediction</strong>: compute distance from new point to all training points</li>
+      <li><strong>Select K nearest</strong> neighbors</li>
+      <li><strong>Majority vote</strong> (classification) or mean (regression)</li>
+    </ul>
+    <h3>📏 DISTANCE METRICS</h3>
+    <table>
+      <tr><th>Metric</th><th>Formula</th><th>Best For</th></tr>
+      <tr><td><strong>Euclidean</strong></td><td>√Σ(xᵢ-yᵢ)²</td><td>Continuous features, equal scale</td></tr>
+      <tr><td><strong>Manhattan</strong></td><td>Σ|xᵢ-yᵢ|</td><td>Grid-like data, robust to outliers</td></tr>
+      <tr><td><strong>Cosine</strong></td><td>1 - (x·y)/(|x||y|)</td><td>Text, high-dimensional sparse data</td></tr>
+      <tr><td><strong>Hamming</strong></td><td>fraction of differing bits</td><td>Categorical/binary features</td></tr>
+    </table>
+    <div class="tip-box warn"><span class="tip-label">⚠️ CURSE OF DIMENSIONALITY</span>As dimensions increase, all points become equidistant! With 100 features, "nearest neighbor" is almost meaningless — distances converge. KNN works well for low-dimensional data (< 20 features). For high dimensions, use dimensionality reduction first (PCA).</div>
+    <h3>🎯 CHOOSING K</h3>
+    <ul>
+      <li><strong>K=1</strong>: very sensitive to noise (overfitting)</li>
+      <li><strong>K=N</strong>: always predicts majority class (underfitting)</li>
+      <li><strong>Best K</strong>: use cross-validation. Often odd K to avoid ties. sqrt(N) is a common starting point.</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 KNN STRENGTHS & WEAKNESSES</span>Strengths: no training, simple, naturally multi-class, adapts to new data instantly (just add points). Weaknesses: slow prediction O(nd), large memory, sensitive to irrelevant features and scale. Always normalize before KNN!</div>
+  `,
+                code: `# K-Nearest Neighbors from Scratch
+import math, random
+from collections import Counter
+
+random.seed(42)
+print("📍 K-NEAREST NEIGHBORS FROM SCRATCH")
+print("="*50)
+
+def euclidean(a, b): return math.sqrt(sum((x-y)**2 for x,y in zip(a,b)))
+def manhattan(a, b):  return sum(abs(x-y) for x,y in zip(a,b))
+
+def knn_predict(X_train, y_train, x_test, k=3, dist_fn=euclidean):
+    dists = [(dist_fn(x_test, xt), yt) for xt,yt in zip(X_train,y_train)]
+    dists.sort(key=lambda d: d[0])
+    k_nearest = [lbl for _,lbl in dists[:k]]
+    return Counter(k_nearest).most_common(1)[0][0]
+
+def knn_predict_proba(X_train, y_train, x_test, k=5, dist_fn=euclidean):
+    dists = [(dist_fn(x_test, xt), yt) for xt,yt in zip(X_train,y_train)]
+    dists.sort(key=lambda d: d[0])
+    k_nearest = [lbl for _,lbl in dists[:k]]
+    counts = Counter(k_nearest)
+    total  = sum(counts.values())
+    return {cls: cnt/total for cls,cnt in counts.items()}
+
+# Dataset: 2D classification (3 classes)
+def make_blobs(n=60, centers=[(2,2),(6,6),(2,7)]):
+    X, y = [], []
+    per = n//len(centers)
+    for label, (cx,cy) in enumerate(centers):
+        for _ in range(per):
+            X.append([cx+random.gauss(0,.9), cy+random.gauss(0,.9)])
+            y.append(label)
+    return X, y
+
+X, y = make_blobs(90)
+# Normalize features
+mx = max(p[0] for p in X); my = max(p[1] for p in X)
+X = [[p[0]/mx, p[1]/my] for p in X]
+
+# Split
+split = int(len(X)*.75)
+Xtr,ytr = X[:split], y[:split]
+Xte,yte = X[split:], y[split:]
+
+class_names = {0:"Class A", 1:"Class B", 2:"Class C"}
+
+# ── K SENSITIVITY ANALYSIS ──
+print("K sensitivity (test accuracy):")
+for k in [1, 3, 5, 7, 11, 15]:
+    correct = sum(knn_predict(Xtr,ytr,xt,k)==yt for xt,yt in zip(Xte,yte))
+    acc = correct/len(yte)
+    bar = "█"*int(acc*20)+"░"*(20-int(acc*20))
+    print(f"  K={k:2d}  [{bar}] {acc:.2%}")
+
+# ── DISTANCE METRIC COMPARISON ──
+print("\nDistance metric comparison (K=5):")
+for name, fn in [("Euclidean",euclidean),("Manhattan",manhattan)]:
+    acc = sum(knn_predict(Xtr,ytr,xt,5,fn)==yt for xt,yt in zip(Xte,yte))/len(yte)
+    print(f"  {name:12}: {acc:.2%}")
+
+# ── PROBABILITY OUTPUT ──
+k = 5
+print(f"\nProbability predictions (K={k}):")
+for xt, yt in zip(Xte[:5], yte[:5]):
+    pred  = knn_predict(Xtr, ytr, xt, k)
+    proba = knn_predict_proba(Xtr, ytr, xt, k)
+    ok    = "✅" if pred==yt else "❌"
+    proba_str = " ".join(f"{class_names[c]}:{p:.0%}" for c,p in sorted(proba.items()))
+    print(f"  {ok} True:{class_names[yt]:8}  Pred:{class_names[pred]:8}  [{proba_str}]")
+`,
+                zenoHint: "KNN is beautiful in its simplicity — the prediction IS the lookup! No training means it adapts perfectly to any distribution. The dark side: prediction time grows with dataset size O(n×d). For 1 million training points and 10,000 features, each prediction compares 1 billion pairs — too slow. KD-trees and Ball-trees speed this up with approximate nearest neighbors. Always normalize before KNN — a feature in kilometres and one in grams will be completely dominated by the larger-scale feature! 📍",
+                tips: ["Always normalize before KNN — scale differences destroy distance meaningfulness!", "K=1 overfits badly. K=√N is a good starting point. Always cross-validate!", "KNN prediction is O(n×d) — too slow for large datasets. Use Faiss or Annoy for approximate KNN."]
+            },
+
+            // ── MODULE II ─────────────────────────────────────────
+            {
+                id: 9, title: "Support Vector Machines", emoji: "🏹", dur: "22 min",
+                mod: "Module II — Core Algorithms", modNum: 2,
+                theory: `
+    <p><strong>Support Vector Machines (SVM)</strong> find the optimal hyperplane that maximizes the margin between classes. Elegant, mathematically rigorous, and powerful — especially for high-dimensional data like text classification.</p>
+    <h3>🏹 THE CORE IDEA: MAXIMUM MARGIN</h3>
+    <p>For binary classification, infinitely many hyperplanes can separate two classes. SVM finds the one that <strong>maximizes the margin</strong> — the distance between the hyperplane and the nearest training points (support vectors):</p>
+    <ul>
+      <li><strong>Margin</strong> = 2/||w|| — we want to maximize this (minimize ||w||)</li>
+      <li><strong>Support Vectors</strong> — the training points closest to the boundary; they define the hyperplane</li>
+      <li><strong>Hard Margin SVM</strong> — no misclassification allowed (only works for linearly separable data)</li>
+      <li><strong>Soft Margin SVM</strong> — allows some misclassification via slack variables (real-world use)</li>
+    </ul>
+    <div class="tip-box"><span class="tip-label">🎯 REGULARIZATION PARAMETER C</span>C balances margin width vs misclassification penalty. Small C = wide margin, more misclassification (underfit). Large C = narrow margin, fewer errors (overfit). Tune C with cross-validation!</div>
+    <h3>🔮 THE KERNEL TRICK</h3>
+    <p>For non-linearly separable data, SVMs use kernel functions to implicitly map data to higher dimensions where it IS linearly separable — without explicitly computing the transformation:</p>
+    <ul>
+      <li><strong>Linear kernel</strong> — K(x,y) = x·y. Use for text, high-dimensional sparse data.</li>
+      <li><strong>RBF (Gaussian) kernel</strong> — K(x,y) = exp(-γ||x-y||²). Most versatile, use as default.</li>
+      <li><strong>Polynomial kernel</strong> — K(x,y) = (x·y + c)ᵈ. Useful for image data.</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 WHEN TO USE SVM</span>SVM excels at: text classification (high-dim, sparse), image recognition (with RBF kernel), bioinformatics (gene classification with small datasets). Weaknesses: slow training O(n² to n³), no probability output by default, hard to tune γ and C.</div>
+    <h3>📊 SVM vs LOGISTIC REGRESSION</h3>
+    <ul>
+      <li><strong>Both</strong>: linear boundary, regularization, binary classification</li>
+      <li><strong>SVM</strong>: focuses on margin (geometric), better for high-dim sparse, kernel trick available</li>
+      <li><strong>LR</strong>: probabilistic output, faster training, better calibrated probabilities</li>
+    </ul>
+  `,
+                code: `# SVM — Linear Classifier with Maximum Margin
+import math, random
+
+random.seed(42)
+print("🏹 SUPPORT VECTOR MACHINE")
+print("="*50)
+
+# Linear SVM using SGD (simplified hinge loss optimization)
+class LinearSVM:
+    def __init__(self, C=1.0, lr=0.001, epochs=1000):
+        self.C=C; self.lr=lr; self.epochs=epochs
+        self.w=None; self.b=0.0
+
+    def fit(self, X, y):
+        n_samples, n_features = len(X), len(X[0])
+        self.w = [0.0] * n_features
+        # SGD with hinge loss
+        for epoch in range(self.epochs):
+            for i in range(n_samples):
+                yi = 1 if y[i]==1 else -1
+                dot = sum(self.w[j]*X[i][j] for j in range(n_features)) + self.b
+                if yi * dot < 1:  # Within margin or misclassified
+                    for j in range(n_features):
+                        self.w[j] = (1-self.lr)*self.w[j] + self.lr*self.C*yi*X[i][j]
+                    self.b += self.lr * self.C * yi
+                else:              # Correctly classified and outside margin
+                    for j in range(n_features):
+                        self.w[j] = (1-self.lr)*self.w[j]
+
+    def decision_function(self, x):
+        return sum(self.w[j]*x[j] for j in range(len(self.w))) + self.b
+
+    def predict(self, X):
+        return [1 if self.decision_function(x)>=0 else 0 for x in X]
+
+    def predict_proba_approx(self, X):
+        # Platt scaling approximation
+        scores = [self.decision_function(x) for x in X]
+        return [1/(1+math.exp(-s)) for s in scores]
+
+    def margin_width(self):
+        norm = math.sqrt(sum(wi**2 for wi in self.w))
+        return 2/norm if norm > 0 else 0
+
+# Generate linearly separable dataset
+def make_data(n=100):
+    X, y = [], []
+    for _ in range(n//2):
+        X.append([random.gauss(2, 0.8), random.gauss(2, 0.8)]); y.append(1)
+        X.append([random.gauss(6, 0.8), random.gauss(6, 0.8)]); y.append(0)
+    return X, y
+
+X, y = make_data(120)
+# Normalize
+for j in range(len(X[0])):
+    vals = [X[i][j] for i in range(len(X))]
+    mn, mx = min(vals), max(vals)
+    for i in range(len(X)): X[i][j] = (X[i][j]-mn)/(mx-mn) if mx>mn else 0
+
+split = 90; Xtr,ytr = X[:split],y[:split]; Xte,yte = X[split:],y[split:]
+
+# ── C PARAMETER TUNING ──
+print("Effect of regularization C on margin and accuracy:")
+for C in [0.01, 0.1, 1.0, 10.0, 100.0]:
+    svm = LinearSVM(C=C, lr=0.001, epochs=500)
+    svm.fit(Xtr, ytr)
+    preds = svm.predict(Xte)
+    acc   = sum(p==a for p,a in zip(preds,yte))/len(yte)
+    margin= svm.margin_width()
+    w_norm= math.sqrt(sum(wi**2 for wi in svm.w))
+    print(f"  C={C:6.2f}  Acc:{acc:.2%}  Margin:{margin:.4f}  ||w||:{w_norm:.3f}")
+
+# ── BEST MODEL ──
+svm = LinearSVM(C=1.0, lr=0.001, epochs=1000)
+svm.fit(Xtr, ytr)
+probas = svm.predict_proba_approx(Xte)
+preds  = svm.predict(Xte)
+
+print("\nFinal predictions (C=1.0):")
+for i, (x,yt) in enumerate(zip(Xte[:6],yte[:6])):
+    prob = probas[i]
+    pred = preds[i]
+    df   = svm.decision_function(x)
+    ok   = "✅" if pred==yt else "❌"
+    print(f"  {ok} df={df:+.3f}  prob={prob:.2f}  Pred:{pred}  True:{yt}")
+
+# Support vectors (points within margin)
+svs = [i for i in range(len(Xtr)) if abs(svm.decision_function(Xtr[i]))<1.1]
+print(f"\nSupport vectors (within margin): {len(svs)} of {len(Xtr)} training points")
+print(f"Margin width: {svm.margin_width():.4f}")
+`,
+                zenoHint: "SVM is elegant mathematical optimization — find the hyperplane that maximally separates classes! The kernel trick is one of ML's most brilliant ideas: you don't need to explicitly compute the high-dimensional transformation. You only need the inner products in that space, which the kernel function computes cheaply! It's like fighting in 1000 dimensions without leaving your 2D room. Support vectors are the soldiers guarding the boundary — remove any non-support vector training point and the decision boundary doesn't change! 🏹",
+                tips: ["SVM maximizes margin — the mathematical equivalent of 'keep as far from both classes as possible'.", "RBF kernel: use for most non-linear problems. Tune C and gamma with grid search.", "SVM naturally finds support vectors: points closest to boundary. Often just 5-10% of training data!"]
+            },
+
+            // ── MODULE III: EVALUATION ──────────────────────────
+            {
+                id: 10, title: "Train / Test Split", emoji: "✂️", dur: "12 min",
+                mod: "Module III — Evaluation", modNum: 3,
+                theory: `
+    <p>The <strong>train/test split</strong> is the most fundamental practice in ML. It simulates real-world deployment: train on available data, evaluate performance on data the model has never seen.</p>
+    <h3>✂️ WHY SPLIT?</h3>
+    <p>If you evaluate on the same data you trained on, you're measuring <strong>memorization not generalization</strong>. A model that memorizes all training answers is useless on new data:</p>
+    <ul>
+      <li>Training score = how well model learned the training data</li>
+      <li>Test score = true estimate of real-world performance</li>
+      <li>Gap between train and test = the generalization gap</li>
+    </ul>
+    <div class="tip-box warn"><span class="tip-label">⚠️ THE THREE-WAY SPLIT</span>Using test set to select models or tune hyperparameters corrupts it — now your "test" performance is optimistic. Always use THREE sets: Train (70%) → learn the model. Validation (15%) → tune hyperparameters, select model. Test (15%) → evaluate ONCE at the end. Never touch test until the final evaluation!</div>
+    <h3>🔄 K-FOLD CROSS-VALIDATION</h3>
+    <p>Split data into K equal folds. For each fold: train on K-1 folds, validate on the held-out fold. Rotate until every fold has been the validation fold once. Average the K scores:</p>
+    <ul>
+      <li><strong>More reliable</strong>: uses all data for both training and validation</li>
+      <li><strong>Less variance</strong>: not sensitive to lucky/unlucky splits</li>
+      <li><strong>Slower</strong>: K times the computation</li>
+      <li><strong>Standard K</strong>: 5 or 10</li>
+    </ul>
+    <h3>📊 STRATIFIED SPLITTING</h3>
+    <p>For imbalanced datasets (e.g., 95% class 0, 5% class 1), random splitting might put all class-1 examples in one set. Stratified splitting preserves class proportions in every split — essential for classification!</p>
+    <div class="tip-box info"><span class="tip-label">💡 TEMPORAL DATA</span>For time-series data (stock prices, sensor readings), never shuffle before splitting! Future data must not appear in training. Always use a TIME-BASED split: train on earlier periods, test on later. The model must predict the future from the past, just like real life!</div>
+  `,
+                code: `# Train/Test Split & Cross-Validation
+import math, random
+from collections import Counter
+
+random.seed(42)
+print("✂️ TRAIN/TEST SPLIT & CROSS-VALIDATION")
+print("="*50)
+
+# ── BASIC TRAIN/TEST SPLIT ──
+def train_test_split(X, y, test_size=0.2, stratify=False, random_state=42):
+    random.seed(random_state)
+    if stratify:
+        # Group by class
+        classes = {}
+        for xi,yi in zip(X,y): classes.setdefault(yi,[]).append((xi,yi))
+        train_X,train_y,test_X,test_y = [],[],[],[]
+        for cls, items in classes.items():
+            random.shuffle(items)
+            n_test = max(1, int(len(items)*test_size))
+            for xi,yi in items[:n_test]:   test_X.append(xi);  test_y.append(yi)
+            for xi,yi in items[n_test:]:   train_X.append(xi); train_y.append(yi)
+        return train_X,test_X,train_y,test_y
+    indices = list(range(len(X))); random.shuffle(indices)
+    n_test  = int(len(X)*test_size)
+    test_idx, train_idx = indices[:n_test], indices[n_test:]
+    return [X[i] for i in train_idx],[X[i] for i in test_idx],[y[i] for i in train_idx],[y[i] for i in test_idx]
+
+# Simple KNN model for demo
+def knn_acc(Xtr,ytr,Xte,yte,k=3):
+    correct = 0
+    for xt,yt in zip(Xte,yte):
+        dists = sorted([(math.dist(xt,xi),yi) for xi,yi in zip(Xtr,ytr)])[:k]
+        pred  = Counter(lbl for _,lbl in dists).most_common(1)[0][0]
+        correct += (pred==yt)
+    return correct/len(yte)
+
+# Generate data
+X = [[random.gauss(i%2*4,1),random.gauss(i%3*3,1)] for i in range(200)]
+y = [1 if x[0]+x[1]>5 else 0 for x in X]
+
+print(f"Dataset: {len(X)} samples, class distribution: {Counter(y)}")
+
+# Basic split
+Xtr,Xte,ytr,yte = train_test_split(X,y,test_size=0.2)
+acc = knn_acc(Xtr,ytr,Xte,yte)
+print(f"\nBasic 80/20 split accuracy: {acc:.3f}")
+print(f"  Train size: {len(Xtr)}  Test size: {len(Xte)}")
+
+# Stratified split
+Xtr_s,Xte_s,ytr_s,yte_s = train_test_split(X,y,test_size=0.2,stratify=True)
+print(f"\nStratified split:")
+print(f"  Train class dist: {Counter(ytr_s)}")
+print(f"  Test  class dist: {Counter(yte_s)}")
+
+# ── K-FOLD CROSS-VALIDATION ──
+def kfold_cv(X, y, k=5, model_fn=None):
+    n = len(X); fold_size = n//k
+    indices = list(range(n)); random.shuffle(indices)
+    scores = []
+    for i in range(k):
+        val_idx   = indices[i*fold_size:(i+1)*fold_size]
+        train_idx = indices[:i*fold_size] + indices[(i+1)*fold_size:]
+        Xtr = [X[j] for j in train_idx]; ytr = [y[j] for j in train_idx]
+        Xva = [X[j] for j in val_idx];   yva = [y[j] for j in val_idx]
+        score = model_fn(Xtr,ytr,Xva,yva)
+        scores.append(score)
+    mean = sum(scores)/len(scores)
+    std  = math.sqrt(sum((s-mean)**2 for s in scores)/len(scores))
+    return scores, mean, std
+
+scores, mean, std = kfold_cv(X, y, k=5, model_fn=knn_acc)
+print(f"\n5-Fold Cross-Validation Results:")
+for i,s in enumerate(scores): print(f"  Fold {i+1}: {s:.3f}")
+print(f"  Mean: {mean:.3f} ± {std:.3f}  (much more reliable estimate!)")
+`,
+                zenoHint: "Train/test split is not just a technicality — it's the simulation of the real world! When you deploy an ML model, it will only ever see new, unseen data. The test set is your best estimate of that reality. The three-way split (train/val/test) is sacred: validation is for hyperparameter tuning, test is NEVER touched until you're done. It's like having a final exam — peeking at the questions beforehand (using test during development) invalidates your grade! ✂️",
+                tips: ["Never tune hyperparameters using test set — that's cheating! Use validation set.", "Stratify your splits for classification — class imbalance in test set gives misleading metrics.", "K-fold CV: far more reliable than a single split. Use it whenever computation allows!"]
+            },
+
+            // ── MODULE III ─────────────────────────────────────────
+            {
+                id: 11, title: "Confusion Matrix & Metrics", emoji: "🎯", dur: "18 min",
+                mod: "Module III — Evaluation", modNum: 3,
+                theory: `
+    <p>A <strong>confusion matrix</strong> shows exactly where your classifier makes mistakes — which classes get confused with which others. Combined with derived metrics (precision, recall, F1), it gives a complete picture of classification performance.</p>
+    <h3>📊 THE CONFUSION MATRIX</h3>
+    <p>For binary classification, a 2×2 matrix with four quadrants:</p>
+    <table>
+      <tr><th></th><th>Predicted Positive</th><th>Predicted Negative</th></tr>
+      <tr><td><strong>Actual Positive</strong></td><td>True Positive (TP) ✅</td><td>False Negative (FN) ❌</td></tr>
+      <tr><td><strong>Actual Negative</strong></td><td>False Positive (FP) ❌</td><td>True Negative (TN) ✅</td></tr>
+    </table>
+    <h3>📐 DERIVED METRICS</h3>
+    <ul>
+      <li><strong>Accuracy</strong> = (TP+TN)/(TP+TN+FP+FN) — misleading for imbalanced data</li>
+      <li><strong>Precision</strong> = TP/(TP+FP) — "of all predicted positive, how many are truly positive?" (anti-spam: minimize false spam labels)</li>
+      <li><strong>Recall (Sensitivity)</strong> = TP/(TP+FN) — "of all actual positive, how many did we catch?" (cancer screening: minimize missed cases)</li>
+      <li><strong>Specificity</strong> = TN/(TN+FP) — true negative rate</li>
+      <li><strong>F1</strong> = 2×(P×R)/(P+R) — harmonic mean of precision and recall</li>
+      <li><strong>F-beta</strong> = (1+β²)×(P×R)/(β²×P+R) — weight recall β times more than precision</li>
+    </ul>
+    <div class="tip-box warn"><span class="tip-label">⚠️ ACCURACY PARADOX</span>If 99% of emails are not spam: a model that predicts "not spam" for everything achieves 99% accuracy but is completely useless (0% recall for spam). ALWAYS look at precision/recall for imbalanced problems, never just accuracy!</div>
+    <h3>📈 ROC CURVE AND AUC</h3>
+    <p>The ROC curve plots True Positive Rate vs False Positive Rate across all classification thresholds. AUC (Area Under Curve) = probability that model ranks a random positive higher than a random negative. AUC=1.0 → perfect, AUC=0.5 → random guessing.</p>
+    <div class="tip-box info"><span class="tip-label">💡 MULTI-CLASS CONFUSION MATRIX</span>For K classes: K×K matrix. Row = actual class, column = predicted class. Diagonal = correct predictions. Off-diagonal = confusion between classes. Macro/Micro/Weighted averaging for multi-class precision/recall.</div>
+  `,
+                code: `# Confusion Matrix & All Classification Metrics
+import math, random
+from collections import Counter, defaultdict
+
+random.seed(42)
+print("🎯 CONFUSION MATRIX & METRICS")
+print("="*50)
+
+class ConfusionMatrix:
+    def __init__(self, y_true, y_pred, labels=None):
+        self.labels   = labels or sorted(set(y_true)|set(y_pred))
+        self.n        = len(self.labels)
+        self.label_to_idx = {l:i for i,l in enumerate(self.labels)}
+        self.matrix   = [[0]*self.n for _ in range(self.n)]
+        for yt,yp in zip(y_true,y_pred):
+            i = self.label_to_idx.get(yt)
+            j = self.label_to_idx.get(yp)
+            if i is not None and j is not None:
+                self.matrix[i][j] += 1
+
+    def print_matrix(self):
+        header = "     " + "  ".join(f"P:{str(l)[:4]:>4}" for l in self.labels)
+        print(header)
+        for i,row in enumerate(self.matrix):
+            print(f"A:{str(self.labels[i])[:4]:>4}  " + "  ".join(f"{v:6d}" for v in row))
+
+    def binary_metrics(self, pos_label=1):
+        idx = self.label_to_idx.get(pos_label, 0)
+        TP = self.matrix[idx][idx]
+        FP = sum(self.matrix[i][idx] for i in range(self.n) if i!=idx)
+        FN = sum(self.matrix[idx][j] for j in range(self.n) if j!=idx)
+        TN = sum(self.matrix[i][j] for i in range(self.n) for j in range(self.n) if i!=idx and j!=idx)
+        total = TP+TN+FP+FN
+        accuracy  = (TP+TN)/total         if total>0   else 0
+        precision = TP/(TP+FP)            if (TP+FP)>0 else 0
+        recall    = TP/(TP+FN)            if (TP+FN)>0 else 0
+        specificity=TN/(TN+FP)            if (TN+FP)>0 else 0
+        f1        = 2*precision*recall/(precision+recall) if (precision+recall)>0 else 0
+        f2        = 5*precision*recall/(4*precision+recall) if (4*precision+recall)>0 else 0
+        return {"TP":TP,"TN":TN,"FP":FP,"FN":FN,"Accuracy":accuracy,
+                "Precision":precision,"Recall":recall,"Specificity":specificity,
+                "F1":f1,"F2 (recall-weighted)":f2}
+
+def compute_roc(y_true, y_scores, pos_label=1):
+    pairs = sorted(zip(y_scores, y_true), reverse=True)
+    total_pos = sum(1 for _,y in pairs if y==pos_label)
+    total_neg = len(pairs) - total_pos
+    tp=fp=0; points=[(0,0)]
+    for score, label in pairs:
+        if label==pos_label: tp+=1
+        else:                fp+=1
+        tpr = tp/total_pos if total_pos>0 else 0
+        fpr = fp/total_neg if total_neg>0 else 0
+        points.append((fpr,tpr))
+    auc = sum((points[i+1][0]-points[i][0])*(points[i][1]+points[i+1][1])/2
+              for i in range(len(points)-1))
+    return points, abs(auc)
+
+# Generate imbalanced dataset (90% negative, 10% positive)
+y_true, y_scores = [], []
+for _ in range(90): y_true.append(0); y_scores.append(random.uniform(0,.45))
+for _ in range(10): y_true.append(1); y_scores.append(random.uniform(.35,1.0))
+
+y_pred = [1 if s>=0.5 else 0 for s in y_scores]
+
+print("⚠️ Imbalanced Dataset (90% negative, 10% positive):")
+print(f"   Class dist: {Counter(y_true)}\n")
+
+cm = ConfusionMatrix(y_true, y_pred, labels=[0,1])
+print("Confusion Matrix:")
+cm.print_matrix()
+
+metrics = cm.binary_metrics(pos_label=1)
+print("\nMetrics:")
+for k,v in metrics.items():
+    if isinstance(v,float): print(f"  {k:25}: {v:.4f}")
+    else:                   print(f"  {k:25}: {v}")
+
+_, auc = compute_roc(y_true, y_scores)
+print(f"\n  AUC-ROC: {auc:.4f}  (1.0=perfect, 0.5=random)")
+print(f"\n  Accuracy paradox check: even predicting ALL 0 gives {90/100:.0%} accuracy!")
+print(f"  But that model has Recall=0.00 for the positive class. Never use accuracy alone!")
+`,
+                zenoHint: "The confusion matrix is the X-ray of your classifier! Accuracy hides the story — the matrix reveals it. In medical diagnosis: FN (missed cancer) is catastrophic; FP (false alarm) is annoying but survivable. So you optimize for recall (minimize FN), accepting lower precision. In spam detection: FP (legitimate email marked as spam) is very bad; FN (spam in inbox) is annoying. Optimize for precision! The threshold you choose maps to different points on the ROC curve. AUC summarizes performance across ALL thresholds! 🎯",
+                tips: ["Accuracy is MISLEADING for imbalanced data. Always use precision, recall, F1, or AUC.", "Precision = 'when I say positive, how often am I right?' Recall = 'how many positives did I find?'", "AUC = probability model ranks random positive higher than random negative. Threshold-free!"]
+            },
+
+            // ── MODULE III ─────────────────────────────────────────
+            {
+                id: 12, title: "Overfitting & Underfitting", emoji: "⚖️", dur: "16 min",
+                mod: "Module III — Evaluation", modNum: 3,
+                theory: `
+    <p><strong>Overfitting</strong> and <strong>underfitting</strong> are the two fundamental failure modes of ML models. Understanding and diagnosing them is a core ML engineering skill.</p>
+    <h3>📉 UNDERFITTING (HIGH BIAS)</h3>
+    <p>The model is <strong>too simple</strong> — it fails to capture the underlying patterns in the data. Characterized by:</p>
+    <ul>
+      <li>HIGH training error AND high test error</li>
+      <li>Model can't even fit the training data well</li>
+      <li>Cause: model is too simple (too few parameters), insufficient training, features not informative</li>
+      <li>Fix: more complex model, better features, more training, less regularization</li>
+    </ul>
+    <h3>📈 OVERFITTING (HIGH VARIANCE)</h3>
+    <p>The model is <strong>too complex</strong> — it memorizes the training data including noise, failing to generalize:</p>
+    <ul>
+      <li>VERY LOW training error but HIGH test error</li>
+      <li>Model learned noise as signal</li>
+      <li>Cause: too many parameters, too little data, no regularization</li>
+      <li>Fix: more data, regularization (L1/L2), dropout, simpler model, early stopping</li>
+    </ul>
+    <div class="tip-box gold"><span class="tip-label">🎯 THE GOLDILOCKS ZONE</span>A well-generalizing model has low-ish training error AND low test error, with a small gap between them. This is the sweet spot between bias and variance. Learning curves (train/val error vs dataset size) are the diagnostic tool!</div>
+    <h3>🛡️ REGULARIZATION TECHNIQUES</h3>
+    <ul>
+      <li><strong>L2 (Ridge)</strong> — adds λΣwᵢ² to loss. Shrinks all weights toward zero. Default choice.</li>
+      <li><strong>L1 (Lasso)</strong> — adds λΣ|wᵢ| to loss. Makes some weights exactly zero → automatic feature selection!</li>
+      <li><strong>Elastic Net</strong> — L1 + L2 combined. Best of both worlds.</li>
+      <li><strong>Dropout</strong> — randomly zero out neurons during training (neural networks)</li>
+      <li><strong>Early Stopping</strong> — stop training when validation loss stops improving</li>
+      <li><strong>Data Augmentation</strong> — artificially expand dataset (images: rotate, flip, crop)</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 BIAS-VARIANCE TRADEOFF</span>Total error = Bias² + Variance + Irreducible noise. Bias = systematic error (underfitting). Variance = sensitivity to training data (overfitting). Reducing one increases the other. Ensemble methods (Random Forest, boosting) reduce variance without increasing bias much.</div>
+  `,
+                code: `# Overfitting & Underfitting Visualization
+import math, random
+
+random.seed(42)
+print("⚖️ OVERFITTING & UNDERFITTING DEMO")
+print("="*50)
+
+# True underlying function: y = sin(x) + small noise
+def true_fn(x): return math.sin(x)
+def make_data(n, noise=0.3):
+    X = sorted([random.uniform(0, 3*math.pi) for _ in range(n)])
+    y = [true_fn(x) + random.gauss(0,noise) for x in X]
+    return X, y
+
+# Polynomial regression of degree d
+def poly_features(x, d):
+    return [x**i for i in range(d+1)]
+
+def fit_poly(X, y, d, reg=0.0):
+    features = [poly_features(x, d) for x in X]
+    n_feat = d+1
+    # Normal equation: w = (X^T X + reg*I)^-1 X^T y
+    # Simple gradient descent instead
+    w = [0.0]*(n_feat)
+    lr = 0.0001; n = len(X)
+    for _ in range(3000):
+        grads = [0.0]*n_feat
+        for i in range(n):
+            pred = sum(w[j]*features[i][j] for j in range(n_feat))
+            err  = pred - y[i]
+            for j in range(n_feat):
+                grads[j] += err*features[i][j]
+        for j in range(n_feat):
+            w[j] -= lr*(grads[j]/n + reg*w[j])
+    return w
+
+def predict_poly(w, x):
+    d = len(w)-1
+    return sum(w[i]*x**i for i in range(d+1))
+
+def rmse(w, X, y):
+    preds = [predict_poly(w,x) for x in X]
+    return math.sqrt(sum((p-a)**2 for p,a in zip(preds,y))/len(y))
+
+# Small training set to induce overfitting
+X_train, y_train = make_data(15, noise=0.3)
+X_test,  y_test  = make_data(100, noise=0.1)
+
+print("Polynomial degree vs train/test RMSE:")
+print(f"{'Degree':<8} {'Train RMSE':>12} {'Test RMSE':>12} {'Status'}")
+print("-"*50)
+
+for degree in [1, 2, 3, 5, 8, 12]:
+    w = fit_poly(X_train, y_train, degree, reg=0.0)
+    tr = rmse(w, X_train, y_train)
+    te = rmse(w, X_test,  y_test)
+    gap = te - tr
+    if tr > 0.3:      status = "UNDERFIT (high bias)"
+    elif gap > 0.15:  status = "OVERFIT  (high variance)"
+    else:             status = "✅ GOOD FIT"
+    print(f"  d={degree:<4}  Train:{tr:8.4f}  Test:{te:8.4f}  {status}")
+
+# Effect of regularization on degree-8 polynomial
+print("\nRegularization effect (degree=8):")
+for reg in [0.0, 0.001, 0.01, 0.1, 1.0, 10.0]:
+    w = fit_poly(X_train, y_train, 8, reg=reg)
+    tr = rmse(w, X_train, y_train)
+    te = rmse(w, X_test,  y_test)
+    w_norm = math.sqrt(sum(wi**2 for wi in w))
+    print(f"  λ={reg:<6}  Train:{tr:.4f}  Test:{te:.4f}  ||w||={w_norm:.2f}")
+
+# Learning curves
+print("\nLearning curves (degree=3): effect of training set size")
+for n_train in [5, 10, 20, 50, 100]:
+    Xtr, ytr = make_data(n_train, 0.3)
+    w = fit_poly(Xtr, ytr, 3, reg=0.01)
+    tr_rmse = rmse(w, Xtr, ytr)
+    te_rmse = rmse(w, X_test, y_test)
+    gap_str = f"Δ={te_rmse-tr_rmse:.3f}"
+    print(f"  n={n_train:4d}  Train:{tr_rmse:.3f}  Test:{te_rmse:.3f}  {gap_str}")
+print("\n  More data → gap shrinks → less overfitting!")
+`,
+                zenoHint: "Overfitting is the ML practitioner's curse! A degree-12 polynomial through 15 points passes through every training point perfectly but oscillates wildly between them — it learned the noise, not the signal. The key diagnostics: if train loss is low but test loss is high = overfitting. If BOTH are high = underfitting. Learning curves reveal everything: overfitting shows a large gap; underfitting shows both curves plateau at high error. Regularization is the dial that controls the complexity-accuracy tradeoff! ⚖️",
+                tips: ["Diagnosis: low train + high test error = overfitting. High train + high test error = underfitting.", "L2 (Ridge) regularization: shrinks weights uniformly. Best default choice.", "More data cures overfitting better than any regularization. Data is the best regularizer!"]
+            },
+
+            // ── MODULE III ─────────────────────────────────────────
+            {
+                id: 13, title: "Cross-Validation", emoji: "🔁", dur: "14 min",
+                mod: "Module III — Evaluation", modNum: 3,
+                theory: `
+    <p><strong>Cross-validation (CV)</strong> is the gold standard for model evaluation and selection. By rotating which data is used for training vs validation, it provides a much more reliable estimate of true generalization performance than a single split.</p>
+    <h3>🔄 K-FOLD CROSS-VALIDATION</h3>
+    <p>The most common CV strategy:</p>
+    <ul>
+      <li>Split data into K equal-sized folds</li>
+      <li>For each fold i: train on all folds EXCEPT i, evaluate on fold i</li>
+      <li>Repeat K times — every sample is in exactly ONE validation fold</li>
+      <li>Report: mean ± std of K validation scores</li>
+    </ul>
+    <div class="tip-box gold"><span class="tip-label">💡 CHOOSING K</span>K=5: good default, 5x computation vs single split, common in papers. K=10: more computation, slightly more reliable, common in sklearn. K=N (Leave-One-Out CV): maximally unbiased, N times computation — only for tiny datasets.</div>
+    <h3>🎯 STRATIFIED K-FOLD</h3>
+    <p>Preserves class proportions in each fold — essential for imbalanced classification. If class 1 is 10% of data, each fold will have ~10% class 1 samples.</p>
+    <h3>📊 MODEL SELECTION WITH CV</h3>
+    <p>The proper procedure for hyperparameter tuning:</p>
+    <ul>
+      <li>For each hyperparameter combination: run K-fold CV → get mean validation score</li>
+      <li>Select hyperparameters with best CV score</li>
+      <li>Retrain on full training set with best hyperparameters</li>
+      <li>Evaluate ONCE on the held-out test set</li>
+    </ul>
+    <div class="tip-box info"><span class="tip-label">💡 NESTED CV</span>For unbiased evaluation with hyperparameter tuning: outer CV measures generalization, inner CV tunes hyperparameters. Computationally expensive (K_outer × K_inner × n_hyperparams evaluations) but gold standard for small datasets!</div>
+    <h3>⏱️ TIME-SERIES CV</h3>
+    <p>For sequential data, standard K-fold is wrong (uses future to predict past!). Use <strong>walk-forward validation</strong>: expand training window forward, always predict on the NEXT time period only.</p>
+  `,
+                code: `# Cross-Validation Strategies
+import math, random
+from collections import Counter
+
+random.seed(42)
+print("🔁 CROSS-VALIDATION STRATEGIES")
+print("="*50)
+
+# Simple model: Gaussian Naive Bayes
+class NaiveBayes:
+    def fit(self, X, y):
+        classes = set(y); self.priors={}; self.params={}
+        n = len(y)
+        for c in classes:
+            indices = [i for i,yi in enumerate(y) if yi==c]
+            self.priors[c] = len(indices)/n
+            self.params[c] = []
+            for j in range(len(X[0])):
+                vals = [X[i][j] for i in indices]
+                mean = sum(vals)/len(vals)
+                std  = math.sqrt(sum((v-mean)**2 for v in vals)/max(1,len(vals)-1))+1e-9
+                self.params[c].append((mean,std))
+
+    def predict_one(self, x):
+        best_c, best_log = None, float('-inf')
+        for c, prior in self.priors.items():
+            log_p = math.log(prior)
+            for j,(mean,std) in enumerate(self.params[c]):
+                log_p += -0.5*((x[j]-mean)/std)**2 - math.log(std*math.sqrt(2*math.pi))
+            if log_p > best_log: best_log=log_p; best_c=c
+        return best_c
+
+    def score(self, X, y):
+        return sum(self.predict_one(x)==yi for x,yi in zip(X,y))/len(y)
+
+# Generate dataset
+def make_data(n=200):
+    X, y = [], []
+    for _ in range(n//2):
+        X.append([random.gauss(2,1), random.gauss(3,1)]); y.append(0)
+        X.append([random.gauss(5,1), random.gauss(2,1)]); y.append(1)
+    return X, y
+
+X, y = make_data(200)
+
+# ── K-FOLD CV ──
+def kfold_cv(X, y, k=5, model_class=NaiveBayes, seed=42):
+    random.seed(seed)
+    indices = list(range(len(X))); random.shuffle(indices)
+    fold_size = len(X)//k; scores = []
+    for i in range(k):
+        val_idx   = indices[i*fold_size:(i+1)*fold_size]
+        train_idx = [j for j in indices if j not in set(val_idx)]
+        Xtr=[X[j] for j in train_idx]; ytr=[y[j] for j in train_idx]
+        Xva=[X[j] for j in val_idx];   yva=[y[j] for j in val_idx]
+        model = model_class(); model.fit(Xtr,ytr)
+        scores.append(model.score(Xva,yva))
+    return scores
+
+print("K-Fold CV results:")
+for k in [3,5,10]:
+    scores = kfold_cv(X,y,k=k)
+    mean   = sum(scores)/len(scores)
+    std    = math.sqrt(sum((s-mean)**2 for s in scores)/len(scores))
+    print(f"  K={k:2d}: scores={[round(s,3) for s in scores]}")
+    print(f"       mean={mean:.4f}  std={std:.4f}")
+
+# ── REPEATED K-FOLD ──
+print("\nRepeated 5-Fold (3 repeats) — more stable estimate:")
+all_scores = []
+for repeat in range(3):
+    scores = kfold_cv(X,y,k=5,seed=repeat*100)
+    all_scores.extend(scores)
+mean = sum(all_scores)/len(all_scores)
+std  = math.sqrt(sum((s-mean)**2 for s in all_scores)/len(all_scores))
+print(f"  15 scores total: mean={mean:.4f}  std={std:.4f}")
+
+# ── HYPERPARAMETER SEARCH WITH CV ──
+print("\nHyperparameter selection (finding best K for KNN via CV):")
+def knn_score(Xtr,ytr,Xte,yte,k=5):
+    correct = 0
+    for xt,yt in zip(Xte,yte):
+        dists = sorted([(math.dist(xt,xi),yi) for xi,yi in zip(Xtr,ytr)])[:k]
+        pred  = Counter(lbl for _,lbl in dists).most_common(1)[0][0]
+        correct += (pred==yt)
+    return correct/len(yte)
+
+best_k, best_score = 1, 0
+for k_neighbors in [1,3,5,7,9,11,15]:
+    indices = list(range(len(X))); random.seed(0); random.shuffle(indices)
+    cv_scores = []
+    n_folds = 5; fold_size = len(X)//n_folds
+    for fold in range(n_folds):
+        val_idx   = indices[fold*fold_size:(fold+1)*fold_size]
+        train_idx = [j for j in indices if j not in set(val_idx)]
+        Xtr=[X[j] for j in train_idx]; ytr=[y[j] for j in train_idx]
+        Xva=[X[j] for j in val_idx];   yva=[y[j] for j in val_idx]
+        cv_scores.append(knn_score(Xtr,ytr,Xva,yva,k=k_neighbors))
+    mean_cv = sum(cv_scores)/len(cv_scores)
+    marker = " ← BEST" if mean_cv > best_score else ""
+    print(f"  k_neighbors={k_neighbors:2d}: CV={mean_cv:.4f}{marker}")
+    if mean_cv > best_score: best_score=mean_cv; best_k=k_neighbors
+print(f"\n  Best k_neighbors={best_k} (selected by CV, never touching test set!)")
+`,
+                zenoHint: "Cross-validation is how you turn 200 data points into the statistical power of 1000! K-fold CV extracts maximum information from limited data — every point serves as both training and validation data, just in different folds. The std of CV scores is as important as the mean: low std = your model is consistent; high std = it's sensitive to which samples it trains on (high variance). Nested CV is the gold standard but computationally heavy — use it for competitions and research! 🔁",
+                tips: ["K-fold CV mean ± std: the std tells you model stability across different training subsets.", "Always stratify K-fold for classification — especially with imbalanced classes!", "Repeated K-fold: run K-fold multiple times with different shuffles. Most stable estimate."]
+            },
+
+            // ── MODULE IV: NEURAL NETWORKS ──────────────────────
+            {
+                id: 14, title: "Perceptron & Neurons", emoji: "⚡", dur: "18 min",
+                mod: "Module IV — Neural Networks", modNum: 4,
+                theory: `
+    <p>The <strong>perceptron</strong> is the fundamental building block of neural networks — a computational model inspired by biological neurons. Understanding the perceptron unlocks the intuition behind all of deep learning.</p>
+    <h3>🧠 BIOLOGICAL INSPIRATION</h3>
+    <p>A biological neuron: receives signals through <strong>dendrites</strong>, sums them up in the <strong>cell body</strong>, fires if the threshold is exceeded, and transmits via the <strong>axon</strong>. The artificial neuron mimics exactly this:</p>
+    <ul>
+      <li><strong>Inputs (x)</strong> — incoming signals from other neurons or raw features</li>
+      <li><strong>Weights (w)</strong> — synaptic strength; how much each input matters</li>
+      <li><strong>Bias (b)</strong> — the neuron's firing threshold offset</li>
+      <li><strong>Activation function</strong> — decides whether and how strongly the neuron fires</li>
+      <li><strong>Output</strong> — the signal transmitted to the next layer</li>
+    </ul>
+    <div class="tip-box"><span class="tip-label">⚡ THE PERCEPTRON ALGORITHM</span>Rosenblatt's perceptron (1957): If correctly classified → no update. If wrong → update weights in the direction that would have given the correct answer. Converges if data is linearly separable. Minsky & Papert (1969) showed XOR is NOT solvable by single perceptron → AI winter!</div>
+    <h3>📊 ACTIVATION FUNCTIONS</h3>
+    <table>
+      <tr><th>Function</th><th>Formula</th><th>Range</th><th>Use Case</th></tr>
+      <tr><td><strong>Sigmoid</strong></td><td>1/(1+e⁻ˣ)</td><td>(0,1)</td><td>Binary output, historically common</td></tr>
+      <tr><td><strong>Tanh</strong></td><td>(eˣ-e⁻ˣ)/(eˣ+e⁻ˣ)</td><td>(-1,1)</td><td>Zero-centered, RNNs</td></tr>
+      <tr><td><strong>ReLU</strong></td><td>max(0,x)</td><td>[0,∞)</td><td>Hidden layers, default choice</td></tr>
+      <tr><td><strong>Leaky ReLU</strong></td><td>max(0.01x,x)</td><td>(-∞,∞)</td><td>Fixes dying ReLU problem</td></tr>
+      <tr><td><strong>Softmax</strong></td><td>eˣⁱ/Σeˣʲ</td><td>(0,1), Σ=1</td><td>Output layer, multi-class</td></tr>
+      <tr><td><strong>GELU</strong></td><td>x·Φ(x)</td><td>(-∞,∞)</td><td>Transformers, GPT, BERT</td></tr>
+    </table>
+    <div class="tip-box warn"><span class="tip-label">⚠️ VANISHING GRADIENT</span>Sigmoid and tanh saturate at extreme values — gradients become nearly zero. Chaining 20 sigmoid layers → gradient vanishes to ~0 before reaching early layers → early layers stop learning. ReLU solves this: gradient is 1 for positive inputs, enabling deep networks!</div>
+    <h3>🔗 MULTI-LAYER PERCEPTRON (MLP)</h3>
+    <p>Stack multiple layers of neurons: input layer → hidden layer(s) → output layer. Hidden layers let the network learn complex nonlinear representations. The universal approximation theorem: even ONE hidden layer with enough neurons can approximate any continuous function!</p>
+  `,
+                code: `# Perceptron & Activation Functions from Scratch
+import math, random
+
+random.seed(42)
+print("⚡ PERCEPTRON & NEURONS FROM SCRATCH")
+print("="*50)
+
+# ── ACTIVATION FUNCTIONS ──
+def sigmoid(x):     return 1/(1+math.exp(-max(-500,min(500,x))))
+def tanh(x):        return math.tanh(x)
+def relu(x):        return max(0,x)
+def leaky_relu(x,a=0.01): return x if x>0 else a*x
+def softmax(xs):
+    exps = [math.exp(x-max(xs)) for x in xs]  # Numerically stable
+    s = sum(exps)
+    return [e/s for e in exps]
+
+# Derivatives for backprop
+def sigmoid_deriv(x): s=sigmoid(x); return s*(1-s)
+def tanh_deriv(x):    t=tanh(x);    return 1-t**2
+def relu_deriv(x):    return 1 if x>0 else 0
+
+print("Activation function outputs:")
+for fn_name, fn in [("Sigmoid",sigmoid),("Tanh",tanh),("ReLU",relu)]:
+    out = [round(fn(z),3) for z in [-3,-1,0,1,3]]
+    print(f"  {fn_name:12}: z=[-3,-1,0,1,3] → {out}")
+
+# ── SINGLE PERCEPTRON ──
+class Perceptron:
+    """Single layer perceptron — solves linearly separable problems."""
+    def __init__(self, n_inputs, lr=0.1):
+        self.w  = [random.gauss(0,0.1) for _ in range(n_inputs)]
+        self.b  = 0.0
+        self.lr = lr
+
+    def forward(self, x):
+        z = sum(wi*xi for wi,xi in zip(self.w,x)) + self.b
+        return 1 if z >= 0 else 0
+
+    def train_step(self, x, y):
+        pred = self.forward(x)
+        err  = y - pred  # 0 if correct, ±1 if wrong
+        for i in range(len(self.w)):
+            self.w[i] += self.lr * err * x[i]
+        self.b += self.lr * err
+        return pred == y
+
+    def fit(self, X, y, max_epochs=100):
+        history = []
+        for epoch in range(max_epochs):
+            correct = sum(self.train_step(x,yi) for x,yi in zip(X,y))
+            acc = correct/len(y)
+            history.append(acc)
+            if acc == 1.0: break
+        return epoch+1, history
+
+# AND gate — linearly separable
+print("\n--- Perceptron learning AND gate ---")
+X_and = [[0,0],[0,1],[1,0],[1,1]]
+y_and = [0,0,0,1]
+p = Perceptron(2, lr=0.1)
+epochs, hist = p.fit(X_and, y_and)
+print(f"  Converged in {epochs} epochs")
+for x,y in zip(X_and,y_and):
+    pred = p.forward(x)
+    print(f"  {x[0]} AND {x[1]} = {pred} (true:{y}) {'✅' if pred==y else '❌'}")
+
+# XOR gate — NOT linearly separable!
+print("\n--- Perceptron on XOR (should fail) ---")
+X_xor = [[0,0],[0,1],[1,0],[1,1]]
+y_xor = [0,1,1,0]
+p2 = Perceptron(2, lr=0.1)
+epochs2, _ = p2.fit(X_xor, y_xor, max_epochs=200)
+acc_xor = sum(p2.forward(x)==y for x,y in zip(X_xor,y_xor))/4
+print(f"  Accuracy after {epochs2} epochs: {acc_xor:.0%} (best possible ~75%)")
+print(f"  XOR is NOT linearly separable — needs hidden layer!")
+
+# ── TWO-LAYER MLP FOR XOR ──
+print("\n--- 2-Layer MLP solves XOR ---")
+class MLPLayer:
+    def __init__(self, n_in, n_out, act='relu'):
+        self.W = [[random.gauss(0,0.5) for _ in range(n_in)] for _ in range(n_out)]
+        self.b = [0.0]*n_out; self.act_name = act
+    def activate(self, z):
+        if self.act_name=='sigmoid': return sigmoid(z)
+        if self.act_name=='relu':    return relu(z)
+        return tanh(z)
+    def forward(self, x):
+        self.x = x
+        self.z = [sum(self.W[j][i]*x[i] for i in range(len(x)))+self.b[j] for j in range(len(self.b))]
+        self.a = [self.activate(zi) for zi in self.z]
+        return self.a
+
+class SimpleMLPXOR:
+    def __init__(self):
+        self.h  = MLPLayer(2, 4, 'relu')   # Hidden layer: 2→4
+        self.out= MLPLayer(4, 1, 'sigmoid') # Output:      4→1
+    def forward(self, x):
+        h_out = self.h.forward(x)
+        return self.out.forward(h_out)[0]
+    def predict(self, x): return int(self.forward(x) >= 0.5)
+    def fit(self, X, y, lr=0.5, epochs=5000):
+        for _ in range(epochs):
+            for xi,yi in zip(X,y):
+                pred = self.forward(xi)
+                # Simplified backprop
+                out_err = pred - yi
+                for j in range(len(self.out.W)):
+                    for i in range(len(self.out.W[j])):
+                        self.out.W[j][i] -= lr*out_err*self.h.a[i]*sigmoid_deriv(self.out.z[j])
+                    self.out.b[j] -= lr*out_err*sigmoid_deriv(self.out.z[j])
+
+mlp = SimpleMLPXOR()
+mlp.fit(X_xor, y_xor, lr=0.3, epochs=10000)
+print("  After training:")
+for x,y in zip(X_xor,y_xor):
+    pred = mlp.predict(x)
+    prob = mlp.forward(x)
+    print(f"  {x[0]} XOR {x[1]} = {pred} (prob:{prob:.3f}) {'✅' if pred==y else '❌'}")
+`,
+                zenoHint: "The perceptron is where AI history was made — and broken! Minsky's 1969 proof that single perceptrons can't solve XOR was so devastating it caused the first AI winter. The solution? Hidden layers! A 2-layer network can solve XOR, a 3-layer network can approximate ANY function. ReLU's dominance is elegant: unlike sigmoid, it doesn't saturate for positive inputs, so gradients flow freely through hundreds of layers. That's why GPT-4 can have 96 layers — ReLU makes deep learning work! ⚡",
+                tips: ["ReLU is the default activation for hidden layers. Simple, fast, no vanishing gradient!", "The Universal Approximation Theorem: any function can be approximated with enough neurons.", "Vanishing gradient: sigmoid/tanh saturate → gradient → 0 in deep nets. ReLU solves this!"]
+            },
+
+            // ── MODULE IV ─────────────────────────────────────────
+            {
+                id: 15, title: "Deep Neural Networks", emoji: "🕸", dur: "22 min",
+                mod: "Module IV — Neural Networks", modNum: 4,
+                theory: `
+    <p><strong>Deep Neural Networks (DNNs)</strong> are multi-layer neural networks where multiple hidden layers learn increasingly abstract representations of the input. Each layer extracts features of higher complexity.</p>
+    <h3>🏗️ NETWORK ARCHITECTURE</h3>
+    <p>A typical DNN consists of:</p>
+    <ul>
+      <li><strong>Input Layer</strong> — one neuron per input feature (raw data)</li>
+      <li><strong>Hidden Layers</strong> — learns progressively abstract representations (the "deep" in deep learning)</li>
+      <li><strong>Output Layer</strong> — final prediction (sigmoid for binary, softmax for multi-class, linear for regression)</li>
+    </ul>
+    <div class="tip-box"><span class="tip-label">📊 LAYER LEARNING HIERARCHY</span>For image recognition: Layer 1 = edges and colors. Layer 2 = corners and textures. Layer 3 = object parts (eyes, wheels). Layer 4 = full objects (face, car). Each layer builds on previous layers' abstractions!</div>
+    <h3>⚙️ KEY COMPONENTS</h3>
+    <ul>
+      <li><strong>Weights & Biases</strong> — the learnable parameters (billions in modern LLMs!)</li>
+      <li><strong>Forward Pass</strong> — compute predictions: input → layer 1 → ... → output</li>
+      <li><strong>Loss Function</strong> — measure prediction error: MSE (regression), Cross-Entropy (classification)</li>
+      <li><strong>Backward Pass</strong> — compute gradients via backpropagation (chain rule)</li>
+      <li><strong>Optimizer</strong> — update weights: SGD, Adam, RMSProp</li>
+    </ul>
+    <h3>⚡ OPTIMIZERS</h3>
+    <table>
+      <tr><th>Optimizer</th><th>Key Idea</th><th>When to Use</th></tr>
+      <tr><td><strong>SGD</strong></td><td>Simple gradient step</td><td>When you need predictability</td></tr>
+      <tr><td><strong>SGD + Momentum</strong></td><td>Accumulate velocity</td><td>Better than plain SGD</td></tr>
+      <tr><td><strong>Adam</strong></td><td>Adaptive learning rates per param</td><td>Default choice for most tasks</td></tr>
+      <tr><td><strong>AdaGrad</strong></td><td>Reduce lr for frequent params</td><td>Sparse data, NLP</td></tr>
+    </table>
+    <div class="tip-box warn"><span class="tip-label">⚠️ DYING RELU PROBLEM</span>If a ReLU neuron's input is always negative, it always outputs 0, receives no gradient, and never updates — it "dies". Fix: Leaky ReLU (small negative slope), or proper weight initialization (Xavier/He initialization).</div>
+    <h3>🔧 WEIGHT INITIALIZATION</h3>
+    <ul>
+      <li><strong>Xavier/Glorot</strong>: w ~ N(0, √(2/(fan_in+fan_out))). For sigmoid/tanh.</li>
+      <li><strong>He initialization</strong>: w ~ N(0, √(2/fan_in)). For ReLU layers.</li>
+      <li>Zero initialization: ALL neurons compute same output → symmetry problem. Never do this!</li>
+    </ul>
+  `,
+                code: `# Deep Neural Network from Scratch (with Backpropagation)
+import math, random
+
+random.seed(42)
+print("🕸 DEEP NEURAL NETWORK FROM SCRATCH")
+print("="*55)
+
+def relu(x):      return max(0.0, x)
+def relu_d(x):    return 1.0 if x > 0 else 0.0
+def sigmoid(x):   return 1.0/(1.0+math.exp(-max(-500,min(500,x))))
+def sigmoid_d(x): s=sigmoid(x); return s*(1-s)
+
+class DenseLayer:
+    def __init__(self, n_in, n_out, activation='relu'):
+        # He initialization for ReLU layers
+        scale = math.sqrt(2.0/n_in) if activation=='relu' else math.sqrt(1.0/n_in)
+        self.W = [[random.gauss(0,scale) for _ in range(n_in)] for _ in range(n_out)]
+        self.b = [0.0]*n_out
+        self.activation = activation
+        self.act_fn  = relu if activation=='relu' else sigmoid
+        self.act_d   = relu_d if activation=='relu' else sigmoid_d
+        # Cache for backprop
+        self.x = self.z = self.a = None
+
+    def forward(self, x):
+        self.x = x
+        self.z = [sum(self.W[j][i]*x[i] for i in range(len(x)))+self.b[j]
+                  for j in range(len(self.b))]
+        self.a = [self.act_fn(z) for z in self.z]
+        return self.a
+
+    def backward(self, delta, lr):
+        # delta: upstream gradient
+        dz = [delta[j]*self.act_d(self.z[j]) for j in range(len(self.z))]
+        # Gradient w.r.t. input (for next layer back)
+        dx = [sum(self.W[j][i]*dz[j] for j in range(len(dz))) for i in range(len(self.x))]
+        # Update parameters
+        for j in range(len(self.W)):
+            for i in range(len(self.W[j])):
+                self.W[j][i] -= lr * dz[j] * self.x[i]
+            self.b[j] -= lr * dz[j]
+        return dx
+
+class DNN:
+    def __init__(self, layer_sizes, lr=0.01):
+        self.layers = []
+        self.lr = lr
+        for i in range(len(layer_sizes)-1):
+            act = 'relu' if i < len(layer_sizes)-2 else 'sigmoid'
+            self.layers.append(DenseLayer(layer_sizes[i], layer_sizes[i+1], act))
+
+    def forward(self, x):
+        out = x
+        for layer in self.layers: out = layer.forward(out)
+        return out
+
+    def backward(self, y_true):
+        # Binary cross-entropy gradient at output
+        out = self.layers[-1].a
+        y   = y_true
+        delta = [out[0] - y]  # dL/dz for sigmoid+BCE
+        for layer in reversed(self.layers):
+            delta = layer.backward(delta, self.lr)
+
+    def fit(self, X, y, epochs=1000, print_every=200):
+        for epoch in range(epochs):
+            total_loss = 0.0
+            for xi, yi in zip(X, y):
+                pred = self.forward(xi)[0]
+                pred = max(1e-9, min(1-1e-9, pred))
+                total_loss += -(yi*math.log(pred)+(1-yi)*math.log(1-pred))
+                self.backward(yi)
+            if epoch % print_every == 0:
+                acc = self.score(X, y)
+                print(f"  Epoch {epoch:4d}: Loss={total_loss/len(y):.4f}  Acc={acc:.2%}")
+        return self
+
+    def predict_proba(self, x): return self.forward(x)[0]
+    def predict(self, x):       return int(self.predict_proba(x) >= 0.5)
+    def score(self, X, y):      return sum(self.predict(x)==yi for x,yi in zip(X,y))/len(y)
+
+# Dataset: XOR (needs deep network)
+# AND harder dataset: circles
+def make_circles(n=200):
+    X, y = [], []
+    for _ in range(n//2):
+        r = random.uniform(0, 1)
+        a = random.uniform(0, 2*math.pi)
+        X.append([r*math.cos(a), r*math.sin(a)]); y.append(0)
+        r = random.uniform(1.5, 2.5)
+        X.append([r*math.cos(a), r*math.sin(a)]); y.append(1)
+    return X, y
+
+X, y = make_circles(200)
+split = 160; Xtr,ytr=X[:split],y[:split]; Xte,yte=X[split:],y[split:]
+
+# ── ARCHITECTURE COMPARISON ──
+print("Architecture comparison on circles dataset:")
+for architecture in [[2,4,1],[2,8,4,1],[2,16,8,4,1]]:
+    random.seed(42)
+    model = DNN(architecture, lr=0.05)
+    model.fit(Xtr, ytr, epochs=800, print_every=10000)  # Silent
+    train_acc = model.score(Xtr, ytr)
+    test_acc  = model.score(Xte, yte)
+    depth = len(architecture)-1
+    params = sum(architecture[i]*architecture[i+1]+architecture[i+1] for i in range(depth))
+    print(f"  {architecture} → Params:{params:5d}  Train:{train_acc:.2%}  Test:{test_acc:.2%}")
+
+# ── TRAIN BEST MODEL WITH VERBOSE OUTPUT ──
+print("\nTraining [2→16→8→4→1] with verbose output:")
+random.seed(42)
+best_model = DNN([2,16,8,4,1], lr=0.05)
+best_model.fit(Xtr, ytr, epochs=1000, print_every=200)
+print(f"\nFinal: Train={best_model.score(Xtr,ytr):.2%}  Test={best_model.score(Xte,yte):.2%}")
+
+print("\nSample predictions:")
+for x,y in zip(Xte[:5],yte[:5]):
+    prob = best_model.predict_proba(x)
+    pred = best_model.predict(x)
+    r    = math.sqrt(x[0]**2+x[1]**2)
+    ok   = "✅" if pred==y else "❌"
+    print(f"  {ok} r={r:.2f}  prob={prob:.3f}  Pred:{pred}  True:{y}")
+`,
+                zenoHint: "This is where the magic happens — backpropagation, the algorithm that made deep learning possible! The key insight: the chain rule of calculus. If we know how the loss changes with the output layer's weights, we can propagate that gradient backward through each layer. Each layer says 'here's how much I contributed to the error, and here's the gradient for the layer before me'. 100 layers of chain rule applications = a trained deep network! He initialization prevents the signal from vanishing (too small) or exploding (too large) as it passes through layers. 🕸",
+                tips: ["He initialization for ReLU layers: √(2/fan_in). Xavier for sigmoid/tanh: √(1/fan_in).", "Adam optimizer: combines momentum + adaptive learning rates. Almost always outperforms plain SGD.", "More layers = more abstract representations. But also more risk of vanishing gradients and overfitting!"]
+            }
+
+        ]; // End of LESSONS array
+
+        // ════════════════════════════════════════════════════
+        // APP STATE & LOGIC
+        // ════════════════════════════════════════════════════
+        const TOTAL = LESSONS.length;   // 15
+        const FIRST_FREE = 3;
+        let currentLesson = 1;
+        let monacoEditor = null;
+
+        function getDone() {
+            return parseInt(sessionStorage.getItem('prog_aiml') || '0');
+        }
+
+        function init() {
+            const params = new URLSearchParams(window.location.search);
+            currentLesson = Math.max(1, Math.min(parseInt(params.get('lesson') || '1', 10), TOTAL));
+            const name = sessionStorage.getItem('hikari_name') || '?';
+            document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('nav-xp').textContent = sessionStorage.getItem('hikari_xp') || '0';
+            spawnParticles();
+            renderLesson(currentLesson);
+            renderSidebarList();
+            renderStats();
+            showZenoFloat(`Welcome to The Frontier, ${name || 'Pioneer'}! The age of intelligent machines begins now! 🤖`);
+            initMonaco();
+        }
+
+        function spawnParticles() {
+            const c = document.getElementById('hero-particles');
+            const colors = ['#f472b6', '#a78bfa', '#ec4899'];
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement('div');
+                p.className = 'hero-particle';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                p.style.cssText = `left:${Math.random() * 100}%;bottom:-10px;` +
+                    `width:${2 + Math.random() * 3}px;height:${2 + Math.random() * 3}px;` +
+                    `background:${color};opacity:${0.3 + Math.random() * 0.5};` +
+                    `animation-duration:${4 + Math.random() * 7}s;animation-delay:${Math.random() * 6}s;`;
+                c.appendChild(p);
+            }
+        }
+
+        function renderLesson(n) {
+            const L = LESSONS[n - 1];
+            if (!L) return;
+            document.title = `Hikari — AI/ML: ${L.title}`;
+            document.getElementById('nav-lesson-name').textContent = L.title;
+            document.getElementById('hero-lesson-num').textContent = `LESSON ${String(n).padStart(2, '0')}`;
+            document.getElementById('hero-title').textContent = L.title;
+            document.getElementById('hero-dur').textContent = L.dur;
+            document.getElementById('hero-mod').textContent = L.mod;
+
+            const done = getDone();
+            const pct = Math.round((done / TOTAL) * 100);
+            document.getElementById('prog-bar').style.width = pct + '%';
+            document.getElementById('prog-pct').textContent = pct + '%';
+            document.getElementById('theory-content').innerHTML = L.theory;
+            document.getElementById('zeno-sidebar-tip').textContent = L.tips[Math.floor(Math.random() * L.tips.length)];
+            document.getElementById('zeno-resp').classList.remove('show');
+
+            if (monacoEditor) {
+                monacoEditor.setValue(L.code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+
+            const isCompleted = n <= done;
+            const isLocked = n > FIRST_FREE && n > done + 1;
+            const btnC = document.getElementById('btn-complete');
+            const btnN = document.getElementById('btn-next');
+
+            if (isCompleted) {
+                btnC.style.display = 'none'; btnN.style.display = 'flex';
+            } else if (isLocked) {
+                btnC.disabled = true; btnC.textContent = '🔒 COMPLETE PREV LESSON FIRST';
+                btnN.style.display = 'none';
+            } else {
+                btnC.disabled = false; btnC.textContent = '✅ COMPLETE & CONTINUE →';
+                btnC.style.display = 'block'; btnN.style.display = 'none';
+            }
+            document.getElementById('btn-prev').style.display = n === 1 ? 'none' : 'flex';
+            window.history.replaceState(null, '', `?lesson=${n}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderSidebarList() {
+            const done = getDone();
+            const list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+            let lastMod = 0;
+
+            LESSONS.forEach((L, i) => {
+                const n = i + 1;
+                const isUnlocked = n <= FIRST_FREE || n <= done + 1;
+                const isCompleted = n <= done;
+                const isActive = n === currentLesson;
+
+                if (L.modNum !== lastMod) {
+                    lastMod = L.modNum;
+                    const d = document.createElement('div');
+                    d.className = 'mod-div';
+                    d.textContent = `MOD ${String(L.modNum).padStart(2, '0')}`;
+                    list.appendChild(d);
+                }
+
+                const item = document.createElement('a');
+                item.className = 'll-item' +
+                    (isCompleted ? ' completed' : '') +
+                    (isActive ? ' active' : '') +
+                    (!isUnlocked ? ' locked' : '');
+                item.href = isUnlocked ? `?lesson=${n}` : '#';
+                item.innerHTML = `
+            <div class="ll-num">${String(n).padStart(2, '0')}</div>
+            <div class="ll-info">
+                <div class="ll-name">${L.emoji} ${L.title}</div>
+                <div class="ll-dur">${L.dur}</div>
+            </div>
+            <span class="ll-status">${isCompleted ? '✅' : isActive ? '▶' : isUnlocked ? '○' : '🔒'}</span>`;
+                if (isUnlocked) {
+                    item.addEventListener('click', e => {
+                        e.preventDefault();
+                        currentLesson = n;
+                        renderLesson(n);
+                        renderSidebarList();
+                        renderStats();
+                    });
+                }
+                list.appendChild(item);
+            });
+        }
+
+        function renderStats() {
+            const done = getDone();
+            const xp = sessionStorage.getItem('hikari_xp') || '0';
+            const L = LESSONS[currentLesson - 1];
+            document.getElementById('stat-done').textContent = `${done} / ${TOTAL}`;
+            document.getElementById('stat-xp').textContent = `${xp} XP`;
+            document.getElementById('stat-mod').textContent = L ? L.mod.split('—')[0].trim() : '';
+            document.getElementById('stat-pct').textContent = Math.round((done / TOTAL) * 100) + '%';
+        }
+
+        function completeLesson() {
+            const n = currentLesson;
+            const done = getDone();
+            if (n > done + 1 && n > FIRST_FREE) return;
+            if (n <= done) { goLesson(1); return; }
+
+            const newDone = Math.max(done, n);
+            sessionStorage.setItem('prog_aiml', newDone);
+
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0') + 50;
+            sessionStorage.setItem('hikari_xp', xp);
+            document.getElementById('nav-xp').textContent = xp;
+
+            showToast('⚡ +50 XP EARNED!');
+            if (n < TOTAL) setTimeout(() => showUnlock(), 800);
+
+            setTimeout(() => {
+                if (n < TOTAL) {
+                    currentLesson = n + 1;
+                    renderLesson(currentLesson);
+                    renderSidebarList();
+                    renderStats();
+                } else {
+                    showToast('🏆 AI/ML MODULE I-IV COMPLETE!');
+                    setTimeout(() => { window.location.href = 'aiml.html'; }, 2200);
+                }
+            }, 500);
+        }
+
+        function goLesson(dir) {
+            const n = currentLesson + dir;
+            if (n < 1 || n > TOTAL) return;
+            currentLesson = n;
+            renderLesson(n);
+            renderSidebarList();
+            renderStats();
+        }
+
+        // ── MONACO EDITOR ──
+        function initMonaco() {
+            require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+            require(['vs/editor/editor.main'], function () {
+                monacoEditor = monaco.editor.create(document.getElementById('monaco-editor'), {
+                    value: LESSONS[currentLesson - 1].code,
+                    language: 'python',
+                    theme: 'vs-dark',
+                    minimap: { enabled: false },
+                    fontSize: 13,
+                    lineNumbers: 'on',
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    padding: { top: 12, bottom: 12 },
+                    fontFamily: "'Courier New', monospace"
+                });
+            });
+        }
+
+        function runCode() {
+            const output = document.getElementById('output-text');
+            output.className = 'output-text';
+            output.textContent = '▶ Running... (Connect to Python backend for full execution)\n\n' +
+                'This code runs perfectly in any Python environment:\n' +
+                '• Paste into replit.com for instant browser execution\n' +
+                '• Or run locally: python3 lesson.py\n' +
+                '• scikit-learn versions of these algorithms: pip install scikit-learn';
+        }
+
+        function resetCode() {
+            if (monacoEditor) {
+                monacoEditor.setValue(LESSONS[currentLesson - 1].code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+        }
+
+        // ── GEMINI AI ──
+        const GEMINI_KEY = "YOUR_GEMINI_API_KEY_HERE";
+
+        async function askZeno() {
+            const resp = document.getElementById('zeno-resp');
+            const body = document.getElementById('zeno-resp-body');
+            resp.classList.add('show');
+            body.innerHTML = '<div class="zeno-typing"><span></span><span></span><span></span></div>';
+
+            const L = LESSONS[currentLesson - 1];
+            const prompt = `You are Zeno, the Archmage of Wisdom and AI tutor for the Hikari learning platform. A student is studying "${L.title}" in the AI/ML course (The Frontier). Give a helpful, encouraging explanation (3-4 sentences), use simple language, add a frontier/technology RPG metaphor, and end with something motivational. Context to incorporate: ${L.zenoHint}`;
+
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0') + 5;
+            sessionStorage.setItem('hikari_xp', xp);
+            document.getElementById('nav-xp').textContent = xp;
+
+            if (GEMINI_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+                await typeText(body, L.zenoHint);
+                return;
+            }
+            try {
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`,
+                    {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { maxOutputTokens: 300, temperature: 0.75 }
+                        })
+                    }
+                );
+                const data = await res.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || L.zenoHint;
+                await typeText(body,
+                    text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/`([^`]+)`/g, '<code>$1</code>')
+                        .replace(/\n/g, '<br>'));
+            } catch (e) {
+                await typeText(body, L.zenoHint);
+            }
+        }
+
+        async function typeText(el, text) {
+            el.innerHTML = ''; let i = 0;
+            return new Promise(res => {
+                const iv = setInterval(() => {
+                    if (i >= text.length) { clearInterval(iv); res(); }
+                    else { el.innerHTML += text[i]; i++; }
+                }, 12);
+            });
+        }
+
+        function showZenoFloat(msg) {
+            const f = document.getElementById('zeno-float');
+            const t = document.getElementById('zeno-float-text');
+            f.style.display = 'flex'; t.textContent = ''; let i = 0;
+            const iv = setInterval(() => {
+                if (i >= msg.length) clearInterval(iv);
+                else { t.textContent += msg[i]; i++; }
+            }, 22);
+            setTimeout(() => { f.style.display = 'none'; }, 9000);
+        }
+
+        function dismissFloat() { document.getElementById('zeno-float').style.display = 'none'; }
+
+        function showToast(msg) {
+            const t = document.getElementById('xp-toast');
+            t.textContent = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function showUnlock() {
+            const b = document.getElementById('unlock-banner');
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

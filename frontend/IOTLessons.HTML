@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikari — IoT Lesson</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <style>
+        :root {
+            --gold: #f5c842;
+            --gold-dark: #c9a020;
+            --teal: #4ecdc4;
+            --teal-dark: #3ab5ac;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --bg: #0a0e18;
+            --card: #111827;
+            --card2: #161f30;
+            --text: #f0f4f8;
+            --muted: #8b95a9;
+            --border: rgba(255, 255, 255, 0.07);
+            --accent: #4ecdc4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            opacity: 0;
+            animation: fadeIn .6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 62px;
+            background: rgba(8, 12, 22, .97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 16px;
+        }
+
+        .nav-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .nav-sep {
+            color: var(--border);
+            font-size: 18px;
+        }
+
+        .nav-breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-breadcrumb a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav-breadcrumb a:hover {
+            color: var(--teal);
+        }
+
+        .nav-breadcrumb span {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .xp-chip {
+            background: rgba(245, 200, 66, .12);
+            border: 1px solid rgba(245, 200, 66, .3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #0a0f17;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        .lesson-hero {
+            margin-top: 62px;
+            padding: 32px 48px 24px;
+            background: linear-gradient(135deg, #000810 0%, #001020 50%, #001a33 100%);
+            border-bottom: 1px solid rgba(78, 205, 196, .15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hero-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatP linear infinite;
+            opacity: .5;
+        }
+
+        @keyframes floatP {
+            0% {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .5;
+            }
+
+            100% {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(78, 205, 196, .3), transparent);
+            animation: scanMove 4s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .subject-tag {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .lesson-number {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: rgba(78, 205, 196, .6);
+            margin-bottom: 6px;
+        }
+
+        .lesson-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 17px;
+            color: #fff;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .meta-badge {
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-badge.xp {
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .meta-badge.diff {
+            color: var(--teal);
+            background: rgba(78, 205, 196, .08);
+            border-color: rgba(78, 205, 196, .2);
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .prog-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .prog-outer {
+            flex: 1;
+            max-width: 320px;
+            height: 8px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-inner {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--teal), #00ffd5);
+            transition: width .8s ease;
+        }
+
+        .prog-pct {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        .lesson-layout {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 32px 48px 100px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media(max-width:920px) {
+            .lesson-layout {
+                grid-template-columns: 1fr;
+                padding: 20px 20px 80px;
+            }
+
+            .lesson-hero {
+                padding: 24px 20px 20px;
+            }
+        }
+
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .lcard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .lcard-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lcard-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            background: rgba(78, 205, 196, .12);
+            flex-shrink: 0;
+        }
+
+        .lcard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .lcard-body {
+            padding: 22px;
+        }
+
+        .theory p {
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.85;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .theory strong {
+            color: var(--accent);
+            font-weight: 900;
+        }
+
+        .theory h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+            margin: 22px 0 10px;
+            line-height: 1.7;
+        }
+
+        .theory ul {
+            margin: 0 0 14px 20px;
+        }
+
+        .theory ul li {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.75;
+            margin-bottom: 5px;
+        }
+
+        .theory ul li::marker {
+            color: var(--teal);
+        }
+
+        .tip-box {
+            background: rgba(78, 205, 196, .06);
+            border: 1px solid rgba(78, 205, 196, .18);
+            border-left: 4px solid var(--teal);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.75;
+            font-weight: 700;
+        }
+
+        .tip-box.warn {
+            background: rgba(231, 76, 60, .06);
+            border-color: rgba(231, 76, 60, .18);
+            border-left-color: var(--red);
+        }
+
+        .tip-box.info {
+            background: rgba(167, 139, 250, .06);
+            border-color: rgba(167, 139, 250, .18);
+            border-left-color: var(--purple);
+        }
+
+        .tip-box.gold {
+            background: rgba(245, 200, 66, .06);
+            border-color: rgba(245, 200, 66, .18);
+            border-left-color: var(--gold);
+        }
+
+        .tip-box .tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--teal);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .tip-box.warn .tip-label {
+            color: var(--red);
+        }
+
+        .tip-box.info .tip-label {
+            color: var(--purple);
+        }
+
+        .tip-box.gold .tip-label {
+            color: var(--gold);
+        }
+
+        .theory table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 13px;
+        }
+
+        .theory th {
+            background: rgba(78, 205, 196, .1);
+            color: var(--teal);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 10px 14px;
+            text-align: left;
+            border: 1px solid rgba(78, 205, 196, .2);
+        }
+
+        .theory td {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .theory tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .editor-wrap {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(78, 205, 196, .2);
+        }
+
+        .editor-topbar {
+            background: #161b22;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .editor-lang {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        .editor-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-run {
+            background: var(--teal);
+            color: #0a0f17;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-run:hover {
+            background: var(--teal-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        #monaco-editor {
+            height: 260px;
+            width: 100%;
+        }
+
+        .editor-output {
+            background: #0d1117;
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            min-height: 56px;
+        }
+
+        .output-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .output-text {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #81e6d9;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .output-text.err {
+            color: #f87171;
+        }
+
+        .zeno-ask-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(78, 205, 196, .12), rgba(78, 205, 196, .05));
+            border: 1px solid rgba(78, 205, 196, .3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: .25s;
+            text-align: left;
+        }
+
+        .zeno-ask-btn:hover {
+            border-color: var(--teal);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(78, 205, 196, .15);
+        }
+
+        .zeno-ask-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .zeno-ask-text strong {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--teal);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .zeno-ask-text span {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .zeno-ask-arrow {
+            margin-left: auto;
+            color: var(--teal);
+            font-size: 18px;
+        }
+
+        .zeno-response {
+            display: none;
+            background: var(--card2);
+            border: 1px solid rgba(78, 205, 196, .2);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 12px;
+        }
+
+        .zeno-response.show {
+            display: block;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-resp-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .zeno-resp-head span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        .zeno-resp-body {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        .zeno-typing {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .zeno-typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--teal);
+            border-radius: 50%;
+            animation: bounce .8s infinite;
+        }
+
+        .zeno-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .zeno-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .lesson-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-prev {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            transition: .25s;
+            border: 2px solid rgba(255, 255, 255, .15);
+            color: var(--muted);
+            background: transparent;
+        }
+
+        .btn-prev:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .btn-complete {
+            flex: 1;
+            background: var(--gold);
+            color: #111;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 5px 0 var(--gold-dark);
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--gold-dark);
+        }
+
+        .btn-complete:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--gold-dark);
+        }
+
+        .btn-complete:disabled {
+            background: #555;
+            color: #888;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-next-only {
+            background: var(--teal);
+            color: #0a0f17;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            transition: .2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+        }
+
+        .btn-next-only:hover {
+            background: var(--teal-dark);
+            transform: translateY(-2px);
+        }
+
+        .lesson-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 82px;
+        }
+
+        .scard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .scard-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .scard-body {
+            padding: 16px;
+        }
+
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .lesson-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lesson-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .ll-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+            text-decoration: none;
+        }
+
+        .ll-item:hover {
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .ll-item.active {
+            background: rgba(78, 205, 196, .08);
+            border: 1px solid rgba(78, 205, 196, .2);
+        }
+
+        .ll-item.completed .ll-num {
+            background: rgba(78, 205, 196, .15);
+            color: var(--teal);
+        }
+
+        .ll-item.locked {
+            opacity: .4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ll-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .ll-item.active .ll-num {
+            background: rgba(245, 200, 66, .15);
+            color: var(--gold);
+        }
+
+        .ll-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ll-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ll-item.active .ll-name {
+            color: var(--teal);
+        }
+
+        .ll-dur {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ll-status {
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .zeno-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+        }
+
+        .zeno-tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--teal);
+            margin-bottom: 4px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .stat-val.gold {
+            color: var(--gold);
+        }
+
+        .stat-val.teal {
+            color: var(--teal);
+        }
+
+        .xp-toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--teal), #00ffd5);
+            color: #0a0f17;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: .4s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 8px 32px rgba(78, 205, 196, .4);
+        }
+
+        .xp-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .unlock-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--teal), var(--gold));
+            color: #111;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            opacity: 0;
+            transition: .5s cubic-bezier(.34, 1.56, .64, 1);
+            white-space: nowrap;
+            font-weight: 900;
+        }
+
+        .unlock-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .mod-div {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            padding: 8px 12px 4px;
+            letter-spacing: 2px;
+        }
+
+        .zeno-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .zeno-float-svg {
+            animation: zenoBob 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes zenoBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .zeno-float-bubble {
+            background: #fff;
+            border: 3px solid var(--gold);
+            border-radius: 14px 14px 14px 2px;
+            padding: 10px 14px;
+            max-width: 240px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+        }
+
+        .zeno-speaker {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--teal);
+            margin-bottom: 4px;
+        }
+
+        footer {
+            background: #0a0e18;
+            border-top: 1px solid var(--border);
+            padding: 24px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">☀️ Hikari</a>
+        <span class="nav-sep">›</span>
+        <div class="nav-breadcrumb">
+            <a href="courses.html">Courses</a><span>›</span>
+            <a href="iot.html">IoT</a><span>›</span>
+            <span id="nav-lesson-name">Lesson</span>
+        </div>
+        <div class="nav-right">
+            <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+            <a href="profile.html" class="nav-avatar" id="nav-avatar">?</a>
+        </div>
+    </nav>
+
+    <div class="lesson-hero">
+        <div class="hero-particles" id="hero-particles"></div>
+        <div class="scan-line"></div>
+        <div class="hero-content">
+            <span class="subject-tag">📡 INTERNET OF THINGS · CYBERPUNK CITY</span>
+            <div class="lesson-number" id="hero-lesson-num">LESSON 01</div>
+            <div class="lesson-title" id="hero-title">Loading...</div>
+            <div class="lesson-meta">
+                <span class="meta-badge">⏱ <span id="hero-dur">–</span></span>
+                <span class="meta-badge xp">⚡ +50 XP</span>
+                <span class="meta-badge diff" id="hero-mod">Module I</span>
+            </div>
+            <div class="progress-row">
+                <span class="prog-label">PROGRESS</span>
+                <div class="prog-outer">
+                    <div class="prog-inner" id="prog-bar" style="width:0%"></div>
+                </div>
+                <span class="prog-pct" id="prog-pct">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="lesson-layout">
+        <div class="lesson-main">
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">📡</div>
+                    <div class="lcard-title">LESSON CONTENT</div>
+                </div>
+                <div class="lcard-body">
+                    <div class="theory" id="theory-content">Loading...</div>
+                </div>
+            </div>
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">💻</div>
+                    <div class="lcard-title">TRY IT YOURSELF</div>
+                </div>
+                <div class="lcard-body" style="padding:0;">
+                    <div class="editor-wrap">
+                        <div class="editor-topbar">
+                            <span class="editor-lang">📡 PYTHON / MICROPYTHON</span>
+                            <div class="editor-btns">
+                                <button class="btn-reset" onclick="resetCode()">↺ RESET</button>
+                                <button class="btn-run" onclick="runCode()">▶ RUN</button>
+                            </div>
+                        </div>
+                        <div id="monaco-editor"></div>
+                        <div class="editor-output">
+                            <div class="output-label">OUTPUT</div>
+                            <div class="output-text" id="output-text">// Click ▶ RUN to execute your code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">🧙</div>
+                    <div class="lcard-title">ASK ZENO FOR A HINT</div>
+                </div>
+                <div class="lcard-body">
+                    <button class="zeno-ask-btn" onclick="askZeno()">
+                        <span class="zeno-ask-icon">🔮</span>
+                        <div class="zeno-ask-text"><strong>SUMMON ZENO</strong><span>Get an AI-powered explanation of
+                                this IoT concept</span></div>
+                        <span class="zeno-ask-arrow">›</span>
+                    </button>
+                    <div class="zeno-response" id="zeno-resp">
+                        <div class="zeno-resp-head"><span>🧙 ZENO SAYS</span></div>
+                        <div class="zeno-resp-body" id="zeno-resp-body">
+                            <div class="zeno-typing"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lesson-nav">
+                <button class="btn-prev" id="btn-prev" onclick="goLesson(-1)">← PREV</button>
+                <button class="btn-complete" id="btn-complete" onclick="completeLesson()">✅ COMPLETE & CONTINUE
+                    →</button>
+                <button class="btn-next-only" id="btn-next" onclick="goLesson(1)" style="display:none;">NEXT →</button>
+            </div>
+        </div>
+
+        <div class="lesson-sidebar">
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📊 YOUR PROGRESS</div>
+                </div>
+                <div class="scard-body">
+                    <div class="stat-row"><span class="stat-label">Lessons Done</span><span class="stat-val teal"
+                            id="stat-done">0 / 19</span></div>
+                    <div class="stat-row"><span class="stat-label">XP Earned</span><span class="stat-val gold"
+                            id="stat-xp">0 XP</span></div>
+                    <div class="stat-row"><span class="stat-label">Module</span><span class="stat-val"
+                            id="stat-mod">Module I</span></div>
+                    <div class="stat-row"><span class="stat-label">Completion</span><span class="stat-val"
+                            id="stat-pct">0%</span></div>
+                </div>
+            </div>
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📋 ALL LESSONS</div>
+                </div>
+                <div class="scard-body" style="padding:8px;">
+                    <div class="lesson-list" id="lesson-list"></div>
+                </div>
+            </div>
+            <div class="scard">
+                <div class="scard-body">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                        <svg width="64" height="80" viewBox="0 0 64 80"
+                            style="image-rendering:pixelated;animation:zenoBob 2s ease-in-out infinite;">
+                            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+                            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+                            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+                            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+                            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+                            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+                            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+                            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+                            <rect x="46" y="40" width="4" height="4" fill="#4ecdc4" />
+                            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+                            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+                            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+                        </svg>
+                        <div class="zeno-bubble">
+                            <div class="zeno-tip-label">🧙 ZENO'S TIP</div>
+                            <span id="zeno-sidebar-tip">Loading tip...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="zeno-float" id="zeno-float" style="display:none;">
+        <div class="zeno-float-bubble">
+            <div class="zeno-speaker">🧙 ZENO</div><span id="zeno-float-text"></span>
+        </div>
+        <svg width="56" height="70" viewBox="0 0 64 80" class="zeno-float-svg" onclick="dismissFloat()">
+            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+            <rect x="24" y="22" width="16" height="22" fill="#8b5cf6" />
+            <rect x="20" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="40" y="22" width="4" height="16" fill="#7c3aed" />
+            <rect x="44" y="36" width="6" height="4" fill="#a78bfa" />
+            <rect x="46" y="40" width="4" height="4" fill="#4ecdc4" />
+            <rect x="24" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="34" y="44" width="6" height="12" fill="#6d28d9" />
+            <rect x="22" y="56" width="8" height="4" fill="#5b21b6" />
+            <rect x="34" y="56" width="8" height="4" fill="#5b21b6" />
+        </svg>
+    </div>
+
+    <div class="xp-toast" id="xp-toast">⚡ +50 XP EARNED!</div>
+    <div class="unlock-banner" id="unlock-banner">🔓 NEW LESSON UNLOCKED!</div>
+
+    <footer>
+        <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--gold);">☀️ Hikari</span>
+        <div style="display:flex;gap:20px;"><a href="#"
+                style="font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;">About</a><a href="#"
+                style="font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;">Privacy</a><a href="#"
+                style="font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;">Terms</a></div>
+        <span style="font-size:13px;font-weight:700;color:var(--muted);">Made with ❤️ in India</span>
+    </footer>
+
+    <script>
+        const LESSONS = [
+            {
+                id: 1, title: "What is IoT?", emoji: "🌐", dur: "12 min", mod: "Module I — IoT Foundations", modNum: 1,
+                theory: `<p>Welcome to the <strong>Cyberpunk City</strong> of Internet of Things! <strong>IoT</strong> is the network of physical objects embedded with sensors, software, and connectivity that enables them to collect and exchange data — without human-to-human interaction.</p><h3>🌐 THE CONNECTED WORLD</h3><p>By 2030, over <strong>29 billion</strong> IoT devices will be connected worldwide. Every thermostat, smartwatch, factory robot, and vehicle is becoming an IoT node:</p><ul><li><strong>Smart Home</strong> — thermostats, lights, locks, cameras</li><li><strong>Wearables</strong> — fitness bands, smartwatches, medical sensors</li><li><strong>Industrial IoT</strong> — factory automation, predictive maintenance</li><li><strong>Smart Cities</strong> — traffic management, energy grids, waste monitoring</li><li><strong>Agriculture</strong> — soil moisture, automated irrigation, crop monitoring</li></ul><div class="tip-box"><span class="tip-label">📡 HISTORY</span>The term "Internet of Things" was coined by <strong>Kevin Ashton</strong> at MIT in 1999 while working on RFID supply chain tracking. Today his vision is reality — 15B+ devices and growing fast!</div><h3>⚙️ THE IoT ECOSYSTEM</h3><ul><li><strong>Things</strong> — physical devices with sensors/actuators</li><li><strong>Connectivity</strong> — WiFi, Bluetooth, Zigbee, LoRa, cellular</li><li><strong>Data Processing</strong> — cloud platforms, edge computing</li><li><strong>Applications</strong> — dashboards, mobile apps, automation rules</li></ul><div class="tip-box info"><span class="tip-label">💡 KEY NUMBERS</span>15B connected devices in 2023, projected 29B by 2030. IoT market: $1.1 trillion by 2026. Data generated: 73 ZB/year by 2025. The physical world is being digitized one sensor at a time!</div>`,
+                code: `# IoT Smart City Sensor Simulation\nimport random\nfrom datetime import datetime\n\nclass IoTDevice:\n    def __init__(self, device_id, device_type, location):\n        self.device_id = device_id\n        self.device_type = device_type\n        self.location = location\n\n    def read_sensor(self):\n        if self.device_type == "temperature":\n            return round(20 + random.uniform(-5, 15), 1)\n        elif self.device_type == "air_quality":\n            return random.randint(20, 180)  # AQI\n        elif self.device_type == "traffic":\n            return random.randint(0, 200)   # vehicles/min\n        return None\n\n    def transmit(self):\n        return {\n            "device_id": self.device_id,\n            "type": self.device_type,\n            "location": self.location,\n            "value": self.read_sensor(),\n            "timestamp": datetime.now().strftime("%H:%M:%S")\n        }\n\ncity_devices = [\n    IoTDevice("TEMP_001", "temperature", "Connaught Place"),\n    IoTDevice("AIR_001",  "air_quality", "Anand Vihar"),\n    IoTDevice("TRAF_001", "traffic",     "ITO Crossing"),\n]\n\nprint("📡 Smart City IoT — Live Readings:")\nfor device in city_devices:\n    data = device.transmit()\n    print(f"  [{data['device_id']}] {data['location']:20} → {data['type']:12} = {data['value']}")`,
+                zenoHint: "IoT is the bridge between physical and digital worlds! The magic isn't in any single device — it's in the NETWORK. One temperature sensor is just data. A thousand sensors across a city = a real-time heat map that optimizes energy and saves lives. IoT is about collective intelligence! 🌐",
+                tips: ["IoT = physical objects + sensors + internet + data processing. Simple concept, massive impact!", "29B devices by 2030 — learning IoT now puts you ahead of a trillion-dollar industry!", "Most important IoT skill: designing systems that fail gracefully when connectivity drops."]
+            },
+
+            {
+                id: 2, title: "IoT Architecture Layers", emoji: "🏗", dur: "16 min", mod: "Module I — IoT Foundations", modNum: 1,
+                theory: `<p>IoT systems are organized in <strong>layers</strong>, each with distinct responsibilities. The <strong>5-Layer Architecture</strong> is the most comprehensive model used in industry.</p><h3>🏗️ 5-LAYER ARCHITECTURE</h3><table><tr><th>Layer</th><th>Name</th><th>Function</th><th>Examples</th></tr><tr><td>5</td><td><strong>Business</strong></td><td>Business logic, analytics</td><td>ERP, BI dashboards</td></tr><tr><td>4</td><td><strong>Application</strong></td><td>Service delivery to users</td><td>Smart home app</td></tr><tr><td>3</td><td><strong>Middleware</strong></td><td>Data management, processing</td><td>AWS IoT Core, ThingSpeak</td></tr><tr><td>2</td><td><strong>Network</strong></td><td>Data transmission</td><td>WiFi, BLE, Zigbee, 5G</td></tr><tr><td>1</td><td><strong>Perception</strong></td><td>Sensing and actuation</td><td>DHT22, PIR, GPS, motors</td></tr></table><div class="tip-box"><span class="tip-label">⚡ EDGE COMPUTING</span>Modern IoT adds an <strong>Edge/Fog Computing</strong> layer between Perception and Network. Instead of sending ALL raw data to the cloud (expensive, slow), edge devices pre-process locally and only send meaningful data. A camera detecting motion locally vs uploading 24/7 = 1000x less bandwidth!</div><h3>🌐 DATA FLOW</h3><p>Data flows <strong>upward</strong> through layers (sensor → cloud) and control commands flow <strong>downward</strong> (cloud → actuator). This bidirectional flow makes IoT interactive and intelligent.</p><div class="tip-box info"><span class="tip-label">💡 IoT GATEWAY</span>IoT <strong>gateways</strong> sit between sensors and cloud. They aggregate data from multiple sensors, perform edge processing, translate protocols (Zigbee → MQTT), and manage device authentication. A Raspberry Pi commonly serves as a gateway!</div>`,
+                code: `# IoT 5-Layer Architecture — Data Flow Simulation\nimport json\nimport random\nfrom datetime import datetime\n\nprint("🏗️ IoT 5-LAYER ARCHITECTURE DEMO")\nprint("=" * 45)\n\n# Layer 1: Perception (Sensor reading)\nclass DHT22Sensor:\n    def read(self):\n        return {"temp": round(22 + random.gauss(3,1.5), 1),\n                "humidity": round(65 + random.gauss(0,5), 1)}\n\n# Layer 2: Network (MQTT transmission)\nclass NetworkLayer:\n    def transmit(self, data, protocol="MQTT/TLS"):\n        packet = {"protocol": protocol, "payload": data,\n                  "timestamp": datetime.now().isoformat(),\n                  "rssi": random.randint(-80,-30)}\n        return packet\n\n# Layer 3: Middleware (Cloud processing)\nclass CloudMiddleware:\n    def __init__(self): self.database = []\n    def process(self, packet):\n        self.database.append(packet["payload"])\n        return {"stored": True, "count": len(self.database)}\n\n# Layer 4: Application (Smart home logic)\nclass SmartHomeApp:\n    def decide(self, data):\n        if data.get("temp", 0) > 28:\n            return {"command": "AC", "action": "ON", "setpoint": 24}\n        return {"command": "AC", "action": "OFF"}\n\n# Full data flow\nprint("\\nSimulating 3 sensor cycles:\\n")\nsensor = DHT22Sensor()\nnetwork = NetworkLayer()\ncloud = CloudMiddleware()\napp = SmartHomeApp()\n\nfor i in range(3):\n    print(f"[Cycle {i+1}]")\n    raw = sensor.read()               # L1\n    packet = network.transmit(raw)    # L2\n    result = cloud.process(packet)    # L3\n    cmd = app.decide(raw)             # L4\n    print(f"  L1 SENSOR: T={raw['temp']}°C H={raw['humidity']}%")\n    print(f"  L2 NETWORK: RSSI={packet['rssi']}dBm")\n    print(f"  L3 CLOUD: stored={result['stored']} total={result['count']}")\n    print(f"  L4 APP: {json.dumps(cmd)}")`,
+                zenoHint: "IoT architecture is like a cyberpunk city — data flows like electricity from the ground up! Perception layer = eyes and ears, Network = nervous system, Middleware = brain memory, Application = decisions. The EDGE layer is the new frontier — pre-processing data locally before it hits the cloud saves 60-80% of costs! 🏗",
+                tips: ["Layer 1 (Perception) → Layer 5 (Business): data flows up, commands flow down!", "Gateways are traffic controllers between sensors and cloud — essential for protocol translation.", "Edge computing reduces cloud costs by 60-80% — process locally, send only insights!"]
+            },
+
+            {
+                id: 3, title: "Sensors & Actuators", emoji: "⚙️", dur: "18 min", mod: "Module I — IoT Foundations", modNum: 1,
+                theory: `<p><strong>Sensors</strong> are INPUT devices — they detect physical phenomena and convert to electrical signals. <strong>Actuators</strong> are OUTPUT devices — they receive signals and perform physical actions.</p><h3>📥 KEY SENSORS</h3><table><tr><th>Sensor</th><th>Measures</th><th>Interface</th><th>Common Use</th></tr><tr><td><strong>DHT22</strong></td><td>Temp + Humidity</td><td>Digital 1-Wire</td><td>Weather stations, HVAC</td></tr><tr><td><strong>HC-SR04</strong></td><td>Distance (ultrasonic)</td><td>Trigger/Echo</td><td>Obstacle detection, parking</td></tr><tr><td><strong>PIR HC-SR501</strong></td><td>Motion (infrared)</td><td>Digital OUT</td><td>Security, auto-lighting</td></tr><tr><td><strong>MPU6050</strong></td><td>Accelerometer+Gyro</td><td>I2C</td><td>Gesture recognition, drones</td></tr><tr><td><strong>MQ-2</strong></td><td>Gas/Smoke</td><td>Analog + Digital</td><td>Safety alarms</td></tr><tr><td><strong>NEO-6M</strong></td><td>GPS coordinates</td><td>UART</td><td>Asset tracking, navigation</td></tr></table><h3>📤 KEY ACTUATORS</h3><ul><li><strong>Relay Module</strong> — Switch high-voltage AC appliances safely from 3.3V MCU</li><li><strong>Servo Motor SG90</strong> — Precise angular control 0-180° (door locks, valves)</li><li><strong>DC Motor + L298N</strong> — Continuous rotation, speed via PWM (robots, fans)</li><li><strong>OLED / LCD</strong> — Display sensor readings or messages</li><li><strong>Buzzer</strong> — Audio alerts and notifications</li></ul><div class="tip-box warn"><span class="tip-label">⚠️ SAFETY</span>NEVER connect 230V AC directly to a microcontroller GPIO pin! Use a <strong>relay module</strong> to isolate high-voltage circuits. The relay acts as a safe switch controlled by the low-voltage MCU signal.</div><div class="tip-box info"><span class="tip-label">💡 INTERFACE TYPES</span><strong>Digital</strong>: HIGH/LOW only. <strong>Analog</strong>: Continuous 0-5V (needs ADC). <strong>I2C</strong>: Two-wire, multiple devices on same bus. <strong>SPI</strong>: Four-wire, fast. <strong>UART</strong>: Serial TX/RX. <strong>PWM</strong>: Simulates analog for motors and LEDs.</div>`,
+                code: `# Sensors & Actuators Simulation\nimport random, math, time\n\nprint("⚙️ SENSORS & ACTUATORS DEMO")\nprint("=" * 40)\n\nclass DHT22:\n    def __init__(self, pin): self.pin = pin\n    def read(self):\n        return {"temp": round(25 + math.sin(time.time()/5)*3 + random.gauss(0,0.3), 1),\n                "humidity": round(65 + random.gauss(0,3), 1)}\n\nclass HCSR04:\n    def read(self):\n        pulse_us = random.uniform(100, 5800)\n        return round(pulse_us * 0.034 / 2, 1)  # cm\n\nclass PIR:\n    def read(self): return random.random() < 0.2\n\nclass Relay:\n    def __init__(self, pin, name):\n        self.pin = pin; self.name = name; self.state = False\n    def on(self):  self.state = True;  print(f"  🔌 RELAY [{self.name}] → ON")\n    def off(self): self.state = False; print(f"  🔌 RELAY [{self.name}] → OFF")\n\nclass Servo:\n    def __init__(self, pin): self.pin = pin; self.angle = 90\n    def set_angle(self, angle):\n        self.angle = max(0, min(180, angle))\n        print(f"  🔄 SERVO → {self.angle}°")\n\ndht = DHT22(pin=4)\nsonar = HCSR04()\npir = PIR()\nrelay_fan = Relay(pin=8, name="Ceiling Fan")\nrelay_ac  = Relay(pin=9, name="AC Unit")\nservo     = Servo(pin=10)\n\nprint("\\n📡 Reading sensors & controlling actuators:\\n")\nfor i in range(4):\n    temp_data = dht.read()\n    distance  = sonar.read()\n    motion    = pir.read()\n    print(f"Cycle {i+1}: T={temp_data['temp']}°C H={temp_data['humidity']}% Dist={distance}cm Motion={'YES' if motion else 'No'}")\n    if temp_data["temp"] > 27:\n        relay_fan.on(); relay_ac.on()\n    else:\n        relay_fan.off(); relay_ac.off()\n    if motion:\n        servo.set_angle(90)  # Open door\n    else:\n        servo.set_angle(0)`,
+                zenoHint: "Sensors are the sensory organs, actuators are the muscles of IoT! DHT22 is better than DHT11 (wider range, better accuracy). The relay module is your bridge between 3.3V microcontrollers and 230V AC — NEVER skip it! I2C bus is magic: connect up to 127 sensors on just 2 wires using unique addresses. ⚙️",
+                tips: ["DHT22 > DHT11: wider range (-40°C), better accuracy (±0.5°C). Worth the extra ₹50!", "Relay = safe bridge between 3.3V microcontrollers and 230V AC appliances. Always use it!", "I2C: multiple sensors on 2 wires (SDA+SCL) with unique addresses. Very efficient wiring!"]
+            },
+
+            {
+                id: 4, title: "Microcontrollers Overview", emoji: "🧠", dur: "15 min", mod: "Module I — IoT Foundations", modNum: 1,
+                theory: `<p>A <strong>microcontroller (MCU)</strong> is the brain of an IoT device — a single chip containing CPU, RAM, Flash memory, and programmable I/O peripherals. Unlike a computer, an MCU runs your specific program in an infinite loop.</p><h3>📊 POPULAR BOARDS</h3><table><tr><th>Board</th><th>CPU</th><th>RAM</th><th>WiFi/BT</th><th>Best For</th></tr><tr><td><strong>Arduino Uno</strong></td><td>ATmega328 8-bit 16MHz</td><td>2 KB</td><td>❌</td><td>Beginners, learning basics</td></tr><tr><td><strong>ESP8266</strong></td><td>32-bit 80MHz</td><td>80 KB</td><td>WiFi ✅</td><td>Cheap WiFi IoT</td></tr><tr><td><strong>ESP32</strong></td><td>Dual-core 32-bit 240MHz</td><td>520 KB</td><td>WiFi+BT ✅</td><td>Full IoT hub, MicroPython</td></tr><tr><td><strong>Raspberry Pi 4</strong></td><td>ARM64 1.8GHz</td><td>1-8 GB</td><td>WiFi+BT ✅</td><td>Edge AI, Linux gateway</td></tr><tr><td><strong>Pi Pico W</strong></td><td>RP2040 133MHz</td><td>264 KB</td><td>WiFi ✅</td><td>MicroPython, cost-effective</td></tr></table><div class="tip-box gold"><span class="tip-label">💡 WHICH TO CHOOSE?</span><strong>Learning</strong>: Arduino Uno. <strong>WiFi IoT</strong>: ESP32 (~₹400, dual-core, WiFi+BT, runs MicroPython). <strong>Edge AI</strong>: Raspberry Pi 4 (runs full Linux, Python, databases). <strong>Industrial</strong>: STM32 (real-time OS, wide temp range).</div><h3>🔧 KEY CONCEPTS</h3><ul><li><strong>GPIO</strong> — General Purpose I/O pins (digital input/output)</li><li><strong>ADC</strong> — Analog-to-Digital Converter (read sensor voltages, 12-bit = 0-4095)</li><li><strong>PWM</strong> — Pulse Width Modulation (simulate analog via rapid switching)</li><li><strong>Flash</strong> — stores your program (non-volatile, survives power off)</li><li><strong>SRAM</strong> — working memory during execution (volatile, lost on power off)</li></ul>`,
+                code: `# ESP32 MicroPython Simulation\nimport random, math, time\n\nprint("🧠 ESP32 MICROPYTHON SIMULATION")\nprint("CPU: Xtensa LX6 Dual-Core @ 240MHz")\nprint("RAM: 520KB | Flash: 4MB | GPIO: 36 pins\\n")\n\nclass ADC:\n    def __init__(self, pin): self.pin = pin\n    def read(self): return random.randint(0, 4095)  # 12-bit\n    def read_voltage(self): return round(self.read() / 4095 * 3.3, 3)\n    def read_percent(self): return round(self.read() / 4095 * 100, 1)\n\nclass PWM:\n    def __init__(self, pin, freq=1000): self.pin=pin; self.freq=freq; self.duty=0\n    def set_duty(self, pct):\n        self.duty = pct\n        bar = '█'*int(pct/10) + '░'*(10-int(pct/10))\n        print(f"  PWM[pin {self.pin}] {self.freq}Hz [{bar}] {pct:.0f}%")\n\nclass I2C:\n    def __init__(self, scl, sda): self.scl=scl; self.sda=sda\n    def scan(self): return [0x76, 0x68, 0x3C]  # BMP280, MPU6050, OLED\n\n# Initialize hardware\nmoisture = ADC(pin=34)\nlight    = ADC(pin=35)\nfan_pwm  = PWM(pin=18, freq=25000)\ni2c      = I2C(scl=22, sda=21)\n\nprint("I2C devices found:")\nnames = {0x76:"BMP280", 0x68:"MPU6050", 0x3C:"SSD1306 OLED"}\nfor addr in i2c.scan():\n    print(f"  0x{addr:02X} → {names[addr]}")\n\nprint("\\n🔄 Main Control Loop (5 cycles):")\nfor i in range(5):\n    m = moisture.read_percent()\n    l = light.read_percent()\n    temp = 22 + random.uniform(0, 12)\n    print(f"Cycle {i+1}: moisture={m:.0f}% light={l:.0f}% temp={temp:.1f}°C")\n    fan_speed = max(0, (temp - 22) / 12 * 100)\n    if temp > 28: fan_pwm.set_duty(fan_speed)`,
+                zenoHint: "The ESP32 is the king of IoT microcontrollers! Dual-core, WiFi, Bluetooth, 36 GPIO pins, 18 ADC channels, runs MicroPython — all for ₹400. The key insight: microcontrollers run your code in an infinite while True loop. No OS, no multitasking (unless using FreeRTOS). The 12-bit ADC gives 0-4095 for 0-3.3V. Formula: voltage = (adc_val/4095)*3.3 🧠",
+                tips: ["ESP32 is best value for WiFi IoT: dual-core, WiFi+BT, cheap (~₹400), runs MicroPython!", "ADC 12-bit: 0-4095 maps to 0-3.3V. voltage = (adc_val/4095)*3.3 — memorize this formula!", "PWM simulates analog by switching HIGH/LOW rapidly. Duty cycle = 'average' voltage perceived."]
+            },
+
+            {
+                id: 5, title: "WiFi & Bluetooth in IoT", emoji: "📶", dur: "16 min", mod: "Module II — Connectivity", modNum: 2,
+                theory: `<p><strong>WiFi</strong> and <strong>Bluetooth</strong> are the two most widely used short-range wireless protocols in IoT, each optimized for different use cases and power budgets.</p><h3>📶 WiFi IN IoT</h3><table><tr><th>Standard</th><th>Freq</th><th>Speed</th><th>Range</th><th>IoT Use</th></tr><tr><td>802.11b/g</td><td>2.4 GHz</td><td>54 Mbps</td><td>~50m</td><td>Most compatible</td></tr><tr><td>802.11n</td><td>2.4/5 GHz</td><td>600 Mbps</td><td>~70m</td><td>ESP32 standard</td></tr><tr><td>802.11ax (WiFi 6)</td><td>2.4/5/6 GHz</td><td>9.6 Gbps</td><td>~35m</td><td>Dense IoT environments</td></tr></table><div class="tip-box warn"><span class="tip-label">⚠️ WiFi POWER PROBLEM</span>WiFi consumes 70-250mA during active transmission. A 1000mAh battery lasts only 4-14 hours! Solution: ESP32 deep sleep mode (10µA). Wake → connect → transmit → sleep cycle achieves months of battery life!</div><h3>🔵 BLE (BLUETOOTH LOW ENERGY)</h3><p>BLE is the IoT champion of Bluetooth variants — 10-50x LESS power than Classic Bluetooth. Perfect for wearables, beacons, and asset tracking:</p><ul><li><strong>Range</strong>: ~50m indoor</li><li><strong>Power</strong>: 10-50µA average (months on coin cell battery!)</li><li><strong>GATT Services</strong>: Heart Rate, Temperature, Battery — standardized data formats</li><li><strong>Beacons</strong>: One-way broadcast for proximity detection (store navigation, asset tracking)</li></ul><div class="tip-box info"><span class="tip-label">💡 DECISION GUIDE</span>Use <strong>WiFi</strong>: high data rate, always plugged in, need internet access. Use <strong>BLE</strong>: battery-powered, small data, short-range, phone pairing. Use <strong>Both (ESP32)</strong>: full-featured IoT hub!</div>`,
+                code: `# WiFi & BLE IoT Simulation\nimport json, random, time, hashlib\nfrom datetime import datetime\n\nprint("📶 WiFi + BLE IoT DEMO\\n")\n\nclass WiFiManager:\n    def __init__(self, device="ESP32"):\n        self.device = device; self.connected = False; self.ip = None\n    def connect(self, ssid, password):\n        print(f"  Connecting to '{ssid}'...")\n        for step in ["Authenticating", "Associating", "Getting IP (DHCP)"]:\n            print(f"    ⏳ {step}")\n        self.connected = True\n        self.ip = f"192.168.1.{random.randint(100,200)}"\n        self.rssi = random.randint(-70,-30)\n        print(f"  ✅ Connected! IP: {self.ip} | RSSI: {self.rssi} dBm")\n    def deep_sleep_stats(self, wake_s=5, sleep_s=295):\n        duty_pct = wake_s / (wake_s + sleep_s) * 100\n        avg_ma = (wake_s * 150 + sleep_s * 0.01) / (wake_s + sleep_s)\n        days = 1000 / (avg_ma * 24)\n        print(f"\\n  💤 Deep Sleep Cycle:")\n        print(f"     Active: {wake_s}s @ 150mA | Sleep: {sleep_s}s @ 10µA")\n        print(f"     Avg current: {avg_ma:.2f}mA | Duty: {duty_pct:.1f}%")\n        print(f"     Battery life (1000mAh): {days:.0f} days!")\n\nclass BLEBeacon:\n    def __init__(self, name, tx_power=-59):\n        self.name = name; self.tx_power = tx_power\n    def estimate_distance(self, rssi):\n        if rssi >= self.tx_power: return 0.0\n        ratio = rssi / self.tx_power\n        return round(pow(ratio, 10), 2)\n    def advertise(self):\n        rssi = random.randint(-90,-30)\n        dist = self.estimate_distance(rssi)\n        prox = "Immediate" if dist < 0.5 else "Near" if dist < 3 else "Far"\n        return {"name":self.name,"rssi":rssi,"distance_m":dist,"proximity":prox}\n\nwifi = WiFiManager()\nwifi.connect("HomeNet_5G", "password123")\nwifi.deep_sleep_stats()\n\nprint("\\n🔵 BLE Beacon Demo:")\nbeacon = BLEBeacon("ShopBeacon_01")\nfor _ in range(4):\n    d = beacon.advertise()\n    print(f"  {d['name']} | RSSI:{d['rssi']}dBm | {d['distance_m']}m | {d['proximity']}")`,
+                zenoHint: "The deep sleep trick is how battery-powered IoT survives! ESP32 wakes every 5 minutes (5s active, 295s sleep). Active at 150mA, sleep at 10µA — 15000x power reduction. A 1000mAh battery lasts months instead of hours! BLE beacons are the digital breadcrumbs of physical spaces — stores track customer paths, hospitals track equipment, airports guide passengers with BLE. All from tiny, cheap chips! 📶",
+                tips: ["ESP32 deep sleep: 10µA vs 150mA active. Wake-transmit-sleep cycle = months of battery!", "BLE distance estimation: rough (±30%) due to interference. Use for proximity zones, not precision.", "WiFi and BLE can run simultaneously on ESP32 — BLE for phone control, WiFi for cloud data."]
+            },
+
+            {
+                id: 6, title: "Zigbee & Z-Wave", emoji: "📡", dur: "14 min", mod: "Module II — Connectivity", modNum: 2,
+                theory: `<p><strong>Zigbee</strong> and <strong>Z-Wave</strong> are purpose-built IoT mesh protocols designed for low-power home automation with many devices — unlike WiFi which is general-purpose.</p><h3>⬡ ZIGBEE (IEEE 802.15.4)</h3><ul><li><strong>Frequency</strong>: 2.4 GHz (global)</li><li><strong>Range</strong>: 10-100m per hop, unlimited through mesh</li><li><strong>Max Nodes</strong>: 65,000 per network!</li><li><strong>Power</strong>: Very low — battery lasts years</li><li><strong>Users</strong>: Philips Hue, Amazon Echo, Samsung SmartThings</li></ul><h3>⬡ ZIGBEE DEVICE ROLES</h3><table><tr><th>Role</th><th>Function</th><th>Power</th><th>Example</th></tr><tr><td><strong>Coordinator</strong></td><td>Network controller, 1 per network</td><td>Mains</td><td>Smart Hub</td></tr><tr><td><strong>Router</strong></td><td>Relays messages, extends range</td><td>Mains</td><td>Smart plug, bulb</td></tr><tr><td><strong>End Device</strong></td><td>Leaf node, can sleep between readings</td><td>Battery</td><td>Door sensor, motion detector</td></tr></table><h3>🔵 Z-WAVE</h3><ul><li><strong>Frequency</strong>: 868 MHz (EU), 908 MHz (US) — sub-GHz, NO WiFi interference!</li><li><strong>Range</strong>: 30-100m indoor</li><li><strong>Max Nodes</strong>: 232</li><li><strong>Advantage</strong>: Mandatory certification = guaranteed interoperability between brands</li></ul><div class="tip-box info"><span class="tip-label">💡 MATTER PROTOCOL</span><strong>Matter</strong> is the new open standard backed by Apple, Google, Amazon, and Samsung to unify all smart home protocols. Matter devices work with ALL major platforms. The future of IoT interoperability!</div>`,
+                code: `# Zigbee Mesh Network Simulation\nimport random\nfrom collections import defaultdict\n\nprint("📡 ZIGBEE MESH NETWORK DEMO\\n")\n\nclass ZigbeeDevice:\n    COORDINATOR = "Coordinator"\n    ROUTER = "Router"\n    END_DEVICE = "End Device"\n\n    def __init__(self, eui, dtype, name, location):\n        self.eui = eui; self.dtype = dtype\n        self.name = name; self.location = location\n        self.short_addr = None\n        self.battery = random.randint(60,100) if dtype==self.END_DEVICE else None\n        self.lqi = random.randint(150,255)\n\n    def read(self):\n        if "Door" in self.name: return {"open": random.random()<0.3}\n        if "Motion" in self.name: return {"motion": random.random()<0.2}\n        if "Temp" in self.name: return {"temp": round(22+random.gauss(2,1),1),"hum": round(60+random.gauss(0,5),1)}\n        return {}\n\nclass ZigbeeNetwork:\n    def __init__(self, pan_id="0x1A2B"):\n        self.pan_id = pan_id; self.devices = {}; self._addr = 1\n    def join(self, dev):\n        dev.short_addr = "0000" if dev.dtype==dev.COORDINATOR else f"{self._addr:04X}"\n        self._addr += 1\n        self.devices[dev.short_addr] = dev\n        bat = f" 🔋{dev.battery}%" if dev.battery else ""\n        print(f"  ✅ [0x{dev.short_addr}] {dev.name}{bat} LQI:{dev.lqi}")\n    def route(self, src_addr, dst="0000"):\n        routers = [d for d in self.devices.values() if d.dtype==d.ROUTER]\n        hops = random.randint(1, max(1,len(routers)))\n        return hops\n\nnet = ZigbeeNetwork()\nprint("🏠 Joining devices to Zigbee network:")\nfor dev in [\n    ZigbeeDevice("00:11:22:33:44:55:66:77", "Coordinator", "SmartThings Hub", "Living Room"),\n    ZigbeeDevice("00:11:22:33:44:55:66:88", "Router",      "Smart Plug",       "Bedroom"),\n    ZigbeeDevice("00:11:22:33:44:55:66:99", "Router",      "Light Bulb",       "Kitchen"),\n    ZigbeeDevice("00:11:22:33:44:55:66:AA", "End Device",  "Door Sensor",      "Front Door"),\n    ZigbeeDevice("00:11:22:33:44:55:66:BB", "End Device",  "Motion Sensor",    "Living Room"),\n    ZigbeeDevice("00:11:22:33:44:55:66:CC", "End Device",  "Temp Sensor",      "Bedroom"),\n]: net.join(dev)\n\nprint(f"\\nNetwork: {len(net.devices)} devices | PAN ID: {net.pan_id}")\nprint("\\n📡 End device readings routed to coordinator:")\nfor addr, dev in list(net.devices.items())[3:]:\n    reading = dev.read()\n    hops = net.route(addr)\n    print(f"  {dev.name}: {reading} → {hops} hop(s) to hub")`,
+                zenoHint: "Zigbee's mesh topology is its superpower — if one router fails, messages auto-reroute through others! A home with 10 Zigbee bulbs and plugs becomes a dense mesh where every mains-powered device is a signal repeater. Z-Wave's sub-GHz advantage: 868/908 MHz signals penetrate walls better than 2.4GHz WiFi/Zigbee, less congestion. Matter is the future — all major brands supporting it by 2025! 📡",
+                tips: ["Zigbee mesh = self-healing network. Add more router devices to extend range organically.", "Z-Wave sub-GHz: better wall penetration, less WiFi interference, but max 232 devices.", "Matter unifies Zigbee, Thread, WiFi under one app. The smart home wars are finally ending!"]
+            },
+
+            {
+                id: 7, title: "MQTT Protocol", emoji: "✉️", dur: "20 min", mod: "Module II — Connectivity", modNum: 2,
+                theory: `<p><strong>MQTT (Message Queuing Telemetry Transport)</strong> is the most widely used IoT messaging protocol. Designed in 1999 by IBM for satellite-linked oil pipeline monitoring, now powering AWS IoT Core, Azure IoT Hub, and ThingSpeak.</p><h3>✉️ PUBLISH-SUBSCRIBE MODEL</h3><ul><li><strong>Publisher</strong>: IoT device that SENDS data to a topic (e.g., temperature sensor)</li><li><strong>Broker</strong>: Central server routing messages (Mosquitto, HiveMQ, EMQX)</li><li><strong>Subscriber</strong>: Client that RECEIVES messages (dashboard, app, database)</li></ul><div class="tip-box"><span class="tip-label">📂 MQTT TOPICS</span>Topics are hierarchical strings: <code>home/bedroom/temperature</code>, <code>factory/line1/vibration</code>. Wildcards: <code>+</code> = single level, <code>#</code> = multi-level (subscribe to everything under home/ with home/#)</div><h3>⚡ QoS LEVELS</h3><table><tr><th>Level</th><th>Name</th><th>Guarantee</th><th>Use Case</th></tr><tr><td>QoS 0</td><td>At most once</td><td>Fire and forget — may be lost</td><td>Frequent sensor readings</td></tr><tr><td>QoS 1</td><td>At least once</td><td>Guaranteed, may duplicate</td><td>Commands, alerts</td></tr><tr><td>QoS 2</td><td>Exactly once</td><td>Guaranteed, no duplicates</td><td>Critical transactions</td></tr></table><div class="tip-box info"><span class="tip-label">💡 MQTT vs HTTP</span>MQTT header: 2 bytes minimum! HTTP header: ~1KB. For 1000 sensor readings/minute, MQTT uses ~95% less bandwidth. That's why it runs on MCUs with 80KB RAM!</div><h3>🔑 KILLER FEATURES</h3><ul><li><strong>Retained Messages</strong>: New subscribers instantly get last known state</li><li><strong>Last Will & Testament</strong>: Broker publishes disconnect message if device drops unexpectedly</li><li><strong>Persistent Sessions</strong>: Broker holds missed messages for reconnecting clients</li></ul>`,
+                code: `# MQTT Pub-Sub Simulation\nimport json, random\nfrom datetime import datetime\nfrom collections import defaultdict\n\nprint("✉️ MQTT BROKER + PUB/SUB DEMO\\n")\n\nclass MQTTBroker:\n    def __init__(self, host="mqtt.hikari-iot.com"):\n        self.host = host\n        self.subscribers = defaultdict(list)\n        self.retained = {}\n        self.count = 0\n    def subscribe(self, client_id, topic, callback):\n        self.subscribers[topic].append((client_id, callback))\n        if topic in self.retained:  # Send retained immediately\n            callback(self.retained[topic])\n    def publish(self, client_id, topic, payload, qos=0, retain=False):\n        self.count += 1\n        msg = {"topic":topic,"payload":payload,"from":client_id,\n               "ts":datetime.now().strftime("%H:%M:%S"),"qos":qos}\n        if retain: self.retained[topic] = msg\n        for cid, cb in self.subscribers.get(topic, []): cb(msg)\n        return self.count\n\nbroker = MQTTBroker()\nreadings = []\ndef on_reading(msg):\n    readings.append(msg)\n    p = json.loads(msg["payload"]) if isinstance(msg["payload"],str) else msg["payload"]\n    print(f"  📨 [{msg['topic']}] QoS:{msg['qos']} → {str(p)[:50]}")\n\nprint("📋 Subscriptions:")\nbroker.subscribe("dashboard", "home/+/temperature", on_reading)\nbroker.subscribe("db_logger", "home/#", lambda m: None)\nbroker.subscribe("mobile",   "home/alerts/#", on_reading)\nprint("  dashboard → home/+/temperature (wildcard)")\nprint("  db_logger → home/# (all topics)")\nprint("  mobile    → home/alerts/#")\n\nprint("\\n📡 Publishing sensor data:")\nbroker.publish("sensor_esp32", "home/bedroom/temperature",\n               json.dumps({"value":24.5,"unit":"°C"}), qos=1, retain=True)\nbroker.publish("sensor_esp32", "home/living/temperature",\n               json.dumps({"value":28.1,"unit":"°C"}), qos=0)\nbroker.publish("sensor_esp32", "home/alerts/high_temp",\n               json.dumps({"alert":"HIGH_TEMP","loc":"Living Room","val":28.1}), qos=2)\n\nprint(f"\\n✅ Broker stats: {broker.count} messages | {len(readings)} delivered")`,
+                zenoHint: "MQTT is the lingua franca of IoT! The pub-sub model is revolutionary — publishers and subscribers never talk directly. Add 100 new dashboards without changing sensor code! Retained messages solve 'what was the last state?'. Last Will & Testament is the heartbeat — if a device disconnects unexpectedly, the broker sends its 'death notice' automatically. ✉️",
+                tips: ["MQTT port 1883 (plain) or 8883 (TLS/SSL). Always use TLS in production — never plain!", "Retained messages = last known state. New subscribers immediately get current value. Essential!", "QoS 0 for high-frequency readings. QoS 2 for critical commands. QoS 1 for most alerts."]
+            },
+
+            {
+                id: 8, title: "HTTP vs CoAP", emoji: "🔀", dur: "14 min", mod: "Module II — Connectivity", modNum: 2,
+                theory: `<p><strong>CoAP (Constrained Application Protocol)</strong> is HTTP's IoT-optimized sibling. Designed for devices with limited CPU, RAM, and battery where full HTTP is too heavy.</p><h3>📊 HTTP vs CoAP</h3><table><tr><th>Feature</th><th>HTTP/1.1</th><th>CoAP</th></tr><tr><td>Transport</td><td>TCP</td><td>UDP</td></tr><tr><td>Min Header</td><td>~200 bytes</td><td><strong>4 bytes!</strong></td></tr><tr><td>Connection</td><td>Persistent TCP</td><td>Connectionless UDP</td></tr><tr><td>Port</td><td>80/443</td><td>5683/5684</td></tr><tr><td>Multicast</td><td>❌</td><td>✅ Native</td></tr><tr><td>Push/Observe</td><td>❌ (needs WebSocket)</td><td>✅ Native Observe</td></tr><tr><td>MCU Support</td><td>Heavy (KB-MB)</td><td>Ultra-light (Bytes-KB)</td></tr></table><div class="tip-box"><span class="tip-label">🔀 WHY UDP FOR CoAP?</span>TCP requires 3-way handshake (~45-165ms setup). For a battery sensor sending 1 byte per minute, TCP overhead is 90% wasted energy! CoAP over UDP: just send the packet. CoAP adds its own ACK (Confirmable messages) only when needed!</div><h3>👁️ CoAP OBSERVE (KILLER FEATURE)</h3><p>Client subscribes to a resource ONCE. Server pushes updates automatically whenever the value changes — like MQTT but using HTTP-style REST URIs.</p><div class="tip-box info"><span class="tip-label">💡 WHEN TO USE WHAT</span><strong>HTTP REST</strong>: Web dashboards, high-bandwidth, servers. <strong>CoAP</strong>: Constrained MCUs, battery-powered nodes. <strong>MQTT</strong>: Pub-sub fan-out, many subscribers. <strong>WebSocket</strong>: Bidirectional browser ↔ server.</div>`,
+                code: `# HTTP vs CoAP — Protocol Comparison\nimport json, random\nfrom datetime import datetime\n\nprint("🔀 HTTP vs CoAP EFFICIENCY DEMO\\n")\n\nclass HTTPClient:\n    HEADER_BYTES = 350  # Typical HTTP request header size\n    TCP_OVERHEAD_MS = 165  # 3-way handshake + TLS\n    def request(self, method, path, body=None):\n        body_bytes = len(json.dumps(body)) if body else 0\n        return {\n            "bytes": self.HEADER_BYTES + body_bytes,\n            "latency_ms": self.TCP_OVERHEAD_MS + random.randint(20,80)\n        }\n\nclass CoAPClient:\n    HEADER_BYTES = 4  # Fixed 4-byte CoAP header\n    def request(self, method, path, payload=None, confirmable=False):\n        option_bytes = len(path) + 4\n        body_bytes = len(json.dumps(payload)) if payload else 0\n        return {\n            "bytes": self.HEADER_BYTES + option_bytes + body_bytes,\n            "latency_ms": random.randint(5,20)  # No TCP handshake!\n        }\n    def observe(self, path, callback):\n        print(f"  👁️ CoAP OBSERVE → coap://server/{path}")\n        print("  Server PUSHES updates automatically (no polling):")\n        for i in range(4):\n            callback({"value": round(22+random.gauss(2,0.5),1), "seq": i})\n\nhttp = HTTPClient()\ncoap = CoAPClient()\nN = 20\n\nhttp_bytes = http_lat = 0\ncoap_bytes = coap_lat = 0\nfor i in range(N):\n    r1 = http.request("GET", "/api/sensors/temp001")\n    r2 = coap.request("GET", "sensors/temp001")\n    http_bytes += r1["bytes"]; http_lat += r1["latency_ms"]\n    coap_bytes += r2["bytes"]; coap_lat += r2["latency_ms"]\n\nprint(f"{'Protocol':<10} {'Total Bytes':>12} {'Avg Latency':>12}")\nprint("-" * 36)\nprint(f"{'HTTP/1.1':<10} {http_bytes:>12,} {http_lat/N:>11.0f}ms")\nprint(f"{'CoAP':<10} {coap_bytes:>12,} {coap_lat/N:>11.0f}ms")\nprint(f"\\nBandwidth saved: {(1-coap_bytes/http_bytes)*100:.1f}%")\nprint(f"Latency saved:   {(1-coap_lat/http_lat)*100:.1f}%")\n\nprint("\\n--- CoAP Observe (server push) ---")\ncoap.observe("sensors/temp", lambda d: print(f"  PUSH seq:{d['seq']} → {d['value']}°C"))`,
+                zenoHint: "CoAP is HTTP's tiny sibling built for devices that can't afford HTTP! The 4-byte header vs 200+ byte HTTP header: for a sensor sending readings every second for a year, CoAP saves 200MB of bandwidth vs HTTP! UDP removes the TCP handshake — critical when battery life is the constraint. CoAP Observe is the killer feature: instead of polling every 5 seconds (wasteful), the server pushes when values change! 🔀",
+                tips: ["CoAP 4-byte header vs HTTP 200+ bytes — 50x smaller! Massive battery and bandwidth savings.", "UDP = no handshake overhead. CoAP's Confirmable messages add ACK only when needed.", "Use CoAP Observe for server push from constrained devices — equivalent to MQTT subscriptions!"]
+            },
+
+            {
+                id: 9, title: "IoT Cloud Platforms", emoji: "☁️", dur: "16 min", mod: "Module III — Cloud & Data", modNum: 3,
+                theory: `<p>IoT cloud platforms provide infrastructure to connect, manage, process, and analyze data from millions of devices. They handle device authentication, message routing, storage, and analytics APIs.</p><h3>☁️ PLATFORM COMPARISON</h3><table><tr><th>Platform</th><th>Free Tier</th><th>Strengths</th><th>Best For</th></tr><tr><td><strong>AWS IoT Core</strong></td><td>250K msgs/mo</td><td>Enterprise scale, Rules engine, ML</td><td>Production enterprise</td></tr><tr><td><strong>Azure IoT Hub</strong></td><td>8K msgs/day</td><td>Device twins, Edge computing</td><td>Enterprise + ML</td></tr><tr><td><strong>ThingSpeak</strong></td><td>3M msgs/year</td><td>MATLAB analytics, instant charts</td><td>Students, prototyping</td></tr><tr><td><strong>Adafruit IO</strong></td><td>30 feeds</td><td>Dashboard builder, MQTT, webhooks</td><td>Makers, hobbyists</td></tr><tr><td><strong>ThingsBoard</strong></td><td>Free (self-hosted)</td><td>Full dashboards, rule engine</td><td>Custom deployments</td></tr><tr><td><strong>Node-RED</strong></td><td>Free</td><td>Visual flow programming</td><td>Edge logic, integration</td></tr></table><div class="tip-box gold"><span class="tip-label">💡 FOR BCA STUDENTS</span><strong>Start with ThingSpeak</strong>: Free, no credit card, instant charts, REST API. Perfect for projects! <strong>Then Adafruit IO</strong>: Beautiful dashboards, easy MQTT. <strong>Production</strong>: AWS IoT Core + DynamoDB + Lambda = enterprise-grade backend.</div><h3>🔧 KEY FEATURES</h3><ul><li><strong>Device Registry</strong>: Manage identities, certificates, metadata</li><li><strong>Message Broker</strong>: MQTT/HTTP routing between devices and cloud</li><li><strong>Rules Engine</strong>: Trigger actions (if temp > 30 → send alert SMS)</li><li><strong>Time Series Storage</strong>: InfluxDB, DynamoDB, TimescaleDB</li><li><strong>OTA Updates</strong>: Push firmware to thousands of devices remotely</li></ul>`,
+                code: `# IoT Cloud Platform Simulation\nimport json, math, random\nfrom datetime import datetime\nfrom collections import deque\n\nprint("☁️ IoT CLOUD PLATFORM DEMO\\n")\n\nclass ThingSpeakChannel:\n    def __init__(self, channel_id, name, api_key):\n        self.id = channel_id; self.name = name; self.key = api_key\n        self.feeds = deque(maxlen=8000)\n    def write(self, **fields):\n        entry = {"entry_id": len(self.feeds)+1,\n                 "created_at": datetime.now().strftime("%H:%M:%S"),\n                 **fields}\n        self.feeds.append(entry)\n        return entry["entry_id"]\n    def stats(self, field):\n        vals = [f[field] for f in self.feeds if field in f]\n        if not vals: return {}\n        return {"count":len(vals),"avg":round(sum(vals)/len(vals),2),\n                "max":round(max(vals),2),"min":round(min(vals),2)}\n\nclass AWSRulesEngine:\n    def __init__(self): self.rules=[]; self.alerts=[]\n    def add_rule(self, name, condition, action):\n        self.rules.append({"name":name,"condition":condition,"action":action})\n    def process(self, payload):\n        for rule in self.rules:\n            if rule["condition"](payload):\n                self.alerts.append({"rule":rule["name"],"payload":payload,\n                                    "time":datetime.now().strftime("%H:%M:%S")})\n                print(f"  🚨 RULE [{rule['name']}] → {rule['action']}")\n\nchannel = ThingSpeakChannel(2847361, "Smart Home Monitor", "HIKARI_KEY_XYZ")\nawsRules = AWSRulesEngine()\nawsRules.add_rule("HighTempAlert", lambda p: p.get("temp",0)>30,\n                  "sns:send_sms + lambda:turn_on_ac")\nawsRules.add_rule("LowHumidity",  lambda p: p.get("hum",100)<30,\n                  "iot:publish_alert + lambda:turn_on_humidifier")\n\nprint("📡 Streaming 30 sensor readings to cloud...\\n")\nfor i in range(30):\n    temp = round(24 + 8*math.sin(i*0.3) + random.gauss(0,0.5), 1)\n    hum  = round(60 + 15*math.cos(i*0.2) + random.gauss(0,1), 1)\n    entry_id = channel.write(field1=temp, field2=hum)\n    awsRules.process({"temp":temp, "hum":hum})\n\nprint(f"\\n📊 ThingSpeak Analytics (field1=Temperature):")\nfor k,v in channel.stats("field1").items(): print(f"  {k}: {v}")\nprint(f"\\nAWS Rules triggered: {len(awsRules.alerts)} alerts")`,
+                zenoHint: "IoT cloud platforms are the digital control rooms of the physical world! AWS IoT Device Shadow is brilliant — a JSON document of your device's last known state persists in the cloud even when the sensor is offline. ThingSpeak is your first stop — free, instant charts, simple REST API. ESP32 → MQTT → ThingSpeak = working IoT project in one afternoon for your BCA assignment! ☁️",
+                tips: ["ThingSpeak: perfect for BCA projects — free tier, instant charts, no credit card needed!", "AWS IoT Shadow = digital twin: device state lives in cloud even when sensor goes offline.", "Rules Engine: serverless IoT logic — 'if temp > 30, trigger Lambda' with zero backend code!"]
+            },
+
+            {
+                id: 10, title: "Data Collection & Storage", emoji: "💾", dur: "18 min", mod: "Module III — Cloud & Data", modNum: 3,
+                theory: `<p>IoT generates <strong>time-series data</strong> — sensor readings timestamped at regular intervals. Traditional relational databases weren't designed for this pattern, so specialized storage solutions emerged.</p><h3>⏱️ TIME-SERIES CHARACTERISTICS</h3><ul><li><strong>Write-heavy</strong>: Constant stream of new data (inserts >> updates)</li><li><strong>Time-ordered</strong>: Queries almost always based on time ranges</li><li><strong>High-volume</strong>: Thousands of readings per second from many devices</li><li><strong>Immutable</strong>: Historical data rarely changes</li><li><strong>Aggregation-friendly</strong>: "Avg temperature by hour" is the common query</li></ul><h3>🗄️ STORAGE OPTIONS</h3><table><tr><th>Database</th><th>Type</th><th>Compression</th><th>Best For</th></tr><tr><td><strong>InfluxDB</strong></td><td>Time-Series DB</td><td>10-40x</td><td>IoT metrics, monitoring</td></tr><tr><td><strong>TimescaleDB</strong></td><td>PostgreSQL + time</td><td>5-20x</td><td>SQL + time-series</td></tr><tr><td><strong>SQLite</strong></td><td>Embedded relational</td><td>None</td><td>Edge storage on gateway</td></tr><tr><td><strong>Redis</strong></td><td>In-memory KV</td><td>—</td><td>Real-time caching, queues</td></tr></table><div class="tip-box"><span class="tip-label">⏱️ OPTIMIZATIONS</span><strong>Chunking</strong>: Split data into hourly/daily files for fast range queries. <strong>Compression</strong>: Delta-encode timestamps + values = 10-40x smaller. <strong>Rollups</strong>: Auto-aggregate old data (1s → 1min → 1hr). <strong>Retention</strong>: Auto-delete data older than N days.</div><div class="tip-box info"><span class="tip-label">💡 STORE-AND-FORWARD</span>Always buffer data locally on the gateway (SQLite on RPi)! If cloud goes down, edge storage holds data until connectivity restores, then syncs. This pattern achieves 99.99% data integrity!</div>`,
+                code: `# IoT Data Pipeline — SQLite Edge Storage\nimport sqlite3, json, math, random\nfrom datetime import datetime\n\nprint("💾 IoT DATA PIPELINE DEMO\\n")\n\n# Edge storage using in-memory SQLite\nconn = sqlite3.connect(":memory:")\nconn.executescript("""\n    CREATE TABLE readings(\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        device_id TEXT NOT NULL,\n        sensor_type TEXT NOT NULL,\n        value REAL NOT NULL,\n        unit TEXT DEFAULT '',\n        synced INTEGER DEFAULT 0,\n        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP\n    );\n    CREATE INDEX idx_ts ON readings(timestamp);\n    CREATE INDEX idx_synced ON readings(synced);\n""")\nconn.commit()\n\ndef insert_batch(readings):\n    conn.executemany(\n        "INSERT INTO readings(device_id,sensor_type,value,unit) VALUES(?,?,?,?)",\n        readings\n    )\n    conn.commit()\n\n# Generate 100 sensor readings\nprint("📡 Inserting 100 sensor readings...")\nbatch = []\nfor i in range(100):\n    temp = round(24 + 4*math.sin(i*0.05) + random.gauss(0,0.3), 1)\n    if i == 50: temp = 42.0  # Anomaly spike!\n    batch.append(("ESP32_LR", "temperature", temp, "°C"))\n    batch.append(("ESP32_LR", "humidity", round(62+random.gauss(0,2),1), "%"))\ninsert_batch(batch)\n\ntotal = conn.execute("SELECT COUNT(*) FROM readings").fetchone()[0]\nprint(f"  Stored: {total} readings\\n")\n\n# Analytics queries\nprint("📊 Analytics:")\nresult = conn.execute(\"\"\"\n    SELECT MIN(value) as min, MAX(value) as max,\n           ROUND(AVG(value),2) as avg, COUNT(*) as n\n    FROM readings WHERE sensor_type='temperature'\n\"\"\").fetchone()\nprint(f"  Temperature: min={result[0]}°C max={result[1]}°C avg={result[2]}°C n={result[3]}")\n\n# Cloud sync simulation\nunsynced = conn.execute("SELECT COUNT(*) FROM readings WHERE synced=0").fetchone()[0]\nprint(f"\\n☁️ Unsynced readings: {unsynced}")\nconn.execute("UPDATE readings SET synced=1")\nconn.commit()\nprint("  Batch sync complete → all readings synced to cloud ✅")`,
+                zenoHint: "Time-series data is IoT's heartbeat! InfluxDB compresses sensor data 10-40x using delta encoding — instead of [22.1, 22.1, 22.2], store [22.1, 0, +0.1]. Massive savings! Store-and-forward is crucial — SQLite on the Raspberry Pi holds data locally, syncs when connected. Cloud goes down? No data lost. This is how real IoT systems achieve 99.99% data integrity! 💾",
+                tips: ["InfluxDB: 10-40x compression for time-series. Use over PostgreSQL for IoT metrics!", "Store-and-forward: always buffer locally. Cloud outages must never cause data loss.", "Downsample old data: raw (1s) → averaged (1min) → aggregated (1hr) = 99% storage savings!"]
+            },
+
+            {
+                id: 11, title: "Edge Computing", emoji: "⚡", dur: "20 min", mod: "Module III — Cloud & Data", modNum: 3,
+                theory: `<p><strong>Edge computing</strong> processes data at or near its source rather than sending everything to a distant cloud. It's the fundamental shift enabling autonomous, low-latency IoT.</p><h3>📊 CLOUD vs FOG vs EDGE</h3><table><tr><th>Model</th><th>Location</th><th>Latency</th><th>Bandwidth</th><th>Offline?</th></tr><tr><td><strong>Cloud</strong></td><td>Remote data center</td><td>50-200ms</td><td>High usage</td><td>❌</td></tr><tr><td><strong>Fog</strong></td><td>Local gateway</td><td>5-50ms</td><td>Medium</td><td>Partial</td></tr><tr><td><strong>Edge</strong></td><td>On the device</td><td>&lt;5ms</td><td>Minimal</td><td>✅</td></tr></table><div class="tip-box"><span class="tip-label">⚡ WHY EDGE?</span>A self-driving car generates 4TB of sensor data per day. Sending all to cloud and waiting = fatal delay. Onboard computers process sensor data in &lt;5ms and make decisions locally. The cloud gets only aggregated insights, not raw data.</div><h3>🎯 EDGE USE CASES</h3><ul><li><strong>Predictive maintenance</strong>: Vibration → edge ML → anomaly in 2ms → shutdown before failure</li><li><strong>Smart cameras</strong>: Video processed locally → only events sent = 99% bandwidth reduction</li><li><strong>Smart agriculture</strong>: Moisture sensor → edge rules → irrigation valve (no internet needed!)</li><li><strong>Medical wearables</strong>: ECG analyzed on device → only alerts shared = patient privacy</li></ul><h3>⚙️ EDGE TECHNIQUES</h3><ul><li><strong>Filtering</strong>: Only send data when values change significantly (&gt;threshold)</li><li><strong>Aggregation</strong>: Compute min/max/avg locally, send summary</li><li><strong>Event detection</strong>: Detect patterns locally, send only events</li><li><strong>TinyML inference</strong>: Run ML model on device (TF Lite Micro)</li></ul>`,
+                code: `# Edge Computing — Processing & Filtering\nimport math, random\nfrom collections import deque\nfrom datetime import datetime\n\nprint("⚡ EDGE COMPUTING DEMO\\n")\n\nclass EdgeProcessor:\n    def __init__(self, window=20, threshold_change=0.5):\n        self.window = deque(maxlen=window)\n        self.last_sent = None\n        self.stats = {"total":0,"filtered":0,"sent":0,"anomalies":0}\n\n    def should_send(self, value):\n        self.stats["total"] += 1\n        if self.last_sent is None: return True\n        if abs(value - self.last_sent) > self.threshold:\n            return True\n        self.stats["filtered"] += 1\n        return False\n    threshold = 0.5\n\n    def detect_anomaly(self, value, z_thresh=2.5):\n        self.window.append(value)\n        if len(self.window) < 5: return False, 0.0\n        vals = list(self.window)\n        mean = sum(vals)/len(vals)\n        std  = math.sqrt(sum((v-mean)**2 for v in vals)/len(vals))\n        if std < 0.01: return False, 0.0\n        z = abs(value-mean)/std\n        if z > z_thresh: self.stats["anomalies"] += 1\n        return z > z_thresh, round(z, 2)\n\n    def process(self, value):\n        is_anom, z = self.detect_anomaly(value)\n        send = self.should_send(value) or is_anom\n        if send:\n            self.stats["sent"] += 1\n            self.last_sent = value\n        return send, is_anom, z\n\nedge = EdgeProcessor()\ncloud_naive_bytes = 0\ncloud_edge_bytes  = 0\nPAYLOAD = 64\n\nfor i in range(200):\n    temp = 24 + 5*math.sin(i*0.05) + random.gauss(0,0.3)\n    if i in [50,100,150]: temp += 15  # Spike anomalies\n    cloud_naive_bytes += PAYLOAD\n    send, is_anom, z = edge.process(round(temp,1))\n    if send:\n        cloud_edge_bytes += PAYLOAD\n        if is_anom: print(f"  🚨 Anomaly at reading {i}: {temp:.1f}°C (z={z})")\n\nprint(f"\\n📊 Results (200 readings):")\nprint(f"  Without edge: {cloud_naive_bytes:,} bytes to cloud")\nprint(f"  With edge:    {cloud_edge_bytes:,} bytes to cloud")\nprint(f"  Savings: {(1-cloud_edge_bytes/cloud_naive_bytes)*100:.0f}%!")\nprint(f"  Filtered: {edge.stats['filtered']} | Anomalies: {edge.stats['anomalies']}")`,
+                zenoHint: "Edge computing reduces cloud costs by 80-99% while enabling real-time response! AWS IoT charges $0.08 per million messages. A factory with 1000 sensors at 1 reading/second = $6,912/day! With edge filtering (only changes + anomalies) = maybe $80/day. 98% cost reduction! Plus faster response, works offline, preserves privacy. Edge is not optional for production IoT. ⚡",
+                tips: ["Edge reduces cloud costs by 80-99%. Filter at source — only send significant changes!", "Delta encoding: store changes not absolute values. Stable sensor = tiny compressed stream.", "TinyML on ESP32: run anomaly detection locally, send only alerts to cloud!"]
+            },
+
+            {
+                id: 12, title: "Real-time Dashboards", emoji: "📊", dur: "18 min", mod: "Module III — Cloud & Data", modNum: 3,
+                theory: `<p>IoT dashboards visualize live sensor data, enabling operators to monitor conditions, receive alerts, and control devices in real-time. Building them requires understanding the backend data pipeline and frontend push technologies.</p><h3>🔄 REAL-TIME PUSH TECHNOLOGIES</h3><table><tr><th>Technology</th><th>Direction</th><th>Protocol</th><th>Best For</th></tr><tr><td><strong>WebSocket</strong></td><td>Bidirectional</td><td>WS/WSS</td><td>Full-duplex: control + monitor</td></tr><tr><td><strong>Server-Sent Events</strong></td><td>Server → Client only</td><td>HTTP</td><td>Read-only dashboards, simple</td></tr><tr><td><strong>HTTP Polling</strong></td><td>Client pulls</td><td>HTTP</td><td>Simple but high server load</td></tr><tr><td><strong>MQTT.js (browser)</strong></td><td>Pub-Sub</td><td>WS</td><td>Direct MQTT in browser</td></tr></table><div class="tip-box"><span class="tip-label">📊 GRAFANA</span>Grafana is the industry-standard open-source IoT dashboard. Connect to InfluxDB, Prometheus, or any database. Drag-drop panels, alert rules, professional visualizations. Free, open-source, runs on Raspberry Pi!</div><h3>📈 DASHBOARD WIDGETS</h3><ul><li><strong>Gauge</strong>: Current value with min/max bounds (temperature, pressure)</li><li><strong>Time-Series Chart</strong>: Historical trend — most common IoT visualization</li><li><strong>Heatmap</strong>: Values over time as 2D color grid — great for daily patterns</li><li><strong>Map</strong>: Device locations with status colors — fleet tracking</li><li><strong>Alert Table</strong>: Recent threshold breaches and anomalies</li><li><strong>Control Buttons</strong>: Toggle relays, send commands to devices</li></ul><div class="tip-box info"><span class="tip-label">💡 WEBSOCKET vs POLLING</span>HTTP polling every 5s: 12 requests/min per user × 100 users = 1200 requests/min even when nothing changes! WebSocket: one persistent connection per user, server pushes only when data changes. 99%+ less server load!</div>`,
+                code: `# Real-time Dashboard Backend Simulation\nimport json, math, random\nfrom datetime import datetime\nfrom collections import deque\n\nprint("📊 REAL-TIME IoT DASHBOARD DEMO\\n")\n\nclass DashboardEngine:\n    def __init__(self):\n        self.devices = {}; self.history = {}; self.alerts = []\n        self.thresholds = {}; self.ws_events = 0\n    def register(self, dev_id, name, thresh=None):\n        self.devices[dev_id] = {"name":name,"status":"online","data":{}}\n        self.history[dev_id] = deque(maxlen=50)\n        self.thresholds[dev_id] = thresh or {}\n    def process(self, dev_id, data):\n        self.devices[dev_id]["data"] = data\n        self.history[dev_id].append({**data,"ts":datetime.now().strftime("%H:%M:%S")})\n        alerts = []\n        for metric, value in data.items():\n            if not isinstance(value,(int,float)): continue\n            t = self.thresholds.get(dev_id,{}).get(metric,{})\n            if t.get("max") and value > t["max"]:\n                alerts.append({"type":"HIGH","metric":metric,"value":value,"threshold":t["max"]})\n                self.alerts.append(alerts[-1])\n        self.ws_events += 1  # Would push via WebSocket\n        return alerts\n    def render_gauge(self, label, value, unit, max_val, warn=None, danger=None):\n        pct = min(value/max_val, 1.0)\n        filled = int(pct*20)\n        bar = '█'*filled + '░'*(20-filled)\n        status = '🔴' if (danger and value>=danger) else '🟡' if (warn and value>=warn) else '🟢'\n        print(f"  {status} {label:<22}[{bar}] {value:.1f}{unit}")\n\neng = DashboardEngine()\neng.register("LR", "Living Room", {"temperature":{"max":30},"co2":{"max":1000}})\neng.register("SR", "Server Room",  {"temperature":{"max":27}})\n\ntemp_history = []\nfor i in range(25):\n    temp = round(24+4*math.sin(i*0.3)+random.gauss(0,0.4),1)\n    if i==15: temp=32.5\n    hum  = round(62+random.gauss(0,2),1)\n    co2  = random.randint(420,950)\n    alerts = eng.process("LR",{"temperature":temp,"humidity":hum,"co2":co2})\n    if alerts: print(f"  🚨 Alert: {alerts[0]['metric']}={alerts[0]['value']} > {alerts[0]['threshold']}")\n    eng.process("SR",{"temperature":round(22+random.gauss(0,1),1)})\n    temp_history.append(temp)\n\nprint(f"\\n📊 DASHBOARD LIVE VIEW")\nprint("═"*50)\nlast_lr = list(eng.history["LR"])[-1]\neng.render_gauge("Temperature", last_lr["temperature"],"°C",50,warn=27,danger=32)\neng.render_gauge("Humidity",    last_lr["humidity"],   "%", 100,warn=75)\neng.render_gauge("CO2",         last_lr["co2"],        "ppm",2000,warn=800,danger=1200)\n\nblocks=" ▁▂▃▄▅▆▇█"\nmn,mx=min(temp_history),max(temp_history)\nsparkline=''.join(blocks[int((v-mn)/(mx-mn)*8)] if mx!=mn else '▄' for v in temp_history[-20:])\nprint(f"  📈 Temp trend: [{sparkline}] {temp_history[-1]:.1f}°C")\nprint(f"\\n  WebSocket events emitted: {eng.ws_events}")\nprint(f"  Total alerts: {len(eng.alerts)}")`,
+                zenoHint: "WebSocket-powered dashboards transform raw sensor data into actionable intelligence! The key pattern: MQTT sensor → backend subscribes → emit WebSocket events → all browsers update simultaneously. Three users watching see the same data at the same millisecond! Grafana + InfluxDB (TIG stack) = free professional IoT dashboards. For your project: Flask + SocketIO + Chart.js = real-time dashboard in one afternoon! 📊",
+                tips: ["WebSocket vs polling: 99% less server load. One connection vs 12 HTTP requests/min!", "Grafana + InfluxDB: free professional IoT dashboard. Industry standard for monitoring.", "Threshold alerts in config not code: easy to tune thresholds without touching the code."]
+            },
+
+            {
+                id: 13, title: "IoT Security Threats", emoji: "🛡", dur: "16 min", mod: "Module IV — Security & AI", modNum: 4,
+                theory: `<p>IoT security is notoriously weak. The <strong>Mirai botnet (2016)</strong> hacked 600,000 IoT cameras and routers using default credentials, launching the largest DDoS attack in history (1.2 Tbps). Security is not optional.</p><h3>🚨 TOP THREATS</h3><table><tr><th>Threat</th><th>Description</th><th>Example</th><th>Defense</th></tr><tr><td><strong>Default Creds</strong></td><td>admin/admin never changed</td><td>Mirai botnet (2016)</td><td>Unique creds per device</td></tr><tr><td><strong>No Encryption</strong></td><td>Data in plaintext</td><td>Home cameras streaming clear</td><td>TLS everywhere</td></tr><tr><td><strong>No OTA Updates</strong></td><td>Vulnerable firmware, no patches</td><td>Smart TVs with 5-year-old OS</td><td>OTA update system</td></tr><tr><td><strong>Physical Attack</strong></td><td>Firmware extraction via JTAG/UART</td><td>Exposed debug ports</td><td>Disable debug ports</td></tr><tr><td><strong>MitM Attack</strong></td><td>Traffic intercepted in transit</td><td>Fake WiFi hotspot</td><td>Certificate pinning</td></tr></table><div class="tip-box warn"><span class="tip-label">🚨 MIRAI BOTNET</span>Mirai (2016): scanned internet for IoT devices, tried 62 default credential combinations, infected 600,000 devices. Launched 1.2 Tbps DDoS on Dyn DNS — taking down Twitter, Netflix, Reddit, GitHub for hours. The exploit? Just default admin/admin passwords. Billions of devices still vulnerable today.</div><h3>🔒 SECURITY PRINCIPLES</h3><ul><li><strong>Unique Credentials</strong>: Every device gets unique certificate/key</li><li><strong>TLS everywhere</strong>: MQTT over TLS (port 8883), HTTPS not HTTP</li><li><strong>Network Segmentation</strong>: IoT devices on separate VLAN from corporate network</li><li><strong>Minimal Attack Surface</strong>: Disable unused ports, services, interfaces</li><li><strong>OTA Updates</strong>: Ability to remotely patch security vulnerabilities</li></ul>`,
+                code: `# IoT Security — Vulnerabilities & Defenses\nimport hashlib, hmac, secrets, json\nfrom datetime import datetime\n\nprint("🛡️ IoT SECURITY AUDIT DEMO\\n")\n\nclass VulnerableDevice:\n    DEFAULT_CREDS = {"user":"admin","pass":"admin"}  # ❌\n    def __init__(self, dev_id):\n        self.dev_id = dev_id\n        self.creds = self.DEFAULT_CREDS.copy()\n        self.telnet_open = True  # ❌\n        self.encrypted = False   # ❌\n    def authenticate(self, user, pwd):\n        return user==self.creds["user"] and pwd==self.creds["pass"]\n    def audit(self):\n        issues = []\n        if self.creds == self.DEFAULT_CREDS: issues.append("CRITICAL: Default creds (admin/admin)!")\n        if self.telnet_open: issues.append("HIGH: Telnet port 23 open (no encryption)!")\n        if not self.encrypted: issues.append("HIGH: Data in plaintext!")\n        return issues\n\nclass SecureDevice:\n    def __init__(self, dev_id):\n        self.dev_id = dev_id\n        self.private_key = secrets.token_hex(32)\n        self.cert_id = hashlib.sha256(self.private_key.encode()).hexdigest()[:16].upper()\n    def sign(self, data):\n        payload = json.dumps({**data, "ts":int(datetime.now().timestamp())})\n        sig = hmac.new(self.private_key[:32].encode(), payload.encode(), hashlib.sha256).hexdigest()\n        return {"payload":payload, "sig":sig}\n    def verify(self, signed_msg, key):\n        expected = hmac.new(key[:32].encode(), signed_msg["payload"].encode(), hashlib.sha256).hexdigest()\n        return hmac.compare_digest(expected, signed_msg[\"sig\"])\n\nprint("❌ VULNERABLE DEVICE AUDIT:")\nvuln = [VulnerableDevice(f"Camera_{i:03d}") for i in range(4)]\nfor d in vuln:\n    issues = d.audit()\n    print(f"  {d.dev_id}: {len(issues)} issues\")\n    for issue in issues: print(f\"    ⚠️  {issue}\")\n\nDEFAULT_CREDS = [(\"admin\",\"admin\"),(\"root\",\"root\"),(\"admin\",\"1234\"),(\"user\",\"user\"),(\"root\",\"123456\")]\nprint(\"\\n🦠 Mirai-style attack simulation:\")\ninfected = []\nfor d in vuln:\n    for user, pwd in DEFAULT_CREDS:\n        if d.authenticate(user, pwd):\n            infected.append(d.dev_id)\n            print(f\"  ☠️  PWNED: {d.dev_id} ({user}/{pwd})\")\n            break\nprint(f\"  Result: {len(infected)}/{len(vuln)} devices compromised!\")\nddos = len(infected) * 0.002\nprint(f\"  DDoS potential: {ddos:.1f} Gbps\" + (\" 💥 TARGET DOWN!\" if ddos>1 else \"\"))\n\nprint(\"\\n✅ SECURE DEVICE:\")\nsecure = SecureDevice(\"SmartSensor_001\")\nprint(f\"  Cert fingerprint: {secure.cert_id}\")\nmsg = secure.sign({\"temp\":24.5, \"hum\":62})\nverified = secure.verify(msg, secure.private_key)\nprint(f\"  Message signed & verified: {'✅' if verified else '❌'}\")\n\nprint(\"\\n🔒 Security Rules:\")\nfor rule in [\"Change ALL default passwords before deployment\",\"TLS everywhere (port 8883, never 1883 in prod)\",\"VLAN segment IoT from corporate network\",\"Enable OTA updates for security patching\"]:\n    print(f\"  ✅ {rule}\")`,
+                zenoHint: "Default credentials are a global IoT emergency! Mirai proved it: 62 default credential combinations breached 600,000 devices. Every IoT device needs a UNIQUE X.509 certificate — like an ID card. If one device is compromised, it can't impersonate others. Network segmentation (VLAN) is your last line of defense — even if an IoT device is hacked, it can't reach your corporate systems! 🛡",
+                tips: ["Default credentials = disaster. Generate unique credentials per device at manufacturing!", "VLAN segment all IoT from corporate networks. A hacked camera must never reach your servers!", "OTA updates are non-negotiable. Devices without update capability are permanently vulnerable."]
+            },
+
+            {
+                id: 14, title: "Encryption in IoT", emoji: "🔐", dur: "18 min", mod: "Module IV — Security & AI", modNum: 4,
+                theory: `<p>Encryption protects IoT data in transit (TLS) and at rest (AES). IoT's challenge: constrained MCUs can't afford heavy encryption — so lightweight cryptography emerged.</p><h3>🔐 ENCRYPTION FUNDAMENTALS</h3><ul><li><strong>Symmetric (AES)</strong>: Same key encrypt/decrypt. Fast. AES-128/256 standard. Problem: key distribution.</li><li><strong>Asymmetric (RSA/ECC)</strong>: Key pair — public encrypts, private decrypts. Solves key distribution. Slower.</li><li><strong>Hybrid (TLS)</strong>: Asymmetric to exchange session key, symmetric for data. Best of both!</li><li><strong>HMAC</strong>: Hash + secret key = proves message authenticity without encryption.</li></ul><h3>📡 TLS IN IoT</h3><table><tr><th>Standard</th><th>Transport</th><th>Use Case</th><th>MCU Support</th></tr><tr><td><strong>TLS 1.3</strong></td><td>TCP</td><td>MQTT, HTTPS</td><td>ESP32, Raspberry Pi</td></tr><tr><td><strong>DTLS 1.3</strong></td><td>UDP</td><td>CoAP</td><td>ESP32, constrained devices</td></tr><tr><td><strong>mbedTLS</strong></td><td>Both</td><td>Embedded TLS library</td><td>All ARM Cortex-M</td></tr></table><div class="tip-box"><span class="tip-label">🔐 KEY MANAGEMENT</span>Encryption is useless with bad key management! Best practices: unique key per device, Hardware Security Module (TPM chip) to prevent extraction, rotate keys periodically, use certificate authorities (CA). AWS IoT provides free certificate management!</div><div class="tip-box info"><span class="tip-label">💡 END-TO-END</span>Even with TLS, the cloud provider can see your data! For max privacy: encrypt at the sensor before sending. Only decrypt at the final app. The MQTT broker sees only encrypted blobs. Critical for medical IoT and patient data!</div>`,
+                code: `# IoT Encryption Simulation\nimport hashlib, hmac, secrets, json\nfrom datetime import datetime\n\nprint("🔐 IoT ENCRYPTION DEMO\\n")\n\n# Symmetric encryption (AES-GCM simulation)\nclass LightweightCrypto:\n    def __init__(self, key=None):\n        self.key = key or secrets.token_bytes(16)\n    def encrypt(self, plaintext):\n        nonce = secrets.token_bytes(12)  # NEVER reuse!\n        # Simulate AES with XOR + hash keystream\n        ks = self._keystream(len(plaintext), nonce)\n        ct = bytes(a^b for a,b in zip(plaintext.encode(), ks))\n        tag = hmac.new(self.key, nonce+ct, hashlib.sha256).digest()[:16]\n        return nonce+ct+tag\n    def decrypt(self, blob):\n        nonce, ct, tag = blob[:12], blob[12:-16], blob[-16:]\n        exp_tag = hmac.new(self.key, nonce+ct, hashlib.sha256).digest()[:16]\n        if not hmac.compare_digest(exp_tag, tag): raise ValueError(\"❌ AUTH FAILED — tampered!\")\n        ks = self._keystream(len(ct), nonce)\n        return bytes(a^b for a,b in zip(ct, ks)).decode()\n    def _keystream(self, length, nonce):\n        s = b\"\"\n        for i in range(0, length, 32):\n            s += hashlib.sha256(self.key+nonce+i.to_bytes(4,'big')).digest()\n        return s[:length]\n\n# ECDH Key Exchange simulation (Diffie-Hellman)\nclass DHKeyExchange:\n    P = 2**31-1  # Mersenne prime\n    G = 5\n    def __init__(self, name):\n        self.name = name\n        self.priv = secrets.randbelow(self.P-2)+2\n        self.pub  = pow(self.G, self.priv, self.P)\n    def shared_secret(self, other_pub):\n        shared = pow(other_pub, self.priv, self.P)\n        return hashlib.sha256(shared.to_bytes(8,'big')).digest()\n\nprint(\"🤝 ECDH Key Exchange (TLS handshake):\")\nsensor = DHKeyExchange(\"ESP32_Sensor\")\nserver = DHKeyExchange(\"IoT_Cloud\")\nk1 = sensor.shared_secret(server.pub)\nk2 = server.shared_secret(sensor.pub)\nprint(f\"  Keys match: {'✅ Secure channel!' if k1==k2 else '❌'}\")\nprint(f\"  Session key: {k1.hex()[:32]}...\")\n\nprint(\"\\n🔒 End-to-End Encrypted Messages:\")\ncrypto = LightweightCrypto(k1)\nfor reading in [{\"temp\":24.5,\"hum\":62},{\"temp\":25.1,\"hum\":61},{\"temp\":32.0,\"hum\":60}]:\n    encrypted = crypto.encrypt(json.dumps(reading))\n    print(f\"  Plain: {reading}\")\n    print(f\"  Enc:   {encrypted.hex()[:40]}... ({len(encrypted)} bytes)\")\n    dec = json.loads(crypto.decrypt(encrypted))\n    print(f\"  Dec:   {dec} ✅\\n\")\n\nprint(\"🚨 Tamper Detection:\")\nenc = crypto.encrypt(json.dumps({\"cmd\":\"turn_on\"}))\ntampered = enc[:-4] + b\"FFFF\"\ntry: crypto.decrypt(tampered)\nexcept ValueError as e: print(f\"  ✅ Tampered message rejected: {e}\")`,
+                zenoHint: "Encryption is your IoT system's immune system! The nonce in AES-GCM is critical — NEVER reuse it with the same key or you cryptographically reveal your key. ECDH key exchange is magic: two parties exchange public keys, both compute the SAME shared secret without transmitting it! Even if someone records all traffic, they can't compute the secret without the private keys. End-to-end encryption means the MQTT broker can't read your medical sensor data! 🔐",
+                tips: ["AES-128-GCM = encryption + authentication in one. NEVER reuse nonces with same key!", "ECDH: public keys exchanged openly, shared secret computed privately. Mathematical magic!", "mbedTLS and wolfSSL: free embedded TLS libraries for MCUs. Always use TLS in production."]
+            },
+
+            {
+                id: 15, title: "AI on Edge Devices", emoji: "🤖", dur: "20 min", mod: "Module IV — Security & AI", modNum: 4,
+                theory: `<p><strong>TinyML</strong> (Tiny Machine Learning) deploys AI models on microcontrollers, enabling real-time inference with no internet latency, no privacy risk, and extreme power efficiency.</p><h3>🤖 TINYML ECOSYSTEM</h3><table><tr><th>Framework</th><th>Min RAM</th><th>Hardware</th><th>Use Case</th></tr><tr><td><strong>TF Lite Micro</strong></td><td>256 KB</td><td>Any MCU</td><td>Keyword detection, gestures</td></tr><tr><td><strong>Edge Impulse</strong></td><td>32 KB</td><td>Arduino, ESP32</td><td>No-code ML training + deploy</td></tr><tr><td><strong>ONNX Runtime</strong></td><td>1 MB+</td><td>ESP32, RPi</td><td>General ML models</td></tr></table><h3>🎯 APPLICATIONS</h3><ul><li><strong>Keyword Spotting</strong>: "Hey Siri" on 256KB MCU, ~100µA power</li><li><strong>Anomaly Detection</strong>: Motor vibration → bearing failure 3 weeks early</li><li><strong>Gesture Recognition</strong>: IMU → hand movements for device control</li><li><strong>Smart Camera</strong>: Defect detection at 60fps on Pi Camera</li></ul><div class="tip-box"><span class="tip-label">🤖 MODEL OPTIMIZATION</span><strong>Quantization</strong>: float32 → int8 = 4x smaller, 4x faster, ~2% accuracy loss. <strong>Pruning</strong>: Remove near-zero weights = 50-90% smaller. <strong>Knowledge Distillation</strong>: Train small "student" model from large "teacher".</div><div class="tip-box info"><span class="tip-label">💡 ENERGY MATH</span>Cloud inference: ~50ms latency, ~10mJ energy. Same model on Arduino Nano 33: ~3ms, ~0.0001J — 100,000x less energy! Keyword spotter at 100µA: 1000mAh battery lasts 417 DAYS!</div>`,
+                code: `# TinyML Edge AI Simulation\nimport math, random\nfrom collections import deque\nfrom datetime import datetime\n\nprint("🤖 TINYML EDGE AI DEMO\\n")\n\nclass TinyAnomalyDetector:\n    \"\"\"Z-score anomaly detector — runs on ESP32 in ~2ms\"\"\"\n    def __init__(self, window=20):\n        self.window = deque(maxlen=window)\n        self.anomalies = []; self.total = 0\n    def detect(self, value, z_thresh=2.5):\n        self.total += 1\n        self.window.append(value)\n        if len(self.window) < 5: return False, 0.0\n        vals = list(self.window)\n        mean = sum(vals)/len(vals)\n        std  = math.sqrt(sum((v-mean)**2 for v in vals)/len(vals))\n        if std < 0.01: return False, 0.0\n        z = abs(value-mean)/std\n        if z > z_thresh: self.anomalies.append((self.total,value,round(z,2)))\n        return z > z_thresh, round(z, 2)\n\nclass TinyClassifier:\n    \"\"\"4-class gesture classifier — quantized int8 network\"\"\"\n    GESTURES = {0:\"idle\",1:\"wave\",2:\"swipe\",3:\"shake\"}\n    def predict(self, accel_x, accel_y, accel_z, gyro_mag):\n        # Simulated neural network inference\n        mag = math.sqrt(accel_x**2+accel_y**2+(accel_z-9.8)**2)\n        if gyro_mag > 50 and mag > 2: return 3, 0.92  # shake\n        if abs(accel_x) > 1.5: return 2, 0.88  # swipe\n        if gyro_mag > 20: return 1, 0.85  # wave\n        return 0, 0.96  # idle\n    def inference_time_ms(self): return round(2+random.uniform(0,4),1)\n\nprint(\"1. Vibration Anomaly Detection (Predictive Maintenance):\")\ndetector = TinyAnomalyDetector(window=30)\nfor i in range(150):\n    vibration = 0.1*math.sin(i*0.05)+random.gauss(0,0.02)\n    if i in [50,100,130]: vibration += 0.8  # Bearing failure!\n    is_anom, z = detector.detect(round(vibration,3))\n    if is_anom: print(f\"  🚨 ANOMALY reading {i}: {vibration:.3f} m/s² (z={z})\")\nprint(f\"  Processed {detector.total} readings | Anomalies: {len(detector.anomalies)}\")\n\nprint(\"\\n2. Gesture Recognition (IMU on ESP32):\")\nclassifier = TinyClassifier()\ngestures = [(0.1,0.2,9.8,5),(0.1,0.2,9.8,25),(2.5,0.1,9.9,10),(0.1,0.1,9.8,60)]\nlabels = [\"idle\",\"wave\",\"swipe\",\"shake\"]\nfor (ax,ay,az,g), true_label in zip(gestures,labels):\n    cls, conf = classifier.predict(ax,ay,az,g)\n    ms = classifier.inference_time_ms()\n    pred = classifier.GESTURES[cls]\n    match = '✅' if pred==true_label else '❌'\n    print(f\"  {match} True:{true_label:<6} Pred:{pred:<6} conf:{conf:.0%} latency:{ms}ms\")\n\nprint(\"\\n3. Energy Comparison:\")\ncloud_mj = 50*0.15  # 50ms × 150mA × 3.3V\nedge_mj  = 3*0.005  # 3ms × 5mA × 3.3V\nprint(f\"  Cloud inference: {cloud_mj:.1f} mJ per prediction\")\nprint(f\"  Edge inference:  {edge_mj:.4f} mJ per prediction\")\nprint(f\"  Savings: {cloud_mj/edge_mj:.0f}x less energy on edge!\")\nbattery_days = 1000/(100*24/1000)\nprint(f\"  Wake word at 100µA: 1000mAh battery = {battery_days:.0f} DAYS!\")`,
+                zenoHint: "TinyML is where AI meets the physical world at the edge! The key numbers: TF Lite Micro in 256KB RAM — that's an Arduino Nano 33 BLE Sense. A gesture classifier in 18KB Flash. A keyword spotter drawing 100µA = 417 days on a coin cell! Quantization (float32→int8) is magic: 4x smaller, 4x faster, minimal accuracy loss. Edge Impulse makes this student-accessible — upload sensor data, train in browser, deploy in one click! 🤖",
+                tips: ["Quantize models: int8 vs float32 = 4x smaller, 4x faster, ~2% accuracy cost. Always quantize!", "Edge Impulse: free for students, no-code TinyML. Data to deployed model in hours!", "100µA keyword spotter: 1000mAh = 417 days. Cloud approach? Dead battery in 4 hours."]
+            },
+
+            {
+                id: 16, title: "Raspberry Pi Setup", emoji: "🍓", dur: "20 min", mod: "Module V — Build & Deploy", modNum: 5,
+                theory: `<p>The <strong>Raspberry Pi</strong> is a full Linux computer the size of a credit card. Unlike Arduino (bare-metal MCU), the Pi runs a complete OS, Python, databases, and web servers — making it ideal as an IoT gateway, edge server, or standalone smart device.</p><h3>📊 RASPBERRY PI MODELS</h3><table><tr><th>Model</th><th>CPU</th><th>RAM</th><th>Connectivity</th><th>Best For</th></tr><tr><td><strong>Pi Zero 2 W</strong></td><td>Quad-core 64-bit 1GHz</td><td>512MB</td><td>WiFi, BT 4.2</td><td>Compact projects</td></tr><tr><td><strong>Pi 4B</strong></td><td>Quad-core 64-bit 1.8GHz</td><td>1-8 GB</td><td>WiFi, BT, USB3, 2xHDMI</td><td>Edge AI, desktop</td></tr><tr><td><strong>Pi 5</strong></td><td>Quad-core 64-bit 2.4GHz</td><td>4-8 GB</td><td>WiFi 5, BT 5, PCIe</td><td>Heavy ML, inference</td></tr><tr><td><strong>Pi Pico W</strong></td><td>Dual-core RP2040 133MHz</td><td>264 KB</td><td>WiFi</td><td>MicroPython MCU</td></tr></table><h3>🔌 GPIO PINOUT (40-PIN)</h3><ul><li><strong>Power</strong>: 3.3V (pin 1,17), 5V (pin 2,4), GND (6,9,14,20,25,30,34,39)</li><li><strong>GPIO</strong>: 26 programmable digital I/O pins</li><li><strong>I2C</strong>: GPIO 2 (SDA), GPIO 3 (SCL)</li><li><strong>SPI</strong>: GPIO 10 (MOSI), GPIO 9 (MISO), GPIO 11 (SCLK)</li><li><strong>UART</strong>: GPIO 14 (TX), GPIO 15 (RX)</li><li><strong>PWM</strong>: GPIO 12, 13, 18, 19 (hardware PWM)</li></ul><div class="tip-box gold"><span class="tip-label">💡 SETUP CHECKLIST</span>1. Flash Raspberry Pi OS to SD card (use Raspberry Pi Imager). 2. Enable SSH and WiFi in Imager settings. 3. Boot and connect via SSH: <code>ssh pi@raspberrypi.local</code>. 4. Run <code>sudo apt update && sudo apt upgrade</code>. 5. Install libraries: <code>pip3 install RPi.GPIO smbus2 paho-mqtt</code></div>`,
+                code: `# Raspberry Pi IoT Gateway Simulation\nimport random, math, time, json\nfrom datetime import datetime\nfrom collections import defaultdict\n\nprint("🍓 RASPBERRY PI IoT GATEWAY SIMULATION")\nprint("Hardware: RPi 4B | OS: Raspberry Pi OS | Python 3.11")\nprint("="*50)\n\n# Simulate RPi.GPIO\nclass GPIO:\n    BCM=11; OUT=0; IN=1\n    _pins = {}\n    @classmethod\n    def setmode(cls, mode): cls.mode = mode\n    @classmethod\n    def setup(cls, pin, direction, initial=0):\n        cls._pins[pin] = {"dir":direction,"val":initial}\n    @classmethod\n    def output(cls, pin, val): cls._pins[pin]["val"]=val\n    @classmethod\n    def input(cls, pin): return random.choice([0,0,0,1])  # Usually 0\n    @classmethod\n    def cleanup(cls): cls._pins.clear()\n\n# Simulate smbus2 (I2C)\nclass SMBus:\n    def __init__(self, bus): self.bus = bus\n    def read_i2c_block_data(self, addr, reg, length):\n        return [random.randint(0,255) for _ in range(length)]\n    def write_byte_data(self, addr, reg, val): pass\n\n# DHT22 via GPIO\nclass DHT22_RPi:\n    def __init__(self, pin): self.pin=pin\n    def read(self):\n        t = time.time()\n        return {\"temp\":round(22+4*math.sin(t/20)+random.gauss(0,0.3),1),\n                \"humidity\":round(65+random.gauss(0,3),1)}\n\n# BMP280 via I2C\nclass BMP280:\n    def __init__(self, bus, addr=0x76): self.bus=bus; self.addr=addr\n    def read(self):\n        return {\"pressure\":round(1013+random.gauss(0,2),1),\n                \"altitude\":round(220+random.gauss(0,1),1)}\n\n# IoT Gateway logic\nclass RPiGateway:\n    def __init__(self):\n        self.sensors = {}\n        self.buffer = []  # Store-and-forward\n        self.mqtt_connected = True\n        self.rules = []\n    def add_sensor(self, name, sensor): self.sensors[name]=sensor\n    def add_rule(self, condition, action): self.rules.append((condition,action))\n    def collect_and_process(self):\n        readings = {}\n        for name, sensor in self.sensors.items():\n            data = sensor.read()\n            readings[name] = data\n            for field, value in data.items():\n                for cond, action in self.rules:\n                    if cond(field, value): action(field, value)\n        return readings\n    def publish(self, topic, data):\n        if self.mqtt_connected:\n            payload = json.dumps({\"ts\":datetime.now().isoformat(),**data})\n            print(f\"  📤 MQTT [{topic}] {payload[:60]}\")\n            return True\n        else:\n            self.buffer.append({\"topic\":topic,\"data\":data})\n            print(f\"  💾 Buffered (offline): {topic}\")\n            return False\n\n# Initialize RPi hardware\nGPIO.setmode(GPIO.BCM)\nGPIO.setup(4, GPIO.IN)   # DHT22 data\nGPIO.setup(17, GPIO.OUT) # Relay\nGPIO.setup(27, GPIO.IN)  # PIR motion\ni2c = SMBus(1)\n\ngateway = RPiGateway()\ngateway.add_sensor(\"dht22\", DHT22_RPi(pin=4))\ngateway.add_sensor(\"bmp280\", BMP280(bus=i2c))\n\n# Add automation rules\nalerts = []\ngateway.add_rule(\n    lambda field,val: field==\"temp\" and val>28,\n    lambda field,val: alerts.append(f\"HIGH TEMP: {val}°C\")\n)\ngateway.add_rule(\n    lambda field,val: field==\"humidity\" and val>80,\n    lambda field,val: alerts.append(f\"HIGH HUMIDITY: {val}%\")\n)\n\nprint(\"\\n🔄 Gateway data collection (5 cycles):\\n\")\nfor cycle in range(5):\n    motion = GPIO.input(27)\n    readings = gateway.collect_and_process()\n    print(f\"[Cycle {cycle+1}]\")\n    for sensor, data in readings.items():\n        print(f\"  {sensor}: {data}\")\n    print(f\"  Motion: {'YES 🚶' if motion else 'No'}\")\n    gateway.publish(\"home/gateway/sensors\", {\"cycle\":cycle+1,**{k:v for d in readings.values() for k,v in d.items()}})\n    print()\n\nif alerts:\n    print(f\"⚠️ Alerts generated: {len(alerts)}\")\n    for a in alerts: print(f\"  {a}\")\n\nGPIO.cleanup()\nprint(\"\\n✅ GPIO cleaned up | Gateway simulation complete!\")`,
+                zenoHint: "The Raspberry Pi is the IoT Swiss Army knife! Unlike Arduino (runs YOUR code only), the Pi runs full Linux — Node.js server, Python Flask API, SQLite database, Grafana dashboard, MQTT broker — all on one tiny board! It's the perfect IoT gateway: collect data from ESP32/Arduino sensors via MQTT, process at edge, store locally, sync to cloud. A ₹4000 Pi 4 can manage 1000+ IoT devices! 🍓",
+                tips: ["Pi vs Arduino: Arduino = bare metal MCU for simple sensor tasks. Pi = full Linux computer for gateway/edge.", "Enable SSH and WiFi in Raspberry Pi Imager BEFORE first boot — much easier than post-setup!", "The Pi is perfect as MQTT broker (Mosquitto) + Node-RED + SQLite = complete IoT backend!"]
+            },
+
+            {
+                id: 17, title: "Smart Home Project", emoji: "🏠", dur: "30 min", mod: "Module V — Build & Deploy", modNum: 5,
+                theory: `<p>Time to build a <strong>complete smart home system</strong>! This integrates everything from this course: sensors, actuators, connectivity, cloud, edge processing, and automation rules into one cohesive project.</p><h3>🏠 PROJECT ARCHITECTURE</h3><ul><li><strong>Hardware</strong>: ESP32 + DHT22 + PIR + Relay + LED strip</li><li><strong>Protocol</strong>: MQTT over TLS to local Mosquitto broker on Raspberry Pi</li><li><strong>Edge</strong>: Raspberry Pi runs Node-RED for automation logic</li><li><strong>Storage</strong>: InfluxDB on Pi for time-series data</li><li><strong>Dashboard</strong>: Grafana on Pi for real-time visualization</li><li><strong>Mobile</strong>: Home Assistant app for remote control</li></ul><h3>🔧 AUTOMATION RULES (Node-RED)</h3><ul><li>Temperature &gt; 28°C → Turn on AC relay</li><li>Motion detected + After 6pm → Turn on lights</li><li>Humidity &lt; 30% → Turn on humidifier</li><li>CO2 &gt; 1000 ppm → Open window servo + alert</li><li>All away (geofence) → Turn off all devices</li></ul><div class="tip-box"><span class="tip-label">🏗️ BILL OF MATERIALS</span>ESP32 (×2): ₹800 | DHT22 sensors (×3): ₹450 | PIR sensors (×2): ₹200 | Relay modules (×2): ₹200 | Raspberry Pi 4 (2GB): ₹4000 | SD Card (32GB): ₹500 | Jumper wires + breadboard: ₹200. Total: ~₹6,350 for a complete smart home system!</div><div class="tip-box info"><span class="tip-label">💡 HOME ASSISTANT</span>Home Assistant is the most popular open-source smart home platform — runs on Raspberry Pi, supports 3000+ integrations (Zigbee, Z-Wave, WiFi, BLE, cloud APIs). Free, privacy-focused, your data stays local. This is what serious smart home builders use!</div>`,
+                code: `# Complete Smart Home System Simulation\nimport json, math, random, time\nfrom datetime import datetime, timedelta\nfrom collections import defaultdict, deque\n\nprint("🏠 COMPLETE SMART HOME SYSTEM")\nprint("="*50)\n\nclass SmartHomeHub:\n    def __init__(self):\n        self.devices = {}; self.readings = defaultdict(deque)\n        self.automations = []; self.logs = []; self.energy_kwh = 0.0\n    def register_device(self, dev_id, dev_type, location, power_w=0):\n        self.devices[dev_id] = {\"type\":dev_type,\"location\":location,\n                                 \"state\":False,\"power_w\":power_w}\n    def add_automation(self, name, trigger_fn, action_fn):\n        self.automations.append({\"name\":name,\"trigger\":trigger_fn,\"action\":action_fn})\n    def update_sensor(self, dev_id, data):\n        self.readings[dev_id].append({**data,\"ts\":datetime.now()})\n        if len(self.readings[dev_id])>100: self.readings[dev_id].popleft()\n        for auto in self.automations:\n            if auto[\"trigger\"](dev_id, data, self.devices):\n                auto[\"action\"](dev_id, data, self.devices)\n                self.logs.append(f\"[{auto['name']}] triggered by {dev_id}\")\n    def set_device(self, dev_id, state):\n        if dev_id in self.devices:\n            self.devices[dev_id][\"state\"] = state\n            action = \"ON ✅\" if state else \"OFF ⭕\"\n            print(f\"  🎛️  {dev_id} ({self.devices[dev_id]['location']}) → {action}\")\n    def total_power(self):\n        return sum(d[\"power_w\"] for d in self.devices.values() if d[\"state\"])\n    def summary(self):\n        on  = sum(1 for d in self.devices.values() if d[\"state\"])\n        off = len(self.devices) - on\n        return {\"devices\":len(self.devices),\"on\":on,\"off\":off,\n                \"total_w\":self.total_power(),\"automations\":len(self.automations),\n                \"events\":len(self.logs)}\n\nhub = SmartHomeHub()\n# Register devices\nfor dev_id, dtype, loc, pw in [\n    (\"AC_LR\",      \"ac\",         \"Living Room\",  1500),\n    (\"AC_BD\",      \"ac\",         \"Bedroom\",       800),\n    (\"LIGHT_LR\",   \"light\",      \"Living Room\",    60),\n    (\"LIGHT_BD\",   \"light\",      \"Bedroom\",         20),\n    (\"FAN_LR\",     \"fan\",        \"Living Room\",    80),\n    (\"HUMIDIFIER\", \"humidifier\", \"Bedroom\",       200),\n    (\"PURIFIER\",   \"purifier\",   \"Living Room\",   100),\n]:\n    hub.register_device(dev_id, dtype, loc, pw)\n\n# Automation rules\nhub.add_automation(\"HighTempAC\",\n    lambda d,data,devs: data.get(\"temp\",0)>28,\n    lambda d,data,devs: hub.set_device(\"AC_LR\",True))\nhub.add_automation(\"ComfortFan\",\n    lambda d,data,devs: 24<data.get(\"temp\",0)<=28,\n    lambda d,data,devs: hub.set_device(\"FAN_LR\",True))\nhub.add_automation(\"LowHumidity\",\n    lambda d,data,devs: data.get(\"humidity\",100)<35,\n    lambda d,data,devs: hub.set_device(\"HUMIDIFIER\",True))\nhub.add_automation(\"MotionLights\",\n    lambda d,data,devs: data.get(\"motion\") and d==\"pir_lr\",\n    lambda d,data,devs: [hub.set_device(\"LIGHT_LR\",True),hub.set_device(\"LIGHT_BD\",True)])\n\nprint(\"\\n📡 Simulating 24-hour smart home operation:\\n\")\nhour_stats = []\nfor hour in range(0,24,4):\n    # Simulate sensor readings varying by time of day\n    base_temp = 22 + 8*math.sin((hour-14)*math.pi/12)\n    temp = round(base_temp + random.gauss(0,1), 1)\n    hum  = round(60+random.gauss(0,5),1)\n    motion = hour >= 7 and hour <= 22 and random.random()>0.3\n    print(f\"[{hour:02d}:00] T={temp}°C H={hum}% Motion={'YES' if motion else 'No'}\")\n    hub.update_sensor(\"dht22_lr\", {\"temp\":temp,\"humidity\":hum})\n    hub.update_sensor(\"pir_lr\",   {\"motion\":motion})\n    # Night: turn off everything\n    if hour < 7 or hour > 22:\n        for dev in [\"AC_LR\",\"FAN_LR\",\"LIGHT_LR\",\"LIGHT_BD\"]: hub.set_device(dev,False)\n    hour_stats.append({\"hour\":hour,\"temp\":temp,\"power\":hub.total_power()})\n    print(f\"  Total power: {hub.total_power()}W\")\n    print()\n\nprint(\"📊 System Summary:\")\nsumm = hub.summary()\nfor k,v in summ.items(): print(f\"  {k}: {v}\")\n\nprint(f\"\\n📋 Last 5 automation events:\")\nfor log in hub.logs[-5:]: print(f\"  {log}\")\n\nmax_temp = max(s[\"temp\"] for s in hour_stats)\npeak_power = max(s[\"power\"] for s in hour_stats)\nprint(f\"\\n⚡ Daily stats: Peak temp={max_temp}°C Peak power={peak_power}W\")\nprint(\"\\n✅ Smart home simulation complete!\")`,
+                zenoHint: "This is the culmination of your IoT journey! A real smart home system combines EVERYTHING: sensors (DHT22, PIR), actuators (relays, motors), protocols (MQTT, WiFi), edge processing (RPi + Node-RED), cloud storage (InfluxDB), dashboards (Grafana), and intelligent automation rules. Your BCA project could be exactly this — cost ₹6,350 and impress your professors with a real working system! 🏠",
+                tips: ["Home Assistant: free open-source smart home platform, 3000+ integrations, runs on Raspberry Pi!", "Node-RED visual flows make automation rules accessible without deep coding knowledge.", "Start simple: 1 ESP32 + 1 DHT22 + MQTT + ThingSpeak = working IoT project in one evening!"]
+            },
+
+            {
+                id: 18, title: "Industry IoT Use Cases", emoji: "🏭", dur: "16 min", mod: "Module V — Build & Deploy", modNum: 5,
+                theory: `<p>Industrial IoT (IIoT) is transforming manufacturing, logistics, agriculture, healthcare, and cities. These real-world applications show the full power of IoT at scale.</p><h3>🏭 INDUSTRY USE CASES</h3><table><tr><th>Industry</th><th>IoT Application</th><th>Sensors Used</th><th>Impact</th></tr><tr><td><strong>Manufacturing</strong></td><td>Predictive maintenance</td><td>Vibration, temperature, current</td><td>70% fewer unexpected failures</td></tr><tr><td><strong>Agriculture</strong></td><td>Precision irrigation</td><td>Soil moisture, weather, drones</td><td>40% water savings</td></tr><tr><td><strong>Healthcare</strong></td><td>Remote patient monitoring</td><td>ECG, SpO2, glucose, GPS</td><td>30% fewer hospital readmissions</td></tr><tr><td><strong>Logistics</strong></td><td>Cold chain tracking</td><td>Temperature, GPS, shock sensor</td><td>90% reduction in spoilage</td></tr><tr><td><strong>Energy</strong></td><td>Smart grid management</td><td>Power meters, weather sensors</td><td>20% energy efficiency gain</td></tr><tr><td><strong>Smart City</strong></td><td>Traffic optimization</td><td>Cameras, radar, inductive loops</td><td>30% reduced congestion</td></tr></table><h3>💡 DIGITAL TWIN</h3><p>A <strong>digital twin</strong> is a virtual replica of a physical asset — continuously updated with real sensor data. Changes tested in the virtual model before applying to physical system. Used in aircraft engines, wind turbines, factories:</p><div class="tip-box"><span class="tip-label">🏭 PREDICTIVE MAINTENANCE</span>Traditional: scheduled maintenance every N months (wasteful — some parts replaced too early, others fail too late). Predictive: ML model analyzes vibration, temperature, current patterns → predicts failure 2-4 weeks before it happens → replace only what needs replacing. GE Aviation reports saving airlines $1B+ annually!</div><div class="tip-box info"><span class="tip-label">💡 INDIA-SPECIFIC IoT</span>India IoT market: $9.28 billion by 2025! Key sectors: Smart Cities Mission (100 cities), agricultural IoT (soil sensors, crop monitoring), industrial IoT in auto/pharma, digital health (wearables, telemedicine). Career opportunity: India needs 100,000+ IoT engineers by 2025!</div>`,
+                code: `# Industrial IoT — Predictive Maintenance System\nimport math, random, json\nfrom datetime import datetime\nfrom collections import deque\n\nprint("🏭 INDUSTRIAL IoT — PREDICTIVE MAINTENANCE")\nprint("="*50)\n\nclass IndustrialMotor:\n    \"\"\"Simulates an industrial motor's degradation over time\"\"\"\n    def __init__(self, motor_id, age_days=0):\n        self.motor_id = motor_id\n        self.age_days = age_days\n        self.bearing_health = max(0, 100 - age_days*0.3)\n        self.winding_health = max(0, 100 - age_days*0.15)\n        self.rpm = 1450\n    def get_telemetry(self):\n        # Degradation causes increasing vibration and temperature\n        vib_base = 2 + (100-self.bearing_health)*0.15\n        temp_base = 60 + (100-self.winding_health)*0.3\n        return {\n            \"vibration_ms2\":  round(vib_base + random.gauss(0, 0.2), 3),\n            \"temperature_c\":  round(temp_base + random.gauss(0, 0.5), 1),\n            \"current_a\":      round(12 + (100-self.winding_health)*0.05 + random.gauss(0,0.1),2),\n            \"rpm\":            round(self.rpm + random.gauss(0, 5), 0),\n            \"bearing_health\": round(self.bearing_health, 1),  # Ground truth\n        }\n\nclass PredictiveMaintenance:\n    def __init__(self, motor_id):\n        self.motor_id = motor_id\n        self.vib_window = deque(maxlen=50)\n        self.temp_window = deque(maxlen=50)\n        self.alerts = []\n    def analyze(self, telemetry):\n        vib  = telemetry[\"vibration_ms2\"]\n        temp = telemetry[\"temperature_c\"]\n        self.vib_window.append(vib)\n        self.temp_window.append(temp)\n        if len(self.vib_window) < 10: return \"MONITORING\", 100\n        # Health score calculation\n        vib_trend = list(self.vib_window)\n        trend_slope = (vib_trend[-1]-vib_trend[0])/len(vib_trend)\n        avg_vib  = sum(self.vib_window)/len(self.vib_window)\n        avg_temp = sum(self.temp_window)/len(self.temp_window)\n        health = 100\n        if avg_vib > 5:   health -= 30\n        if avg_vib > 8:   health -= 30\n        if avg_temp > 75: health -= 20\n        if trend_slope > 0.05: health -= 20\n        health = max(0, health)\n        status = \"CRITICAL\" if health<30 else (\"WARNING\" if health<60 else \"GOOD\")\n        return status, health\n    def predict_days_to_failure(self, health):\n        if health > 80: return \">90 days\"\n        if health > 60: return \"30-60 days\"\n        if health > 40: return \"14-30 days\"\n        if health > 20: return \"3-14 days\"\n        return \"IMMINENT — STOP NOW!\"\n\n# Simulate 3 motors in different states\nmotors = [\n    IndustrialMotor(\"MOTOR_001\", age_days=30),   # Young, healthy\n    IndustrialMotor(\"MOTOR_002\", age_days=280),  # Middle-aged\n    IndustrialMotor(\"MOTOR_003\", age_days=450),  # Near failure\n]\n\nprint(\"\\n📡 Monitoring 3 motors over 20 time steps:\\n\")\nfor step in range(20):\n    for motor in motors:\n        motor.age_days += 1  # Simulate aging\n        motor.bearing_health = max(0, 100 - motor.age_days*0.3)\n\nprint(\"📊 Final Predictive Maintenance Report:\")\nprint(\"-\"*50)\nfor motor in motors:\n    pm = PredictiveMaintenance(motor.motor_id)\n    for _ in range(30):\n        telem = motor.get_telemetry()\n        status, health = pm.analyze(telem)\n    days = pm.predict_days_to_failure(health)\n    icon = \"🔴\" if status==\"CRITICAL\" else (\"🟡\" if status==\"WARNING\" else \"🟢\")\n    print(f\"\\n  {icon} {motor.motor_id}:\")\n    print(f\"    Health Score: {health}/100 | Status: {status}\")\n    print(f\"    Age: {motor.age_days} days | Bearing: {motor.bearing_health:.0f}%\")\n    print(f\"    Last readings: vib={telem['vibration_ms2']}m/s² temp={telem['temperature_c']}°C\")\n    print(f\"    ⏰ Predicted time to failure: {days}\")\n    if status in [\"CRITICAL\",\"WARNING\"]:\n        print(f\"    📧 ALERT: Schedule maintenance for {motor.motor_id}!\")\n\nprint(\"\\n💰 ROI of Predictive Maintenance:\")\nprint(\"  Unplanned downtime cost: ₹5,00,000/hour\")\nprint(\"  Planned maintenance cost: ₹50,000\")\nprint(\"  IoT system cost: ₹2,00,000 (one-time)\")\nprint(\"  Avg failures prevented/year: 3\")\nprint(f\"  Annual savings: ₹{3*5*500000 - 3*50000 - 200000:,} = ₹{(3*5*500000-3*50000-200000)/100000:.0f} lakh!\")`,
+                zenoHint: "IIoT is where the REAL money is in IoT! Predictive maintenance alone saves industries billions globally. The model is simple but powerful: collect vibration + temperature + current → detect patterns of impending failure → schedule maintenance BEFORE the breakdown. GE Aviation, Siemens, Bosch — all use exactly this approach. India's smart cities alone will create 100,000+ IoT engineering jobs by 2025. You're learning exactly the right skills! 🏭",
+                tips: ["Predictive maintenance ROI: one prevented failure pays for the entire IoT system many times over!", "Digital twins: virtual replica of physical asset, continuously updated. Test changes virtually first!", "India IoT market: $9.28B by 2025. Smart Cities Mission alone covers 100 cities. Huge opportunity!"]
+            },
+
+            {
+                id: 19, title: "IoT Final Project", emoji: "🚀", dur: "30 min", mod: "Module V — Build & Deploy", modNum: 5,
+                theory: `<p>🎉 <strong>IoT Pioneer, you've done it!</strong> You've traversed the entire Cyberpunk City — from basic sensors to industrial AI! Time to build your <strong>capstone IoT system</strong> — a complete, deployable smart environment monitor.</p><h3>🚀 CAPSTONE: SMART ENVIRONMENT MONITOR</h3><p>Build a production-ready system that:</p><ul><li>Reads multiple sensors (temperature, humidity, CO2, motion, light)</li><li>Processes data at the edge (anomaly detection, filtering)</li><li>Publishes via MQTT with TLS to a cloud broker</li><li>Stores in time-series database with automatic retention</li><li>Visualizes on real-time dashboard with alert rules</li><li>Implements security (unique certs, encrypted payload)</li><li>Supports OTA firmware updates</li></ul><div class="tip-box"><span class="tip-label">🏆 WHAT YOU'VE MASTERED</span>IoT ecosystem, 5-layer architecture, sensors & actuators, ESP32 & Raspberry Pi, WiFi & BLE, Zigbee & Z-Wave, MQTT & CoAP, cloud platforms, time-series data, edge computing, real-time dashboards, IoT security, encryption, TinyML, smart home automation, and industrial IoT!</div><h3>🔮 YOUR IoT CAREER PATH</h3><ul><li><strong>Embedded Developer</strong>: C/C++/MicroPython on MCUs — ESP32, STM32</li><li><strong>IoT Backend Engineer</strong>: Python/Node.js, MQTT, cloud APIs</li><li><strong>IoT Data Engineer</strong>: Time-series databases, stream processing, ML</li><li><strong>IoT Security Specialist</strong>: TLS, PKI, device identity, threat modeling</li><li><strong>Smart Cities Architect</strong>: System design for large-scale deployments</li></ul><div class="tip-box info"><span class="tip-label">💡 NEXT STEPS</span>1. Build the capstone project below. 2. Get your ESP32 and DHT22 (total ₹700). 3. Connect to ThingSpeak free tier. 4. Explore Edge Impulse for TinyML. 5. Set up a Raspberry Pi as MQTT broker at home. 6. Contribute to Home Assistant open-source. 7. Apply for IoT internships — you're qualified!</div>`,
+                code: `# IoT CAPSTONE — Complete Smart Environment Monitor\n# Production-ready system demonstrating all course concepts\n\nimport json, math, random, hashlib, hmac, secrets, sqlite3\nfrom datetime import datetime\nfrom collections import deque, defaultdict\n\nprint("🚀 IoT CAPSTONE: SMART ENVIRONMENT MONITOR")\nprint("A production-ready system using ALL course concepts")\nprint("="*55)\n\n# ── LAYER 1: SENSORS ──────────────────────────────────────\nclass SensorArray:\n    \"\"\"Multi-sensor reading with quality validation\"\"\"\n    def __init__(self, device_id, location):\n        self.device_id = device_id; self.location = location\n        self.reading_count = 0\n    def read(self):\n        self.reading_count += 1\n        t = self.reading_count\n        return {\n            \"temp\":      round(22 + 6*math.sin(t*0.05) + random.gauss(0,0.4), 1),\n            \"humidity\":  round(62 + 10*math.cos(t*0.04) + random.gauss(0,1.5), 1),\n            \"co2\":       random.randint(400, 1200),\n            \"lux\":       round(max(0, 500*math.sin(t*0.03) + random.gauss(0,30)), 0),\n            \"motion\":    random.random() < 0.2,\n            \"quality\":   100 if random.random()>0.05 else 60  # 5% degraded readings\n        }\n\n# ── LAYER 2: EDGE PROCESSING ──────────────────────────────\nclass EdgeProcessor:\n    def __init__(self):\n        self.windows = defaultdict(lambda: deque(maxlen=30))\n        self.last_sent = {}; self.stats = defaultdict(int)\n    def process(self, data):\n        self.stats[\"total\"] += 1\n        anomalies = {}\n        for field, value in data.items():\n            if not isinstance(value, (int,float)): continue\n            self.windows[field].append(value)\n            if len(self.windows[field]) >= 5:\n                vals = list(self.windows[field])\n                mean = sum(vals)/len(vals)\n                std  = math.sqrt(sum((v-mean)**2 for v in vals)/len(vals))\n                if std > 0.01 and abs(value-mean)/std > 2.5:\n                    anomalies[field] = round(abs(value-mean)/std, 2)\n        changed = any(\n            abs(data.get(f,0) - self.last_sent.get(f,0)) > thresh\n            for f, thresh in [(\"temp\",0.5),(\"humidity\",2),(\"co2\",50)]\n        ) or bool(anomalies)\n        if changed: self.last_sent.update({k:v for k,v in data.items() if isinstance(v,(int,float))})\n        self.stats[\"sent\" if changed else \"filtered\"] += 1\n        return changed, anomalies\n\n# ── SECURITY ───────────────────────────────────────────────\nclass DeviceSecurity:\n    def __init__(self, device_id):\n        self.device_id = device_id\n        self.key = secrets.token_bytes(16)\n        self.cert = hashlib.sha256(self.key).hexdigest()[:16].upper()\n        self.seq = 0\n    def sign_payload(self, data):\n        self.seq += 1\n        payload = json.dumps({**data,\"device\":self.device_id,\"seq\":self.seq})\n        sig = hmac.new(self.key, payload.encode(), hashlib.sha256).hexdigest()[:16]\n        return {\"payload\":payload,\"sig\":sig,\"cert\":self.cert}\n\n# ── MQTT PUBLISHER ─────────────────────────────────────────\nclass MQTTPublisher:\n    def __init__(self, broker, device_id):\n        self.broker = broker; self.device_id = device_id\n        self.sent = 0; self.bytes_sent = 0\n    def publish(self, topic, signed_msg, qos=1):\n        msg_bytes = len(json.dumps(signed_msg))\n        self.sent += 1; self.bytes_sent += msg_bytes\n        return True\n\n# ── EDGE DATABASE ──────────────────────────────────────────\nconn = sqlite3.connect(\":memory:\")\nconn.executescript(\"\"\"\n    CREATE TABLE readings(id INTEGER PRIMARY KEY AUTOINCREMENT,\n        device_id TEXT, field TEXT, value REAL,\n        anomaly INTEGER DEFAULT 0, synced INTEGER DEFAULT 0,\n        ts DATETIME DEFAULT CURRENT_TIMESTAMP);\n    CREATE INDEX idx_ts ON readings(ts);\n\"\"\")\nconn.commit()\n\ndef store(device_id, data, anomalies):\n    rows = [(device_id,f,v,1 if f in anomalies else 0)\n            for f,v in data.items() if isinstance(v,(int,float))]\n    conn.executemany(\"INSERT INTO readings(device_id,field,value,anomaly) VALUES(?,?,?,?)\",rows)\n    conn.commit()\n\n# ── DASHBOARD ──────────────────────────────────────────────\nclass Dashboard:\n    def __init__(self):\n        self.widgets = {}; self.alert_count = 0\n        self.THRESHOLDS = {\"temp\":(0,30),\"humidity\":(20,80),\"co2\":(0,1000)}\n    def update(self, data):\n        for field, value in data.items():\n            self.widgets[field] = value\n            if field in self.THRESHOLDS:\n                lo,hi = self.THRESHOLDS[field]\n                if not lo<=value<=hi: self.alert_count += 1\n    def render(self):\n        icons = {\"temp\":\"🌡️\",\"humidity\":\"💧\",\"co2\":\"💨\",\"lux\":\"💡\",\"motion\":\"🚶\"}\n        blocks = \" ▁▂▃▄▅▆▇█\"\n        print(\"\\n\" + \"═\"*50)\n        print(\"  📊 SMART ENVIRONMENT DASHBOARD\")\n        print(\"═\"*50)\n        for field, value in self.widgets.items():\n            if field in (\"motion\",\"quality\"): continue\n            icon = icons.get(field,\"📊\")\n            maxv = {\"temp\":50,\"humidity\":100,\"co2\":2000,\"lux\":1000}.get(field,100)\n            pct = min(value/maxv,1.0) if isinstance(value,(int,float)) else 0\n            bar = ''.join(blocks[min(8,int(pct*9))] for _ in range(15))\n            lo,hi = self.THRESHOLDS.get(field,(0,maxv))\n            status = \"🟢\" if lo<=value<=hi else \"🔴\"\n            print(f\"  {status} {icon} {field:<12} {bar} {value}\")\n        motion_str = \"YES 🚶\" if self.widgets.get(\"motion\") else \"No\"\n        print(f\"  🟢 🚶 motion      {'█'*3 if self.widgets.get('motion') else '░'*15} {motion_str}\")\n        print(f\"  Total Alerts: {self.alert_count}\")\n\n# ── MAIN SYSTEM ────────────────────────────────────────────\nprint(\"\\n⚙️ Initializing IoT system...\")\nsensor   = SensorArray(\"ESP32_ENV_001\", \"Office Floor 3\")\nedge     = EdgeProcessor()\nsecurity = DeviceSecurity(\"ESP32_ENV_001\")\nmqtt     = MQTTPublisher(\"mqtt.hikari-iot.com\", \"ESP32_ENV_001\")\ndash     = Dashboard()\nprint(f\"  Device certificate: {security.cert}\")\nprint(f\"  MQTT broker: {mqtt.broker} (TLS port 8883)\")\n\nprint(\"\\n🔄 Running 50 sensor cycles...\\n\")\nfor i in range(50):\n    data = sensor.read()\n    should_send, anomalies = edge.process(data)\n    store(\"ESP32_ENV_001\", data, anomalies)\n    dash.update(data)\n    if should_send:\n        signed = security.sign_payload(data)\n        mqtt.publish(f\"env/office/{i%5}/data\", signed)\n    if anomalies:\n        print(f\"  Cycle {i+1:2d}: 🚨 ANOMALY {anomalies} | data={json.dumps({k:v for k,v in data.items() if k!='motion'and k!='quality'})}\")\n\ndash.render()\n\n# Analytics\ntotal_rows = conn.execute(\"SELECT COUNT(*) FROM readings\").fetchone()[0]\nanom_rows  = conn.execute(\"SELECT COUNT(*) FROM readings WHERE anomaly=1\").fetchone()[0]\nprint(f\"\\n📈 System Statistics:\")\nprint(f\"  Total sensor readings stored:  {total_rows}\")\nprint(f\"  Anomalies detected:            {anom_rows}\")\nprint(f\"  MQTT messages sent:            {mqtt.sent} ({mqtt.bytes_sent} bytes)\")\nprint(f\"  Edge filtered (not sent):      {edge.stats['filtered']}\")\nprint(f\"  Bandwidth saved by edge:       {(1-mqtt.sent/(edge.stats['total']+1))*100:.0f}%\")\nprint(f\"\\n🏆 Capstone complete! You built a production IoT system!\")\nprint(   \"   Next: Deploy on real ESP32 + RPi hardware!\")\nprint(   \"   Technologies used: Sensors, Edge AI, MQTT, TLS, SQLite, Dashboard\")\nprint(   \"   Skills demonstrated: Architecture, Security, Analytics, Automation\")`,
+                zenoHint: "You've completed the entire IoT Cyberpunk City! 🏆 This capstone uses EVERY concept from the course: multi-sensor arrays, edge processing with anomaly detection, HMAC security signing, MQTT with TLS, SQLite edge storage, real-time dashboard with threshold alerts, and bandwidth optimization. This is a real system — not a toy project. Build it on actual hardware (ESP32 + DHT22 = ₹700) and deploy to ThingSpeak for free. Show it in interviews and your professors will be genuinely impressed! 🚀",
+                tips: ["Your capstone IS a portfolio project — deploy it on real hardware and put it on GitHub!", "ESP32 + DHT22 + ThingSpeak free tier = working IoT system for ₹700 and ₹0/month in cloud costs!", "IoT career path: embedded dev → IoT backend → data engineering → IoT security. All high-paying roles!"]
+            }
+        ];
+
+        const TOTAL = LESSONS.length;
+        const FIRST_FREE = 3;
+        let currentLesson = 1;
+        let monacoEditor = null;
+
+        function getDone() { return parseInt(sessionStorage.getItem('prog_iot') || '0'); }
+
+        function init() {
+            const params = new URLSearchParams(window.location.search);
+            currentLesson = Math.max(1, Math.min(parseInt(params.get('lesson') || '1', 10), TOTAL));
+            const name = sessionStorage.getItem('hikari_name') || '?';
+            document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('nav-xp').textContent = sessionStorage.getItem('hikari_xp') || '0';
+            spawnParticles();
+            renderLesson(currentLesson);
+            renderSidebarList();
+            renderStats();
+            showZenoFloat(`Welcome to IoT Lesson ${currentLesson}, ${name || 'Pioneer'}! The cyberpunk city awaits! 📡`);
+            initMonaco();
+        }
+
+        function spawnParticles() {
+            const c = document.getElementById('hero-particles');
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'hero-particle';
+                p.style.cssText = `left:${Math.random() * 100}%;bottom:-10px;width:${2 + Math.random() * 3}px;height:${2 + Math.random() * 3}px;background:var(--teal);animation-duration:${4 + Math.random() * 6}s;animation-delay:${Math.random() * 5}s;`;
+                c.appendChild(p);
+            }
+        }
+
+        function renderLesson(n) {
+            const L = LESSONS[n - 1]; if (!L) return;
+            document.title = `Hikari — IoT: ${L.title}`;
+            document.getElementById('nav-lesson-name').textContent = L.title;
+            document.getElementById('hero-lesson-num').textContent = `LESSON ${String(n).padStart(2, '0')}`;
+            document.getElementById('hero-title').textContent = L.title;
+            document.getElementById('hero-dur').textContent = L.dur;
+            document.getElementById('hero-mod').textContent = L.mod;
+            const done = getDone();
+            const pct = Math.round((done / TOTAL) * 100);
+            document.getElementById('prog-bar').style.width = pct + '%';
+            document.getElementById('prog-pct').textContent = pct + '%';
+            document.getElementById('theory-content').innerHTML = L.theory;
+            document.getElementById('zeno-sidebar-tip').textContent = L.tips[Math.floor(Math.random() * L.tips.length)];
+            document.getElementById('zeno-resp').classList.remove('show');
+            if (monacoEditor) { monacoEditor.setValue(L.code); document.getElementById('output-text').textContent = '// Click ▶ RUN'; }
+            const isCompleted = n <= done, isLocked = n > FIRST_FREE && n > done + 1;
+            const btnC = document.getElementById('btn-complete'), btnN = document.getElementById('btn-next');
+            if (isCompleted) { btnC.style.display = 'none'; btnN.style.display = 'flex'; }
+            else if (isLocked) { btnC.disabled = true; btnC.textContent = '🔒 COMPLETE PREV LESSON FIRST'; btnN.style.display = 'none'; }
+            else { btnC.disabled = false; btnC.textContent = '✅ COMPLETE & CONTINUE →'; btnC.style.display = 'block'; btnN.style.display = 'none'; }
+            document.getElementById('btn-prev').style.display = n === 1 ? 'none' : 'flex';
+            window.history.replaceState(null, '', `?lesson=${n}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderSidebarList() {
+            const done = getDone(), list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+            let lastMod = 0;
+            LESSONS.forEach((L, i) => {
+                const n = i + 1, isUnlocked = n <= FIRST_FREE || n <= done + 1, isCompleted = n <= done, isActive = n === currentLesson;
+                if (L.modNum !== lastMod) {
+                    lastMod = L.modNum;
+                    const d = document.createElement('div'); d.className = 'mod-div'; d.textContent = `MOD ${String(L.modNum).padStart(2, '0')}`; list.appendChild(d);
+                }
+                const item = document.createElement('a');
+                item.className = 'll-item' + (isCompleted ? ' completed' : '') + (isActive ? ' active' : '') + (!isUnlocked ? ' locked' : '');
+                item.href = isUnlocked ? `?lesson=${n}` : '#';
+                item.innerHTML = `<div class="ll-num">${String(n).padStart(2, '0')}</div><div class="ll-info"><div class="ll-name">${L.emoji} ${L.title}</div><div class="ll-dur">${L.dur}</div></div><span class="ll-status">${isCompleted ? '✅' : isActive ? '▶' : isUnlocked ? '○' : '🔒'}</span>`;
+                if (isUnlocked) item.addEventListener('click', e => { e.preventDefault(); currentLesson = n; renderLesson(n); renderSidebarList(); renderStats(); });
+                list.appendChild(item);
+            });
+        }
+
+        function renderStats() {
+            const done = getDone(), xp = sessionStorage.getItem('hikari_xp') || '0', L = LESSONS[currentLesson - 1];
+            document.getElementById('stat-done').textContent = `${done} / ${TOTAL}`;
+            document.getElementById('stat-xp').textContent = `${xp} XP`;
+            document.getElementById('stat-mod').textContent = L ? L.mod.split('—')[0].trim() : '';
+            document.getElementById('stat-pct').textContent = Math.round((done / TOTAL) * 100) + '%';
+        }
+
+        function completeLesson() {
+            const n = currentLesson, done = getDone();
+            if (n > done + 1 && n > FIRST_FREE) return;
+            if (n <= done) { goLesson(1); return; }
+            sessionStorage.setItem('prog_iot', Math.max(done, n));
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0') + 50;
+            sessionStorage.setItem('hikari_xp', xp);
+            document.getElementById('nav-xp').textContent = xp;
+            showToast('⚡ +50 XP EARNED!');
+            if (n < TOTAL) setTimeout(() => showUnlock(), 800);
+            setTimeout(() => {
+                if (n < TOTAL) { currentLesson = n + 1; renderLesson(currentLesson); renderSidebarList(); renderStats(); }
+                else { showToast('🏆 IoT COURSE COMPLETE!'); setTimeout(() => { window.location.href = 'iot.html'; }, 2000); }
+            }, 500);
+        }
+
+        function goLesson(dir) {
+            const n = currentLesson + dir;
+            if (n < 1 || n > TOTAL) return;
+            currentLesson = n; renderLesson(n); renderSidebarList(); renderStats();
+        }
+
+        function initMonaco() {
+            require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+            require(['vs/editor/editor.main'], function () {
+                monacoEditor = monaco.editor.create(document.getElementById('monaco-editor'), {
+                    value: LESSONS[currentLesson - 1].code, language: 'python', theme: 'vs-dark',
+                    minimap: { enabled: false }, fontSize: 13, lineNumbers: 'on',
+                    scrollBeyondLastLine: false, automaticLayout: true, padding: { top: 12, bottom: 12 }
+                });
+            });
+        }
+
+        function runCode() {
+            const output = document.getElementById('output-text');
+            output.className = 'output-text';
+            output.textContent = '▶ Running... (Connect to Python backend for full execution)\n\nCode is ready to run on real hardware:\n• Copy to Thonny IDE for ESP32/Raspberry Pi\n• Or use replit.com for browser-based Python';
+        }
+
+        function resetCode() {
+            if (monacoEditor) { monacoEditor.setValue(LESSONS[currentLesson - 1].code); document.getElementById('output-text').textContent = '// Click ▶ RUN'; }
+        }
+
+        const GEMINI_KEY = "YOUR_GEMINI_API_KEY_HERE";
+        async function askZeno() {
+            const resp = document.getElementById('zeno-resp'), body = document.getElementById('zeno-resp-body');
+            resp.classList.add('show');
+            body.innerHTML = '<div class="zeno-typing"><span></span><span></span><span></span></div>';
+            const L = LESSONS[currentLesson - 1];
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0') + 5;
+            sessionStorage.setItem('hikari_xp', xp); document.getElementById('nav-xp').textContent = xp;
+            if (GEMINI_KEY === "YOUR_GEMINI_API_KEY_HERE") { await typeText(body, L.zenoHint); return; }
+            try {
+                const prompt = `You are Zeno, IoT tutor for Hikari. Topic: "${L.title}". Give a brief helpful hint (3-4 sentences), RPG metaphor, motivational ending.`;
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 300, temperature: 0.7 } }) });
+                const data = await res.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || L.zenoHint;
+                await typeText(body, text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>'));
+            } catch (e) { await typeText(body, L.zenoHint); }
+        }
+
+        async function typeText(el, text) {
+            el.innerHTML = ''; let i = 0;
+            return new Promise(res => { const iv = setInterval(() => { if (i >= text.length) { clearInterval(iv); res(); } else { el.innerHTML += text[i]; i++; } }, 12); });
+        }
+
+        function showZenoFloat(msg) {
+            const f = document.getElementById('zeno-float'), t = document.getElementById('zeno-float-text');
+            f.style.display = 'flex'; t.textContent = ''; let i = 0;
+            const iv = setInterval(() => { if (i >= msg.length) { clearInterval(iv); } else { t.textContent += msg[i]; i++; } }, 22);
+            setTimeout(() => { f.style.display = 'none'; }, 8000);
+        }
+        function dismissFloat() { document.getElementById('zeno-float').style.display = 'none'; }
+        function showToast(msg) { const t = document.getElementById('xp-toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+        function showUnlock() { const b = document.getElementById('unlock-banner'); b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 2500); }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

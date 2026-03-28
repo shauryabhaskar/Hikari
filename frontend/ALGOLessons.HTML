@@ -1,0 +1,3870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikari — Algorithms Lesson</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <style>
+        :root {
+            --gold: #f5c842;
+            --gold-dark: #c9a020;
+            --teal: #4ecdc4;
+            --teal-dark: #3ab5ac;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --bg: #0a0e18;
+            --card: #111827;
+            --card2: #161f30;
+            --text: #f0f4f8;
+            --muted: #8b95a9;
+            --border: rgba(255, 255, 255, 0.07);
+            --accent: #4ecdc4;
+            --accent-dim: rgba(78, 205, 196, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            opacity: 0;
+            animation: fadeIn .6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 62px;
+            background: rgba(8, 12, 22, .97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 16px;
+        }
+
+        .nav-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: var(--gold);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-sep {
+            color: var(--border);
+            font-size: 18px;
+        }
+
+        .nav-breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-breadcrumb a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav-breadcrumb a:hover {
+            color: var(--teal);
+        }
+
+        .nav-breadcrumb span {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .xp-chip {
+            background: rgba(245, 200, 66, .12);
+            border: 1px solid rgba(245, 200, 66, .3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #111;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 900;
+        }
+
+        /* HERO — Neon Forge / algorithm theme */
+        .lesson-hero {
+            margin-top: 62px;
+            padding: 32px 48px 24px;
+            background: linear-gradient(135deg, #050d12 0%, #07151f 40%, #0a2030 75%, #050d12 100%);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .hero-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatP linear infinite;
+            opacity: .5;
+        }
+
+        @keyframes floatP {
+            0% {
+                transform: translateY(100%) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .5;
+            }
+
+            90% {
+                opacity: .3;
+            }
+
+            100% {
+                transform: translateY(-100px) translateX(20px);
+                opacity: 0;
+            }
+        }
+
+        /* Neon Forge decorations */
+        .forge-beam {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, rgba(78, 205, 196, .12), transparent);
+            animation: beamScan 6s ease-in-out infinite;
+        }
+
+        @keyframes beamScan {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: translateX(-100%);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateX(100vw);
+            }
+        }
+
+        .forge-circuit {
+            position: absolute;
+            border: 1px solid rgba(78, 205, 196, .08);
+            border-radius: 2px;
+            animation: circuitPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes circuitPulse {
+
+            0%,
+            100% {
+                border-color: rgba(78, 205, 196, .04);
+            }
+
+            50% {
+                border-color: rgba(78, 205, 196, .18);
+                box-shadow: 0 0 8px rgba(78, 205, 196, .1);
+            }
+        }
+
+        .node-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--teal);
+            animation: nodePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes nodePulse {
+
+            0%,
+            100% {
+                opacity: .2;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .7;
+                transform: scale(1.5);
+                box-shadow: 0 0 10px var(--teal);
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .subject-tag {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .lesson-number {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: rgba(78, 205, 196, .6);
+            margin-bottom: 6px;
+        }
+
+        .lesson-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 17px;
+            color: #fff;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .meta-badge {
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-badge.xp {
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .meta-badge.diff {
+            color: var(--teal);
+            background: rgba(78, 205, 196, .08);
+            border-color: rgba(78, 205, 196, .25);
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .prog-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .prog-outer {
+            flex: 1;
+            max-width: 320px;
+            height: 8px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-inner {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--teal), var(--purple));
+            transition: width .8s ease;
+        }
+
+        .prog-pct {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        /* LAYOUT */
+        .lesson-layout {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 32px 48px 100px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media(max-width:920px) {
+            .lesson-layout {
+                grid-template-columns: 1fr;
+                padding: 20px 20px 80px;
+            }
+
+            .lesson-hero {
+                padding: 24px 20px 20px;
+            }
+        }
+
+        /* LEFT COLUMN */
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* CONTENT CARD */
+        .lcard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .lcard-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lcard-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            background: rgba(78, 205, 196, .1);
+            flex-shrink: 0;
+        }
+
+        .lcard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .lcard-body {
+            padding: 22px;
+        }
+
+        /* THEORY */
+        .theory p {
+            font-size: 15px;
+            color: var(--text);
+            line-height: 1.85;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .theory p:last-child {
+            margin-bottom: 0;
+        }
+
+        .theory strong {
+            color: var(--accent);
+            font-weight: 900;
+        }
+
+        .theory h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--gold);
+            margin: 22px 0 10px;
+            line-height: 1.7;
+        }
+
+        .theory ul {
+            margin: 0 0 14px 20px;
+        }
+
+        .theory ul li {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.75;
+            margin-bottom: 5px;
+        }
+
+        .theory ul li::marker {
+            color: var(--accent);
+        }
+
+        .theory code {
+            background: rgba(78, 205, 196, .1);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--teal);
+        }
+
+        .tip-box {
+            background: rgba(78, 205, 196, .06);
+            border: 1px solid rgba(78, 205, 196, .18);
+            border-left: 4px solid var(--teal);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.75;
+            font-weight: 700;
+        }
+
+        .tip-box.warn {
+            background: rgba(231, 76, 60, .06);
+            border-color: rgba(231, 76, 60, .18);
+            border-left-color: var(--red);
+        }
+
+        .tip-box.info {
+            background: rgba(167, 139, 250, .06);
+            border-color: rgba(167, 139, 250, .18);
+            border-left-color: var(--purple);
+        }
+
+        .tip-box.gold {
+            background: rgba(245, 200, 66, .06);
+            border-color: rgba(245, 200, 66, .18);
+            border-left-color: var(--gold);
+        }
+
+        .tip-box .tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--teal);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .tip-box.warn .tip-label {
+            color: var(--red);
+        }
+
+        .tip-box.info .tip-label {
+            color: var(--purple);
+        }
+
+        .tip-box.gold .tip-label {
+            color: var(--gold);
+        }
+
+        /* TABLE STYLES */
+        .theory table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 13px;
+        }
+
+        .theory th {
+            background: rgba(78, 205, 196, .12);
+            color: var(--teal);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 10px 14px;
+            text-align: left;
+            border: 1px solid rgba(78, 205, 196, .2);
+        }
+
+        .theory td {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .theory tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        /* CODE EDITOR */
+        .editor-wrap {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(78, 205, 196, .2);
+        }
+
+        .editor-topbar {
+            background: #161b22;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .editor-lang {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        .editor-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-run {
+            background: var(--teal);
+            color: #111;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-run:hover {
+            background: var(--teal-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--muted);
+            color: var(--text);
+        }
+
+        #monaco-editor {
+            height: 260px;
+            width: 100%;
+        }
+
+        .editor-output {
+            background: #0d1117;
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            min-height: 56px;
+        }
+
+        .output-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .output-text {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #81e6d9;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .output-text.err {
+            color: #f87171;
+        }
+
+        /* ASK ZENO */
+        .zeno-ask-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(78, 205, 196, .12), rgba(167, 139, 250, .08));
+            border: 1px solid rgba(78, 205, 196, .3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: .25s;
+            text-align: left;
+        }
+
+        .zeno-ask-btn:hover {
+            border-color: var(--teal);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(78, 205, 196, .15);
+        }
+
+        .zeno-ask-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .zeno-ask-text strong {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--teal);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .zeno-ask-text span {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .zeno-ask-arrow {
+            margin-left: auto;
+            color: var(--teal);
+            font-size: 18px;
+        }
+
+        .zeno-response {
+            display: none;
+            background: var(--card2);
+            border: 1px solid rgba(78, 205, 196, .25);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 12px;
+        }
+
+        .zeno-response.show {
+            display: block;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-resp-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .zeno-resp-head span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--teal);
+        }
+
+        .zeno-resp-body {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        .zeno-resp-body code {
+            background: rgba(78, 205, 196, .1);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--teal);
+        }
+
+        .zeno-typing {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .zeno-typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--teal);
+            border-radius: 50%;
+            animation: bounce .8s infinite;
+        }
+
+        .zeno-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .zeno-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* NAV BUTTONS */
+        .lesson-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-prev {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            transition: .25s;
+            text-decoration: none;
+            border: 2px solid rgba(255, 255, 255, .15);
+            color: var(--muted);
+            background: transparent;
+        }
+
+        .btn-prev:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .btn-complete {
+            flex: 1;
+            background: var(--gold);
+            color: #111;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 5px 0 var(--gold-dark);
+            transition: .2s;
+            font-weight: 900;
+        }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--gold-dark);
+        }
+
+        .btn-complete:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--gold-dark);
+        }
+
+        .btn-complete:disabled {
+            background: #555;
+            color: #888;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-next-only {
+            background: var(--teal);
+            color: #111;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            border: none;
+            transition: .2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+        }
+
+        .btn-next-only:hover {
+            background: var(--teal-dark);
+            transform: translateY(-2px);
+        }
+
+        /* RIGHT SIDEBAR */
+        .lesson-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 82px;
+        }
+
+        .scard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .scard-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scard-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .scard-body {
+            padding: 16px;
+        }
+
+        /* LESSON LIST */
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .lesson-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lesson-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .lesson-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .ll-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+            text-decoration: none;
+        }
+
+        .ll-item:hover {
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .ll-item.active {
+            background: rgba(78, 205, 196, .08);
+            border: 1px solid rgba(78, 205, 196, .25);
+        }
+
+        .ll-item.completed .ll-num {
+            background: rgba(78, 205, 196, .15);
+            color: var(--teal);
+        }
+
+        .ll-item.locked {
+            opacity: .4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ll-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .ll-item.active .ll-num {
+            background: rgba(245, 200, 66, .15);
+            color: var(--gold);
+        }
+
+        .ll-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ll-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ll-item.active .ll-name {
+            color: var(--teal);
+        }
+
+        .ll-dur {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ll-status {
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* ZENO SIDEBAR */
+        .zeno-bubble {
+            background: #fff;
+            border: 3px solid var(--teal);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .zeno-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            border: 5px solid transparent;
+            border-top-color: var(--teal);
+        }
+
+        .zeno-tip-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--teal);
+            margin-bottom: 4px;
+        }
+
+        /* STATS */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--text);
+        }
+
+        .stat-val.gold {
+            color: var(--gold);
+        }
+
+        .stat-val.teal {
+            color: var(--teal);
+        }
+
+        /* TOASTS */
+        .xp-toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--teal), var(--purple));
+            color: #111;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: .4s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 8px 32px rgba(78, 205, 196, .4);
+        }
+
+        .xp-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .unlock-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--teal), var(--purple));
+            color: #111;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            z-index: 9999;
+            opacity: 0;
+            transition: .5s cubic-bezier(.34, 1.56, .64, 1);
+            text-align: center;
+            white-space: nowrap;
+            font-weight: 900;
+        }
+
+        .unlock-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* MODULE DIVIDER */
+        .mod-div {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--muted);
+            padding: 8px 12px 4px;
+            letter-spacing: 2px;
+        }
+
+        /* FLOATING ZENO */
+        .zeno-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .zeno-float-svg {
+            animation: zenoBob 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes zenoBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .zeno-float-bubble {
+            background: #fff;
+            border: 3px solid var(--teal);
+            border-radius: 14px 14px 14px 2px;
+            padding: 10px 14px;
+            max-width: 230px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.5;
+            position: relative;
+            animation: slideUpB .4s ease;
+        }
+
+        @keyframes slideUpB {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .zeno-speaker {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--teal);
+            margin-bottom: 4px;
+        }
+
+        @media(max-width:600px) {
+            .lesson-nav {
+                flex-wrap: wrap;
+            }
+
+            .btn-complete {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">☀️ Hikari</a>
+        <span class="nav-sep">›</span>
+        <div class="nav-breadcrumb">
+            <a href="courses.html">Courses</a>
+            <span>›</span>
+            <a href="algorithms.html">Algorithms</a>
+            <span>›</span>
+            <span id="nav-lesson-name">Lesson</span>
+        </div>
+        <div class="nav-right">
+            <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+            <a href="profile.html" class="nav-avatar" id="nav-avatar">?</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="lesson-hero">
+        <div class="hero-particles" id="hero-particles"></div>
+        <!-- Neon Forge decorations -->
+        <div class="forge-beam" style="top:30%;height:1px;width:100%;left:0;"></div>
+        <div class="forge-beam" style="top:60%;height:1px;width:100%;left:0;animation-delay:3s;"></div>
+        <div class="forge-circuit" style="width:60px;height:40px;left:5%;top:20%;"></div>
+        <div class="forge-circuit" style="width:40px;height:60px;right:6%;top:15%;animation-delay:1.5s;"></div>
+        <div class="forge-circuit" style="width:80px;height:30px;left:8%;bottom:20%;animation-delay:1s;"></div>
+        <div class="forge-circuit" style="width:50px;height:50px;right:9%;bottom:18%;animation-delay:2.5s;"></div>
+        <div class="node-dot" style="width:6px;height:6px;left:5%;top:20%;"></div>
+        <div class="node-dot" style="width:4px;height:4px;left:13.5%;top:20%;animation-delay:.5s;"></div>
+        <div class="node-dot" style="width:5px;height:5px;right:6%;top:15%;animation-delay:1s;"></div>
+        <div class="node-dot" style="width:6px;height:6px;right:15%;bottom:24%;animation-delay:1.5s;"></div>
+        <div class="node-dot" style="width:4px;height:4px;left:8%;bottom:25%;animation-delay:.8s;"></div>
+
+        <div class="hero-content">
+            <span class="subject-tag">⚙️ ALGORITHMS & DATA STRUCTURES · NEON FORGE</span>
+            <div class="lesson-number" id="hero-lesson-num">LESSON 01</div>
+            <div class="lesson-title" id="hero-title">Loading...</div>
+            <div class="lesson-meta">
+                <span class="meta-badge">⏱ <span id="hero-dur">–</span></span>
+                <span class="meta-badge xp">⚡ +50 XP</span>
+                <span class="meta-badge diff" id="hero-mod">Module I</span>
+            </div>
+            <div class="progress-row">
+                <span class="prog-label">PROGRESS</span>
+                <div class="prog-outer">
+                    <div class="prog-inner" id="prog-bar" style="width:0%"></div>
+                </div>
+                <span class="prog-pct" id="prog-pct">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="lesson-layout">
+        <div class="lesson-main">
+
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">📖</div>
+                    <div class="lcard-title">LESSON CONTENT</div>
+                </div>
+                <div class="lcard-body">
+                    <div class="theory" id="theory-content">Loading lesson content...</div>
+                </div>
+            </div>
+
+            <div class="lcard" id="editor-card">
+                <div class="lcard-head">
+                    <div class="lcard-icon">💻</div>
+                    <div class="lcard-title">TRY IT YOURSELF</div>
+                </div>
+                <div class="lcard-body" style="padding:0;">
+                    <div class="editor-wrap">
+                        <div class="editor-topbar">
+                            <span class="editor-lang">⚙️ PYTHON</span>
+                            <div class="editor-btns">
+                                <button class="btn-reset" onclick="resetCode()">↺ RESET</button>
+                                <button class="btn-run" onclick="runCode()">▶ RUN</button>
+                            </div>
+                        </div>
+                        <div id="monaco-editor"></div>
+                        <div class="editor-output">
+                            <div class="output-label">OUTPUT</div>
+                            <div class="output-text" id="output-text">// Click ▶ RUN to execute your code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lcard">
+                <div class="lcard-head">
+                    <div class="lcard-icon">🧙</div>
+                    <div class="lcard-title">ASK ZENO FOR A HINT</div>
+                </div>
+                <div class="lcard-body">
+                    <button class="zeno-ask-btn" onclick="askZeno()">
+                        <span class="zeno-ask-icon">🔮</span>
+                        <div class="zeno-ask-text">
+                            <strong>SUMMON ZENO</strong>
+                            <span>Get an AI-powered explanation of this algorithm concept</span>
+                        </div>
+                        <span class="zeno-ask-arrow">›</span>
+                    </button>
+                    <div class="zeno-response" id="zeno-resp">
+                        <div class="zeno-resp-head"><span>🧙 ZENO SAYS</span></div>
+                        <div class="zeno-resp-body" id="zeno-resp-body">
+                            <div class="zeno-typing"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lesson-nav">
+                <button class="btn-prev" id="btn-prev" onclick="goLesson(-1)">← PREV</button>
+                <button class="btn-complete" id="btn-complete" onclick="completeLesson()">✅ COMPLETE & CONTINUE
+                    →</button>
+                <button class="btn-next-only" id="btn-next" onclick="goLesson(1)" style="display:none;">NEXT →</button>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="lesson-sidebar">
+
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📊 YOUR PROGRESS</div>
+                </div>
+                <div class="scard-body">
+                    <div class="stat-row"><span class="stat-label">Lessons Done</span><span class="stat-val teal"
+                            id="stat-done">0 / 15</span></div>
+                    <div class="stat-row"><span class="stat-label">XP Earned</span><span class="stat-val gold"
+                            id="stat-xp">0 XP</span></div>
+                    <div class="stat-row"><span class="stat-label">Current Module</span><span class="stat-val"
+                            id="stat-mod">Module I</span></div>
+                    <div class="stat-row"><span class="stat-label">Completion</span><span class="stat-val"
+                            id="stat-pct">0%</span></div>
+                </div>
+            </div>
+
+            <div class="scard">
+                <div class="scard-head">
+                    <div class="scard-title">📋 ALL LESSONS</div>
+                </div>
+                <div class="scard-body" style="padding:8px;">
+                    <div class="lesson-list" id="lesson-list"></div>
+                </div>
+            </div>
+
+            <div class="scard">
+                <div class="scard-body">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                        <svg width="64" height="80" viewBox="0 0 64 80"
+                            style="image-rendering:pixelated;animation:zenoBob 2s ease-in-out infinite;">
+                            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+                            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+                            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+                            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+                            <rect x="20" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="42" y="10" width="2" height="8" fill="#e8d5b7" />
+                            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+                            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+                            <rect x="24" y="22" width="16" height="2" fill="#d4a076" />
+                            <rect x="20" y="22" width="4" height="16" fill="#4ecdc4" />
+                            <rect x="40" y="22" width="4" height="16" fill="#4ecdc4" />
+                            <rect x="24" y="22" width="16" height="22" fill="#3ab5ac" />
+                            <rect x="18" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="40" y="28" width="6" height="2" fill="#e8d5b7" />
+                            <rect x="16" y="30" width="4" height="8" fill="#4ecdc4" />
+                            <rect x="44" y="30" width="4" height="8" fill="#4ecdc4" />
+                            <rect x="44" y="36" width="6" height="4" fill="#81e6d9" />
+                            <rect x="46" y="40" width="4" height="2" fill="#b2f5ea" />
+                            <rect x="48" y="42" width="2" height="2" fill="#e0fff4" />
+                            <rect x="24" y="44" width="6" height="12" fill="#2c9e97" />
+                            <rect x="34" y="44" width="6" height="12" fill="#2c9e97" />
+                            <rect x="22" y="56" width="8" height="4" fill="#1a7a74" />
+                            <rect x="34" y="56" width="8" height="4" fill="#1a7a74" />
+                        </svg>
+                        <div class="zeno-bubble">
+                            <div class="zeno-tip-label">🧙 ZENO'S TIP</div>
+                            <span id="zeno-sidebar-tip">Loading tip...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FLOATING ZENO -->
+    <div class="zeno-float" id="zeno-float" style="display:none;">
+        <div class="zeno-float-bubble" id="zeno-float-bubble">
+            <div class="zeno-speaker">🧙 ZENO</div>
+            <span id="zeno-float-text"></span>
+        </div>
+        <svg width="56" height="70" viewBox="0 0 64 80" class="zeno-float-svg" onclick="dismissFloat()">
+            <rect x="24" y="2" width="16" height="4" fill="#a78bfa" />
+            <rect x="22" y="6" width="20" height="2" fill="#a78bfa" />
+            <rect x="28" y="4" width="4" height="2" fill="#f5c842" />
+            <rect x="22" y="8" width="20" height="14" fill="#e8d5b7" />
+            <rect x="26" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="34" y="14" width="4" height="4" fill="#4a3728" />
+            <rect x="28" y="20" width="8" height="2" fill="#c9956a" />
+            <rect x="24" y="22" width="16" height="22" fill="#3ab5ac" />
+            <rect x="20" y="22" width="4" height="16" fill="#4ecdc4" />
+            <rect x="40" y="22" width="4" height="16" fill="#4ecdc4" />
+            <rect x="44" y="30" width="4" height="8" fill="#4ecdc4" />
+            <rect x="44" y="36" width="6" height="4" fill="#81e6d9" />
+            <rect x="46" y="40" width="4" height="4" fill="#b2f5ea" />
+            <rect x="24" y="44" width="6" height="12" fill="#2c9e97" />
+            <rect x="34" y="44" width="6" height="12" fill="#2c9e97" />
+            <rect x="22" y="56" width="8" height="4" fill="#1a7a74" />
+            <rect x="34" y="56" width="8" height="4" fill="#1a7a74" />
+        </svg>
+    </div>
+
+    <div class="xp-toast" id="xp-toast">⚡ +50 XP EARNED!</div>
+    <div class="unlock-banner" id="unlock-banner">🔓 NEW LESSON UNLOCKED!</div>
+
+    <script>
+        // ════════════════════════════════════════════
+        // LESSON DATA — 15 Algorithm Lessons
+        // ════════════════════════════════════════════
+        const LESSONS = [
+
+            // ══ MODULE I: FOUNDATIONS ══════════════════════════════════
+            {
+                id: 1, title: "Big O Notation", emoji: "📐", dur: "12 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p>Welcome to the <strong>Neon Forge</strong> of Algorithms! Before writing a single algorithm, you must understand how to <strong>measure</strong> its performance. <strong>Big O Notation</strong> is the universal language for describing algorithm efficiency.</p>
+      <h3>📐 WHAT IS BIG O?</h3>
+      <p>Big O describes how the <strong>runtime or space</strong> of an algorithm grows as the input size <strong>n</strong> grows toward infinity. It captures the <em>worst-case</em> growth rate, ignoring constants and lower-order terms:</p>
+      <ul>
+        <li><strong>O(1)</strong> — Constant. Same time regardless of input size. Array access, hash lookup.</li>
+        <li><strong>O(log n)</strong> — Logarithmic. Input halved each step. Binary search.</li>
+        <li><strong>O(n)</strong> — Linear. One pass through data. Linear search.</li>
+        <li><strong>O(n log n)</strong> — Linearithmic. Efficient sorts. Merge sort, Heap sort.</li>
+        <li><strong>O(n²)</strong> — Quadratic. Nested loops. Bubble sort, Selection sort.</li>
+        <li><strong>O(2ⁿ)</strong> — Exponential. Doubles each step. Brute-force subsets.</li>
+        <li><strong>O(n!)</strong> — Factorial. Every permutation. Brute-force TSP.</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⚡ THE HIERARCHY</span>O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ) &lt; O(n!). Anything worse than O(n log n) is usually unacceptable for large inputs. O(n²) is fine for n &lt; 10,000 but catastrophic for n = 1,000,000.</div>
+      <h3>🔍 THREE CASES</h3>
+      <ul>
+        <li><strong>Best Case (Ω)</strong> — Omega. Minimum time. Linear search finds element at index 0.</li>
+        <li><strong>Average Case (Θ)</strong> — Theta. Expected time. Most meaningful for real use.</li>
+        <li><strong>Worst Case (O)</strong> — Big O. Maximum time. The guarantee. What we usually cite.</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 SIMPLIFICATION RULES</span>Drop constants: O(2n) → O(n). Drop lower terms: O(n² + n) → O(n²). Different inputs get different variables: O(a + b) stays as is. O(n²) loop inside O(n) loop = O(n·n) = O(n²), not O(n³).</div>
+      <h3>📊 SPACE COMPLEXITY</h3>
+      <p>Big O also applies to <strong>memory usage</strong>. An algorithm creating an extra array of size n uses O(n) space. In-place algorithms like bubble sort use O(1) extra space. Recursive algorithms use O(depth) stack space.</p>
+    `,
+                code: `import time, random
+
+# Big O Complexity Demonstrations
+
+def o_constant(arr):
+    """O(1) — constant time regardless of input size."""
+    return arr[0] if arr else None
+
+def o_logarithmic(arr, target):
+    """O(log n) — binary search. Input must be sorted!"""
+    lo, hi = 0, len(arr) - 1
+    steps = 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        steps += 1
+        if arr[mid] == target:
+            return mid, steps
+        elif arr[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1, steps
+
+def o_linear(arr, target):
+    """O(n) — linear search. Checks every element."""
+    for i, v in enumerate(arr):
+        if v == target:
+            return i
+    return -1
+
+def o_quadratic(arr):
+    """O(n²) — find all duplicate pairs."""
+    pairs = []
+    for i in range(len(arr)):
+        for j in range(i + 1, len(arr)):
+            if arr[i] == arr[j]:
+                pairs.append((arr[i], i, j))
+    return pairs
+
+def o_nlogn_sort(arr):
+    """O(n log n) — Python's built-in sort (Timsort)."""
+    return sorted(arr)
+
+print("=== BIG O COMPLEXITY DEMO ===\\n")
+
+# Test with different input sizes
+sizes = [100, 1000, 10000]
+for n in sizes:
+    arr = list(range(n))
+    random.shuffle(arr)
+    sorted_arr = sorted(arr)
+    target = random.choice(arr)
+
+    t1 = time.perf_counter()
+    o_constant(arr)
+    t_const = (time.perf_counter() - t1) * 1e6
+
+    t1 = time.perf_counter()
+    o_linear(arr, target)
+    t_linear = (time.perf_counter() - t1) * 1e6
+
+    t1 = time.perf_counter()
+    idx, steps = o_logarithmic(sorted_arr, target)
+    t_log = (time.perf_counter() - t1) * 1e6
+
+    print(f"n={n:6,}: O(1)={t_const:.2f}µs | O(log n)={t_log:.2f}µs ({steps} steps) | O(n)={t_linear:.2f}µs")
+
+print()
+# Illustrate step counts
+print("Binary search step counts (worst case = log2(n)):")
+import math
+for n in [8, 64, 1024, 1_000_000, 1_000_000_000]:
+    steps = math.ceil(math.log2(n))
+    print(f"  n={n:>12,} → max {steps:2} comparisons  (log₂{n}={steps})")
+
+print()
+# Simplification rules
+print("Big O Simplification Rules:")
+print("  O(2n + 100)     → O(n)   [drop constants]")
+print("  O(n² + n + 50)  → O(n²)  [drop lower terms]")
+print("  O(3n log n + n) → O(n log n)")
+print("  O(n) × O(n)     → O(n²)  [nested loops multiply]")`,
+                zenoHint: "Big O is the universal ruler of algorithm efficiency! The key insight: we care about HOW it grows, not exact times. O(log n) is magic because doubling n only adds 1 step — that's why Google can search billions of pages in milliseconds. The forge rule: if n > 10 million, you need O(n log n) or better. O(n²) on 1 million elements = 10¹² operations = days of computation! ⚙️",
+                tips: ["Drop constants and lower terms: O(5n² + 100n + 9) → O(n²). Always!", "O(log n) is incredible: searching 1 billion elements takes only 30 comparisons.", "Nested loops usually mean multiplication: outer O(n) × inner O(n) = O(n²)."]
+            },
+
+            // ══ MODULE I ═══════════════════════════════════════════════
+            {
+                id: 2, title: "Arrays & Strings", emoji: "📦", dur: "14 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p><strong>Arrays</strong> are the foundational data structure — contiguous memory locations storing elements of the same type. Python lists are dynamic arrays. Mastering arrays and strings unlocks 60% of coding interview problems.</p>
+      <h3>📦 ARRAY OPERATIONS & COMPLEXITY</h3>
+      <table>
+        <tr><th>Operation</th><th>Array</th><th>Dynamic Array</th></tr>
+        <tr><td>Access by index</td><td>O(1)</td><td>O(1)</td></tr>
+        <tr><td>Search (unsorted)</td><td>O(n)</td><td>O(n)</td></tr>
+        <tr><td>Search (sorted)</td><td>O(log n)</td><td>O(log n)</td></tr>
+        <tr><td>Insert at end</td><td>O(1)</td><td>O(1) amortized</td></tr>
+        <tr><td>Insert at middle</td><td>O(n)</td><td>O(n)</td></tr>
+        <tr><td>Delete</td><td>O(n)</td><td>O(n)</td></tr>
+      </table>
+      <div class="tip-box"><span class="tip-label">💡 AMORTIZED O(1) APPEND</span>Python lists double capacity when full (1→2→4→8…). Most appends are O(1), but occasional reallocation is O(n). Averaged over n appends, each costs O(1). This is amortized analysis — the total cost of n appends = O(n), so each = O(1) on average.</div>
+      <h3>🔑 TWO POINTER TECHNIQUE</h3>
+      <p>One of the most powerful array patterns. Use two indices moving toward each other or in the same direction to solve O(n²) problems in O(n):</p>
+      <ul>
+        <li><strong>Opposite direction</strong>: find pair summing to target, palindrome check, container with most water</li>
+        <li><strong>Same direction (sliding window)</strong>: max subarray of size k, longest substring without repeat</li>
+      </ul>
+      <h3>📝 STRING PATTERNS</h3>
+      <ul>
+        <li><strong>Strings are immutable in Python</strong> — concatenation creates new objects. Use <code>join()</code> not <code>+=</code> in loops!</li>
+        <li><strong>Anagram check</strong>: sort both strings or use Counter dictionary</li>
+        <li><strong>Palindrome</strong>: two pointers from both ends</li>
+        <li><strong>Sliding window</strong>: longest substring without repeating characters</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 PREFIX SUM ARRAY</span>Precompute cumulative sums so any range sum query is O(1). Build prefix in O(n), then sum(i,j) = prefix[j] - prefix[i-1]. Critical for range query problems!</div>
+    `,
+                code: `print("=== ARRAYS & STRINGS MASTERCLASS ===\\n")
+
+# ── TWO POINTERS: Pair Sum ──
+def two_sum_sorted(arr, target):
+    """O(n) — find pair summing to target in sorted array."""
+    lo, hi = 0, len(arr) - 1
+    while lo < hi:
+        s = arr[lo] + arr[hi]
+        if s == target:   return (arr[lo], arr[hi])
+        elif s < target:  lo += 1
+        else:             hi -= 1
+    return None
+
+arr = [1, 3, 5, 7, 9, 11, 15, 18, 22]
+print(f"Two Sum (target=20): {two_sum_sorted(arr, 20)}")
+print(f"Two Sum (target=16): {two_sum_sorted(arr, 16)}")
+
+# ── SLIDING WINDOW: Max subarray sum of size k ──
+def max_window_sum(arr, k):
+    """O(n) sliding window."""
+    window = sum(arr[:k])
+    max_sum = window
+    max_start = 0
+    for i in range(k, len(arr)):
+        window += arr[i] - arr[i - k]
+        if window > max_sum:
+            max_sum = window
+            max_start = i - k + 1
+    return max_sum, arr[max_start:max_start+k]
+
+data = [2, 1, 5, 1, 3, 2, 7, 4, 1, 6]
+total, window = max_window_sum(data, 3)
+print(f"\\nMax window (k=3): sum={total}, window={window}")
+
+# ── LONGEST SUBSTRING WITHOUT REPEATING ──
+def longest_unique_substr(s):
+    """O(n) sliding window with hash set."""
+    seen = {}
+    start = best_start = best_len = 0
+    for end, ch in enumerate(s):
+        if ch in seen and seen[ch] >= start:
+            start = seen[ch] + 1
+        seen[ch] = end
+        if end - start + 1 > best_len:
+            best_len = end - start + 1
+            best_start = start
+    return s[best_start:best_start+best_len]
+
+tests = ["abcabcbb", "hikarilearning", "aaaaaa", "pwwkew"]
+print("\\nLongest unique substring:")
+for t in tests:
+    result = longest_unique_substr(t)
+    print(f"  '{t}' → '{result}' (len={len(result)})")
+
+# ── PREFIX SUM ──
+def build_prefix(arr):
+    prefix = [0] * (len(arr) + 1)
+    for i, v in enumerate(arr):
+        prefix[i+1] = prefix[i] + v
+    return prefix
+
+def range_sum(prefix, lo, hi):  # inclusive [lo, hi]
+    return prefix[hi+1] - prefix[lo]
+
+nums = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+prefix = build_prefix(nums)
+print(f"\\nPrefix sum on {nums}:")
+print(f"  sum[0..4] = {range_sum(prefix,0,4)}   (expect {sum(nums[0:5])})")
+print(f"  sum[3..7] = {range_sum(prefix,3,7)}   (expect {sum(nums[3:8])})")
+print(f"  sum[0..9] = {range_sum(prefix,0,9)}  (expect {sum(nums)})")
+
+# ── STRING: Anagram Check ──
+from collections import Counter
+def is_anagram(s, t):
+    return Counter(s) == Counter(t)
+
+print("\\nAnagram checks:")
+pairs = [("listen","silent"),("hello","world"),("triangle","integral")]
+for a, b in pairs:
+    print(f"  '{a}' & '{b}': {'✅ Anagram' if is_anagram(a,b) else '❌ Not anagram'}")`,
+                zenoHint: "Arrays are the bedrock of the Neon Forge! The two-pointer technique is your first superpower — it turns O(n²) brute-force pair-finding into O(n) elegance. Sliding window is equally powerful for contiguous subarray problems. And prefix sums are pure magic: build once in O(n), query any range in O(1) forever. These three patterns solve hundreds of LeetCode problems! ⚙️",
+                tips: ["Two pointers: O(n) for sorted pair problems. Sliding window: O(n) for subarray/substring problems.", "Prefix sum: precompute in O(n), answer any range query in O(1). Game-changer!", "Python strings are immutable — use list then ''.join() for O(n) instead of O(n²) concatenation."]
+            },
+
+            // ══ MODULE I ═══════════════════════════════════════════════
+            {
+                id: 3, title: "Recursion & Memoization", emoji: "🔄", dur: "16 min", mod: "Module I — Foundations", modNum: 1,
+                theory: `
+      <p><strong>Recursion</strong> is a function calling itself with a smaller subproblem until a base case is reached. It's the natural language of divide-and-conquer algorithms, tree traversal, and dynamic programming.</p>
+      <h3>🔄 ANATOMY OF RECURSION</h3>
+      <ul>
+        <li><strong>Base Case</strong> — the stopping condition. Without it, infinite recursion → stack overflow!</li>
+        <li><strong>Recursive Case</strong> — break problem into smaller subproblems and call self</li>
+        <li><strong>Call Stack</strong> — each function call occupies a frame; deep recursion uses O(depth) space</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ STACK OVERFLOW</span>Python's default recursion limit is 1000. Deep recursion (like naive Fibonacci for n=50) hits this limit. Solutions: increase limit with sys.setrecursionlimit(), use iterative approach, or use tail recursion optimization (Python doesn't optimize this automatically).</div>
+      <h3>🧮 THE FIBONACCI DISASTER</h3>
+      <p>Naive recursive Fibonacci is O(2ⁿ) because it recomputes the same values exponentially many times. fib(40) makes ~1 billion calls! The fix is <strong>memoization</strong>:</p>
+      <h3>💾 MEMOIZATION (Top-Down DP)</h3>
+      <p>Cache the result of expensive function calls and return the cached result when the same inputs appear again. Turns O(2ⁿ) into O(n):</p>
+      <ul>
+        <li>Use a dictionary or <code>@functools.lru_cache</code></li>
+        <li>Works naturally with recursion — just add cache lookup before computing</li>
+        <li>Trade space (O(n) cache) for time (exponential → polynomial)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 RECURSION PATTERNS</span>
+        <strong>Divide & Conquer</strong>: split in half, solve each, merge (merge sort, binary search).
+        <strong>Tree/Graph traversal</strong>: visit node, recurse on children (DFS).
+        <strong>Backtracking</strong>: try option, recurse, undo if failed (N-Queens, Sudoku).
+        <strong>Subset generation</strong>: include or exclude each element.
+      </div>
+      <h3>🔃 TAIL RECURSION</h3>
+      <p>A recursive call is <em>tail-recursive</em> if the recursive call is the last operation — no work done after it returns. Many languages optimize this to O(1) stack space. Python does not, but it's good to recognize!</p>
+    `,
+                code: `import functools, sys, time
+
+print("=== RECURSION & MEMOIZATION ===\\n")
+
+# ── NAIVE FIBONACCI — O(2ⁿ) ──
+def fib_naive(n):
+    if n <= 1: return n
+    return fib_naive(n-1) + fib_naive(n-2)
+
+# ── MEMOIZED FIBONACCI — O(n) ──
+@functools.lru_cache(maxsize=None)
+def fib_memo(n):
+    if n <= 1: return n
+    return fib_memo(n-1) + fib_memo(n-2)
+
+# ── ITERATIVE FIBONACCI — O(n) time, O(1) space ──
+def fib_iter(n):
+    if n <= 1: return n
+    a, b = 0, 1
+    for _ in range(n - 1):
+        a, b = b, a + b
+    return b
+
+print("Fibonacci Comparison:")
+print(f"  {'n':>4} | {'Naive (ms)':>12} | {'Memo (ms)':>10} | {'Value':>15}")
+print("  " + "-"*50)
+for n in [10, 20, 30, 35]:
+    t1 = time.perf_counter()
+    val_naive = fib_naive(n)
+    t_naive = (time.perf_counter() - t1) * 1000
+
+    fib_memo.cache_clear()
+    t1 = time.perf_counter()
+    val_memo = fib_memo(n)
+    t_memo = (time.perf_counter() - t1) * 1000
+
+    print(f"  {n:>4} | {t_naive:>11.3f}ms | {t_memo:>9.4f}ms | {val_naive:>15,}")
+
+# ── POWER FUNCTION: Recursion vs Fast Exponentiation ──
+def power_naive(base, exp):
+    """O(n) — multiply exp times."""
+    if exp == 0: return 1
+    return base * power_naive(base, exp - 1)
+
+def power_fast(base, exp):
+    """O(log n) — divide exponent by 2 each step."""
+    if exp == 0: return 1
+    if exp % 2 == 0:
+        half = power_fast(base, exp // 2)
+        return half * half                  # reuse half!
+    return base * power_fast(base, exp - 1)
+
+print("\\nFast Exponentiation (2^10):")
+print(f"  Naive: {power_naive(2, 10)}")
+print(f"  Fast:  {power_fast(2, 10)}")
+
+# ── GENERATE ALL SUBSETS — O(2ⁿ) ──
+def generate_subsets(arr, idx=0, current=[]):
+    """Recursively generate all 2ⁿ subsets."""
+    if idx == len(arr):
+        return [current[:]]
+    # Exclude arr[idx]
+    result  = generate_subsets(arr, idx+1, current)
+    # Include arr[idx]
+    current.append(arr[idx])
+    result += generate_subsets(arr, idx+1, current)
+    current.pop()
+    return result
+
+subsets = generate_subsets([1, 2, 3])
+print(f"\\nAll subsets of [1,2,3] — {len(subsets)} total:")
+for s in sorted(subsets, key=len): print(f"  {s}")
+
+# ── MEMOIZED COIN CHANGE ──
+@functools.lru_cache(maxsize=None)
+def min_coins(amount, coins=(1, 5, 10, 25)):
+    """Minimum coins to make amount. O(amount × coins) with memo."""
+    if amount == 0: return 0
+    if amount < 0:  return float('inf')
+    return 1 + min(min_coins(amount - c, coins) for c in coins)
+
+print("\\nMin Coins (1,5,10,25):")
+for amt in [11, 30, 41, 63, 99]:
+    print(f"  {amt:>3}¢ → {min_coins(amt)} coins")`,
+                zenoHint: "Recursion is the Neon Forge's most elegant spell — a function that calls itself! The Fibonacci disaster teaches the most important lesson in CS: overlapping subproblems make naive recursion exponential. Memoization adds a cache dictionary and turns O(2ⁿ) into O(n) — same code, astronomical speedup. The @lru_cache decorator does this in one line of Python. Memoization is the gateway to dynamic programming! 🔄",
+                tips: ["Always define the base case FIRST. No base case = infinite recursion = crash!", "@functools.lru_cache: one decorator turns any recursive function into a memoized one.", "Fast exponentiation: power(b, n) in O(log n) by halving the exponent each step."]
+            },
+
+            // ══ MODULE II: SORTING ═════════════════════════════════════
+            {
+                id: 4, title: "Bubble, Selection & Insertion Sort", emoji: "🫧", dur: "16 min", mod: "Module II — Sorting Algorithms", modNum: 2,
+                theory: `
+      <p>Sorting is the most studied problem in computer science. Understanding the <strong>basic O(n²) sorts</strong> is essential — they illustrate fundamental algorithm design principles and are used for small inputs or nearly-sorted data.</p>
+      <h3>🫧 BUBBLE SORT — O(n²)</h3>
+      <p>Repeatedly compare adjacent elements and swap if out of order. "Bubbles" the largest element to the end each pass. Simple but slow:</p>
+      <ul>
+        <li>Best case: O(n) with early termination on already-sorted input</li>
+        <li>Worst case: O(n²) — reversed array</li>
+        <li>Space: O(1) in-place</li>
+        <li>Stable: YES — equal elements maintain relative order</li>
+      </ul>
+      <h3>🎯 SELECTION SORT — O(n²)</h3>
+      <p>Find the minimum element in the unsorted portion, swap to the front. Makes exactly n-1 swaps (useful when writes are expensive):</p>
+      <ul>
+        <li>Best/Worst/Average: always O(n²) — no early termination</li>
+        <li>Space: O(1) in-place</li>
+        <li>Stable: NO — swaps can change relative order of equals</li>
+        <li>Advantage: minimum number of swaps (n-1)</li>
+      </ul>
+      <h3>🃏 INSERTION SORT — O(n²)</h3>
+      <p>Build a sorted subarray one element at a time by inserting each into its correct position. Like sorting cards in your hand:</p>
+      <ul>
+        <li>Best case: O(n) — already sorted (just comparisons, no moves)</li>
+        <li>Worst case: O(n²) — reversed array</li>
+        <li>Stable: YES</li>
+        <li><strong>Best for</strong>: nearly-sorted data, small arrays (n &lt; 20), online algorithms</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 WHEN TO USE EACH</span>Bubble Sort: teaching only — never in production. Selection Sort: when writes are expensive (flash memory). Insertion Sort: small arrays, nearly-sorted data, or as final pass in Timsort (Python's built-in sort combines merge sort + insertion sort!).</div>
+      <div class="tip-box info"><span class="tip-label">💡 STABILITY MATTERS</span>A sort is stable if equal elements maintain their original relative order. Sort students by name, then stably sort by grade → students are sorted by grade, with ties broken by name order. Bubble and Insertion are stable; Selection Sort is not.</div>
+    `,
+                code: `import time, random
+
+def bubble_sort(arr):
+    """O(n²) — with early termination optimization."""
+    arr = arr[:]
+    n = len(arr)
+    comparisons = swaps = 0
+    for i in range(n):
+        swapped = False
+        for j in range(0, n - i - 1):
+            comparisons += 1
+            if arr[j] > arr[j+1]:
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+                swaps += 1
+                swapped = True
+        if not swapped:  # Early exit if already sorted
+            break
+    return arr, comparisons, swaps
+
+def selection_sort(arr):
+    """O(n²) — always makes exactly n-1 swaps."""
+    arr = arr[:]
+    n = len(arr)
+    comparisons = swaps = 0
+    for i in range(n):
+        min_idx = i
+        for j in range(i+1, n):
+            comparisons += 1
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        if min_idx != i:
+            arr[i], arr[min_idx] = arr[min_idx], arr[i]
+            swaps += 1
+    return arr, comparisons, swaps
+
+def insertion_sort(arr):
+    """O(n²) worst, O(n) best — great for nearly-sorted."""
+    arr = arr[:]
+    comparisons = shifts = 0
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0:
+            comparisons += 1
+            if arr[j] > key:
+                arr[j+1] = arr[j]
+                shifts += 1
+                j -= 1
+            else:
+                break
+        arr[j+1] = key
+    return arr, comparisons, shifts
+
+print("=== O(n²) SORTING ALGORITHMS ===\\n")
+
+# ── Visualize step by step ──
+demo = [64, 34, 25, 12, 22, 11, 90]
+print(f"Demo array: {demo}\\n")
+
+print("Bubble Sort passes:")
+arr = demo[:]
+n = len(arr)
+for i in range(n):
+    for j in range(0, n-i-1):
+        if arr[j] > arr[j+1]:
+            arr[j], arr[j+1] = arr[j+1], arr[j]
+    print(f"  Pass {i+1}: {arr}")
+
+print("\\nInsertion Sort passes:")
+arr = demo[:]
+for i in range(1, len(arr)):
+    key = arr[i]
+    j = i - 1
+    while j >= 0 and arr[j] > key:
+        arr[j+1] = arr[j]
+        j -= 1
+    arr[j+1] = key
+    print(f"  Step {i}: {arr}  (inserted {key})")
+
+# ── Performance comparison ──
+print("\\nPerformance on n=500 random array:")
+data = [random.randint(1, 1000) for _ in range(500)]
+print(f"  {'Algorithm':20} {'Comparisons':>13} {'Swaps/Shifts':>14} {'Time (ms)':>10}")
+print("  " + "-"*62)
+
+for name, fn in [("Bubble Sort", bubble_sort), ("Selection Sort", selection_sort), ("Insertion Sort", insertion_sort)]:
+    t = time.perf_counter()
+    result, cmps, swps = fn(data)
+    ms = (time.perf_counter() - t) * 1000
+    print(f"  {name:20} {cmps:>13,} {swps:>14,} {ms:>9.2f}ms")
+
+# ── Best case: nearly sorted ──
+print("\\nNearly-sorted input (n=500, 10 random swaps):")
+nearly = list(range(500))
+for _ in range(10):
+    i, j = random.randint(0,499), random.randint(0,499)
+    nearly[i], nearly[j] = nearly[j], nearly[i]
+
+_, bc, _ = bubble_sort(nearly)
+_, ic, _ = insertion_sort(nearly)
+print(f"  Bubble   comparisons: {bc:,}")
+print(f"  Insertion comparisons: {ic:,}  ← much better on nearly-sorted!")`,
+                zenoHint: "The O(n²) sorts are the Neon Forge's basic forging tools — important to understand before the advanced ones! Bubble sort's early termination makes it O(n) on sorted input, but O(n²) is still typical. The hidden gem is Insertion Sort: it's actually what Python uses for small subarrays inside Timsort! When n < 64, insertion sort beats merge sort due to cache friendliness and no overhead. The stability concept is crucial for real-world multi-key sorting! 🫧",
+                tips: ["Insertion sort is O(n) on nearly-sorted data — that's why Python's Timsort uses it internally!", "Selection sort makes n-1 swaps always — best when writes are expensive (flash memory).", "Stable sort preserves relative order of equal elements. Essential for multi-key sorting!"]
+            },
+
+            // ══ MODULE II ══════════════════════════════════════════════
+            {
+                id: 5, title: "Merge Sort & Quick Sort", emoji: "⚡", dur: "20 min", mod: "Module II — Sorting Algorithms", modNum: 2,
+                theory: `
+      <p><strong>Merge Sort</strong> and <strong>Quick Sort</strong> are the workhorses of real-world sorting — both achieve O(n log n) average performance through divide-and-conquer. Understanding them deeply is non-negotiable for any software engineer.</p>
+      <h3>🔀 MERGE SORT — O(n log n) guaranteed</h3>
+      <p>Divide array in half, recursively sort each half, then merge the two sorted halves:</p>
+      <ul>
+        <li><strong>Best/Average/Worst</strong>: all O(n log n) — most consistent sort!</li>
+        <li><strong>Space</strong>: O(n) — needs auxiliary array for merging</li>
+        <li><strong>Stable</strong>: YES</li>
+        <li><strong>Use when</strong>: guaranteed performance needed, sorting linked lists, external sort (data on disk)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 WHY O(n log n)?</span>log₂(n) levels of recursion (we halve each time). At each level, we do O(n) total work (merging). Total = O(n) × O(log n) = O(n log n). This reasoning applies to all divide-and-conquer algorithms that halve the problem!</div>
+      <h3>⚡ QUICK SORT — O(n log n) average</h3>
+      <p>Choose a pivot, partition array so all smaller elements are left of pivot and all larger are right, then recursively sort each side:</p>
+      <ul>
+        <li><strong>Average</strong>: O(n log n) — with good pivot selection</li>
+        <li><strong>Worst</strong>: O(n²) — sorted/reverse-sorted array with bad pivot (first/last)</li>
+        <li><strong>Space</strong>: O(log n) stack space</li>
+        <li><strong>Stable</strong>: NO</li>
+        <li><strong>In practice</strong>: faster than merge sort due to cache friendliness and no auxiliary array</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ QUICK SORT WORST CASE</span>Always choosing the first or last element as pivot on a sorted array = O(n²). Fix: use median-of-3 pivot, or randomize the pivot. Python's sort uses Timsort (not Quick Sort). C++ std::sort uses Introsort (Quick Sort + Heap Sort fallback).</div>
+      <h3>📊 MERGE vs QUICK — WHEN TO USE</h3>
+      <ul>
+        <li><strong>Merge Sort</strong>: guaranteed O(n log n), stable, works on linked lists, external sort</li>
+        <li><strong>Quick Sort</strong>: faster in practice (cache), in-place, preferred for arrays in memory</li>
+        <li><strong>Timsort</strong> (Python default): hybrid merge+insertion, O(n) on sorted data, O(n log n) worst</li>
+      </ul>
+    `,
+                code: `import random, time
+
+def merge_sort(arr):
+    """O(n log n) guaranteed, O(n) space, stable."""
+    if len(arr) <= 1:
+        return arr
+    mid   = len(arr) // 2
+    left  = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+
+def merge(left, right):
+    result = []
+    i = j  = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:   # <= ensures stability
+            result.append(left[i]); i += 1
+        else:
+            result.append(right[j]); j += 1
+    return result + left[i:] + right[j:]
+
+def quick_sort(arr, lo=0, hi=None):
+    """O(n log n) avg, O(n²) worst. In-place, not stable."""
+    if hi is None: hi = len(arr) - 1
+    if lo < hi:
+        pivot_idx = partition(arr, lo, hi)
+        quick_sort(arr, lo, pivot_idx - 1)
+        quick_sort(arr, pivot_idx + 1, hi)
+    return arr
+
+def partition(arr, lo, hi):
+    """Lomuto partition scheme with random pivot."""
+    rand_idx = random.randint(lo, hi)
+    arr[rand_idx], arr[hi] = arr[hi], arr[rand_idx]
+    pivot = arr[hi]
+    i = lo - 1
+    for j in range(lo, hi):
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i+1], arr[hi] = arr[hi], arr[i+1]
+    return i + 1
+
+print("=== MERGE SORT & QUICK SORT ===\\n")
+
+# Visualise merge sort
+def merge_sort_verbose(arr, depth=0):
+    pad = "  " * depth
+    if len(arr) <= 1:
+        return arr
+    mid   = len(arr) // 2
+    left  = merge_sort_verbose(arr[:mid], depth+1)
+    right = merge_sort_verbose(arr[mid:], depth+1)
+    merged = merge(left, right)
+    if depth < 3:
+        print(f"{pad}merge {left} + {right} → {merged}")
+    return merged
+
+demo = [38, 27, 43, 3, 9, 82, 10]
+print(f"Merge Sort trace on {demo}:")
+result = merge_sort_verbose(demo[:])
+print(f"Final: {result}")
+
+# Quick Sort partition visualisation
+print("\\nQuick Sort partition steps:")
+arr = [10, 7, 8, 9, 1, 5]
+print(f"  Input: {arr}")
+random.seed(42)
+quick_sort(arr)
+print(f"  Sorted: {arr}")
+
+# ── Performance benchmark ──
+print("\\nBenchmark (n=5000 random integers):")
+data = [random.randint(1, 100000) for _ in range(5000)]
+print(f"  {'Algorithm':20} {'Time (ms)':>10}")
+print("  " + "-"*32)
+for name, fn in [
+    ("Merge Sort",   lambda a: merge_sort(a[:])),
+    ("Quick Sort",   lambda a: quick_sort(a[:]) or a),
+    ("Python sort",  lambda a: sorted(a)),
+]:
+    t = time.perf_counter()
+    fn(data[:])
+    ms = (time.perf_counter() - t) * 1000
+    print(f"  {name:20} {ms:>9.3f}ms")
+
+# ── Count inversions (merge sort application) ──
+def count_inversions(arr):
+    """Count pairs (i,j) where i<j but arr[i]>arr[j]. O(n log n)."""
+    if len(arr) <= 1: return arr, 0
+    mid = len(arr) // 2
+    left,  l_inv = count_inversions(arr[:mid])
+    right, r_inv = count_inversions(arr[mid:])
+    merged, split_inv = merge_count(left, right)
+    return merged, l_inv + r_inv + split_inv
+
+def merge_count(left, right):
+    result, count, i, j = [], 0, 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i]); i += 1
+        else:
+            result.append(right[j]); j += 1
+            count += len(left) - i  # all remaining left elements are inversions
+    return result + left[i:] + right[j:], count
+
+test = [6, 5, 4, 3, 2, 1]
+_, inv = count_inversions(test)
+print(f"\\nInversions in {test}: {inv} (max for n=6 is {6*5//2})")`,
+                zenoHint: "Merge sort and quick sort are the master algorithms of the Neon Forge! Merge sort's guarantee is its power — O(n log n) always, no matter the input. Quick sort is faster in practice (no extra array, cache-friendly) but gambles on the pivot. The insight about why they're O(n log n): log₂(n) levels of recursion × O(n) work per level. Count inversions is a brilliant merge sort application — measuring 'how unsorted' an array is! ⚡",
+                tips: ["Merge sort: O(n log n) guaranteed. Quick sort: O(n log n) average, O(n²) worst (bad pivot).", "Randomize the pivot in Quick Sort to avoid O(n²) worst case on sorted input!", "Python's Timsort is Merge Sort + Insertion Sort. It's O(n) on already-sorted data!"]
+            },
+
+            // ══ MODULE II ══════════════════════════════════════════════
+            {
+                id: 6, title: "Binary Search & Variants", emoji: "🔎", dur: "14 min", mod: "Module II — Sorting Algorithms", modNum: 2,
+                theory: `
+      <p><strong>Binary Search</strong> is one of the most important algorithms to master — it appears constantly in interviews and real-world systems. Its power: find an element in a sorted array of 1 billion items using only 30 comparisons.</p>
+      <h3>🔎 CLASSIC BINARY SEARCH</h3>
+      <p>Repeatedly halve the search space by comparing the middle element with the target. Requires a <strong>sorted array</strong>:</p>
+      <ul>
+        <li>Time: O(log n). Space: O(1) iterative, O(log n) recursive</li>
+        <li>After k iterations, search space = n / 2ᵏ. When n/2ᵏ = 1, k = log₂(n)</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ OFF-BY-ONE ERRORS</span>Binary search has subtle bugs. The classic mistake: <code>mid = (lo + hi) / 2</code> can overflow for large lo+hi in languages with fixed-width integers. Safe: <code>mid = lo + (hi - lo) / 2</code>. Also: decide carefully whether your invariant is [lo, hi] or [lo, hi) — and be consistent!</div>
+      <h3>🎯 BINARY SEARCH VARIANTS (Very Important!)</h3>
+      <ul>
+        <li><strong>First occurrence</strong>: find leftmost index of target (important for duplicates)</li>
+        <li><strong>Last occurrence</strong>: find rightmost index of target</li>
+        <li><strong>First element ≥ target</strong>: lower bound (bisect_left in Python)</li>
+        <li><strong>First element > target</strong>: upper bound (bisect_right in Python)</li>
+        <li><strong>Search on answer</strong>: binary search on the answer space, not the array!</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 BINARY SEARCH ON ANSWER</span>The most powerful variant: instead of searching for a VALUE in an array, binary search for the optimal ANSWER to a problem. "What's the minimum speed to finish tasks in T hours?" Binary search on speed, check feasibility. Used for: capacity allocation, minimum/maximum optimization, Koko eating bananas, ship packages.</div>
+      <h3>🌐 REAL-WORLD APPLICATIONS</h3>
+      <ul>
+        <li>Database index lookups (B-tree = binary search tree on disk)</li>
+        <li>Git bisect — find commit that introduced a bug</li>
+        <li>Load balancer — binary search sorted server list</li>
+        <li>sqrt(n) — binary search on answer space</li>
+      </ul>
+    `,
+                code: `import bisect
+
+print("=== BINARY SEARCH MASTERY ===\\n")
+
+# ── CLASSIC BINARY SEARCH ──
+def binary_search(arr, target):
+    lo, hi = 0, len(arr) - 1
+    while lo <= hi:
+        mid = lo + (hi - lo) // 2   # Safe midpoint (no overflow)
+        if arr[mid] == target:   return mid
+        elif arr[mid] < target:  lo = mid + 1
+        else:                    hi = mid - 1
+    return -1
+
+arr = [2, 3, 4, 10, 40, 50, 70, 80, 90, 100]
+print(f"Array: {arr}")
+for t in [10, 7, 90, 1]:
+    idx = binary_search(arr, t)
+    print(f"  Search {t:3}: {'found at idx ' + str(idx) if idx != -1 else 'not found'}")
+
+# ── FIRST & LAST OCCURRENCE ──
+def first_occurrence(arr, target):
+    lo, hi, result = 0, len(arr)-1, -1
+    while lo <= hi:
+        mid = lo + (hi - lo) // 2
+        if arr[mid] == target:
+            result = mid
+            hi = mid - 1    # keep searching LEFT for earlier occurrence
+        elif arr[mid] < target: lo = mid + 1
+        else:                   hi = mid - 1
+    return result
+
+def last_occurrence(arr, target):
+    lo, hi, result = 0, len(arr)-1, -1
+    while lo <= hi:
+        mid = lo + (hi - lo) // 2
+        if arr[mid] == target:
+            result = mid
+            lo = mid + 1    # keep searching RIGHT for later occurrence
+        elif arr[mid] < target: lo = mid + 1
+        else:                   hi = mid - 1
+    return result
+
+dup_arr = [1, 2, 2, 2, 3, 4, 4, 5, 5, 5, 5]
+print(f"\\nDuplicate array: {dup_arr}")
+for t in [2, 4, 5]:
+    first = first_occurrence(dup_arr, t)
+    last  = last_occurrence(dup_arr, t)
+    count = last - first + 1
+    print(f"  {t}: first={first}, last={last}, count={count}")
+
+# ── LOWER/UPPER BOUND (Python bisect) ──
+print("\\nPython bisect (lower/upper bound):")
+sorted_arr = [1, 3, 3, 3, 5, 7, 9, 9, 11]
+print(f"  Array: {sorted_arr}")
+for t in [3, 6, 9]:
+    lb = bisect.bisect_left(sorted_arr, t)   # first index >= t
+    ub = bisect.bisect_right(sorted_arr, t)  # first index > t
+    print(f"  target={t}: bisect_left={lb}, bisect_right={ub}, count={ub-lb}")
+
+# ── BINARY SEARCH ON ANSWER ──
+def can_finish(tasks, n_workers, max_time, speed):
+    """Can n_workers finish all tasks in max_time at given speed?"""
+    total_time = sum((t + speed - 1) // speed for t in tasks)  # ceil division
+    return total_time <= max_time * n_workers
+
+def min_speed(tasks, n_workers, max_time):
+    """Find minimum speed so all workers finish in max_time hours. O(n log(maxTask))"""
+    lo, hi = 1, max(tasks)
+    while lo < hi:
+        mid = lo + (hi - lo) // 2
+        if can_finish(tasks, n_workers, max_time, mid):
+            hi = mid       # maybe even slower works
+        else:
+            lo = mid + 1   # need faster
+    return lo
+
+tasks = [3, 6, 7, 11, 2, 4, 8]
+workers, deadline = 3, 4
+speed = min_speed(tasks, workers, deadline)
+print(f"\\nBinary Search on Answer:")
+print(f"  Tasks: {tasks}")
+print(f"  {workers} workers, {deadline}hr deadline → min speed = {speed} tasks/hr")
+print(f"  Verification: {can_finish(tasks, workers, deadline, speed)}")
+
+# ── sqrt(n) via binary search ──
+def int_sqrt(n):
+    if n < 2: return n
+    lo, hi = 1, n // 2
+    while lo <= hi:
+        mid = lo + (hi - lo) // 2
+        if mid * mid == n:     return mid
+        elif mid * mid < n:    lo = mid + 1
+        else:                  hi = mid - 1
+    return hi
+
+print("\\nInteger sqrt (binary search on answer):")
+for n in [16, 25, 30, 100, 1000]:
+    print(f"  sqrt({n:5}) = {int_sqrt(n)}")`,
+                zenoHint: "Binary search is the Neon Forge's precision laser — 30 comparisons to search a billion! The variants are what make it interview gold: first/last occurrence teaches you to not stop at the first match but continue searching. Binary search on the ANSWER is the mind-bending extension — you're not searching for a value in an array, you're searching for the optimal solution in an answer space. Git bisect uses this to find which commit broke your code! 🔎",
+                tips: ["Use lo + (hi-lo)//2 not (lo+hi)//2 — safe against integer overflow in C/Java!", "bisect.bisect_left = lower bound, bisect.bisect_right = upper bound. Python standard library!", "Binary search on answer: if you can check feasibility of X in O(n), find optimal X in O(n log n)."]
+            },
+
+            // ══ MODULE III: DATA STRUCTURES ════════════════════════════
+            {
+                id: 7, title: "Linked Lists", emoji: "⛓", dur: "18 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p>A <strong>linked list</strong> is a linear data structure where elements are stored in <strong>nodes</strong>, each containing data and a pointer to the next node. Unlike arrays, nodes are scattered in memory — no contiguous allocation required.</p>
+      <h3>⛓ TYPES OF LINKED LISTS</h3>
+      <ul>
+        <li><strong>Singly Linked</strong> — each node points to next only. Simple, memory efficient.</li>
+        <li><strong>Doubly Linked</strong> — each node points to both next and prev. Enables backward traversal, easier deletion.</li>
+        <li><strong>Circular Linked</strong> — tail points back to head. Useful for round-robin scheduling, music playlists.</li>
+      </ul>
+      <h3>📊 LINKED LIST vs ARRAY</h3>
+      <table>
+        <tr><th>Operation</th><th>Array</th><th>Linked List</th></tr>
+        <tr><td>Access by index</td><td>O(1)</td><td>O(n)</td></tr>
+        <tr><td>Search</td><td>O(n)</td><td>O(n)</td></tr>
+        <tr><td>Insert at head</td><td>O(n)</td><td>O(1)</td></tr>
+        <tr><td>Insert at tail</td><td>O(1) amortized</td><td>O(1) with tail ptr</td></tr>
+        <tr><td>Insert in middle</td><td>O(n)</td><td>O(1) given node ptr</td></tr>
+        <tr><td>Delete</td><td>O(n)</td><td>O(1) given node ptr</td></tr>
+      </table>
+      <div class="tip-box"><span class="tip-label">🔑 KEY LINKED LIST TECHNIQUES</span>
+        <strong>Fast & Slow Pointers (Floyd's)</strong>: detect cycles, find middle, find kth from end.
+        <strong>Dummy Head Node</strong>: simplify edge cases (empty list, head deletion).
+        <strong>Reverse in place</strong>: three pointers prev/curr/next.
+        <strong>Merge two sorted lists</strong>: classic interview problem using two pointers.
+      </div>
+      <div class="tip-box info"><span class="tip-label">💡 WHEN TO USE LINKED LIST</span>Frequent insertions/deletions at arbitrary positions. Building stacks and queues. Memory fragmented (no large contiguous block available). Implementing deques, LRU cache (hash map + doubly linked list). Avoid when: random access needed, cache performance critical (arrays have better cache locality).</div>
+    `,
+                code: `print("=== LINKED LIST MASTERCLASS ===\\n")
+
+class ListNode:
+    def __init__(self, val=0, nxt=None):
+        self.val  = val
+        self.next = nxt
+    def __repr__(self):
+        return f"Node({self.val})"
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+        self.size = 0
+
+    def push_front(self, val):
+        self.head = ListNode(val, self.head)
+        self.size += 1
+
+    def push_back(self, val):
+        node = ListNode(val)
+        if not self.head:
+            self.head = node
+        else:
+            curr = self.head
+            while curr.next: curr = curr.next
+            curr.next = node
+        self.size += 1
+
+    def to_list(self):
+        result, curr = [], self.head
+        while curr:
+            result.append(curr.val)
+            curr = curr.next
+        return result
+
+    def __repr__(self): return " → ".join(map(str, self.to_list())) + " → None"
+
+
+def make_list(values):
+    ll = LinkedList()
+    for v in reversed(values): ll.push_front(v)
+    return ll.head
+
+def to_list(head):
+    result, curr = [], head
+    while curr: result.append(curr.val); curr = curr.next
+    return result
+
+# ── REVERSE LINKED LIST ──
+def reverse(head):
+    prev, curr = None, head
+    while curr:
+        nxt = curr.next
+        curr.next = prev
+        prev = curr
+        curr = nxt
+    return prev
+
+# ── FIND MIDDLE (fast/slow pointers) ──
+def find_middle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+
+# ── DETECT CYCLE (Floyd's) ──
+def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast: return True
+    return False
+
+# ── MERGE TWO SORTED LISTS ──
+def merge_sorted(l1, l2):
+    dummy = ListNode(0)
+    curr  = dummy
+    while l1 and l2:
+        if l1.val <= l2.val:
+            curr.next = l1; l1 = l1.next
+        else:
+            curr.next = l2; l2 = l2.next
+        curr = curr.next
+    curr.next = l1 or l2
+    return dummy.next
+
+# ── DEMO ──
+head = make_list([1, 2, 3, 4, 5, 6, 7])
+print(f"Original:  {' → '.join(map(str, to_list(head)))} → None")
+
+rev = reverse(make_list([1,2,3,4,5,6,7]))
+print(f"Reversed:  {' → '.join(map(str, to_list(rev)))} → None")
+
+mid = find_middle(make_list([1,2,3,4,5,6,7]))
+print(f"Middle:    Node({mid.val})  (index 3 for 0-indexed)")
+
+# Cycle detection
+cycle_list = make_list([3, 2, 0, -4])
+print(f"Cycle (normal list): {has_cycle(make_list([1,2,3,4]))}")
+# Create a cycle manually
+n1,n2,n3,n4 = ListNode(3),ListNode(2),ListNode(0),ListNode(-4)
+n1.next=n2; n2.next=n3; n3.next=n4; n4.next=n2  # cycle!
+print(f"Cycle (with cycle):  {has_cycle(n1)}")
+
+# Merge sorted
+l1 = make_list([1, 3, 5, 7, 9])
+l2 = make_list([2, 4, 6, 8, 10])
+merged = merge_sorted(l1, l2)
+print(f"\\nMerge sorted:")
+print(f"  L1: [1,3,5,7,9]  L2: [2,4,6,8,10]")
+print(f"  Merged: {to_list(merged)}")
+
+# ── kth from end ──
+def kth_from_end(head, k):
+    fast = slow = head
+    for _ in range(k): fast = fast.next
+    while fast:
+        fast = fast.next
+        slow = slow.next
+    return slow.val
+
+head = make_list([1,2,3,4,5,6,7,8])
+for k in [1, 3, 5]:
+    print(f"  {k}th from end of [1..8]: {kth_from_end(head, k)}")`,
+                zenoHint: "Linked lists are chains of nodes scattered in memory, connected by pointers! Floyd's cycle detection (fast/slow pointers) is beautiful — the fast pointer laps the slow one if there's a cycle, like two runners on a circular track. The dummy head node trick eliminates all the annoying edge cases for head insertion/deletion. And the kth-from-end trick using two pointers with k distance is classic interview gold! ⛓",
+                tips: ["Fast/slow pointers: detect cycle, find middle, find kth from end — all O(n) time, O(1) space!", "Dummy head node eliminates edge cases for head insertion/deletion in linked list problems.", "Arrays have better cache locality than linked lists — prefer arrays unless insertion/deletion at arbitrary positions dominates."]
+            },
+
+            // ══ MODULE III ══════════════════════════════════════════════
+            {
+                id: 8, title: "Stacks & Queues", emoji: "📚", dur: "14 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p><strong>Stacks</strong> and <strong>Queues</strong> are linear data structures with restricted access patterns. Despite their simplicity, they power some of the most important algorithms in CS — function call stacks, BFS, expression evaluation, undo systems.</p>
+      <h3>📚 STACK — LIFO (Last In, First Out)</h3>
+      <ul>
+        <li><strong>Push</strong>: add to top — O(1)</li>
+        <li><strong>Pop</strong>: remove from top — O(1)</li>
+        <li><strong>Peek/Top</strong>: view top without removing — O(1)</li>
+        <li><strong>Use cases</strong>: function call stack, undo/redo, expression parsing, DFS (iterative), backtracking</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 STACK APPLICATIONS</span>
+        <strong>Balanced brackets</strong>: push opens, pop and verify closes.
+        <strong>Monotonic stack</strong>: maintain increasing/decreasing stack to find next greater/smaller element in O(n).
+        <strong>Expression evaluation</strong>: infix → postfix (Shunting-yard algorithm).
+        <strong>Largest rectangle in histogram</strong>: classic monotonic stack problem.
+      </div>
+      <h3>🔄 QUEUE — FIFO (First In, First Out)</h3>
+      <ul>
+        <li><strong>Enqueue</strong>: add to back — O(1)</li>
+        <li><strong>Dequeue</strong>: remove from front — O(1)</li>
+        <li><strong>Use cases</strong>: BFS graph traversal, task scheduling, print queues, rate limiting, sliding window maximum</li>
+      </ul>
+      <h3>🔀 DEQUE (Double-Ended Queue)</h3>
+      <p>Supports O(1) push/pop from BOTH ends. Python's <code>collections.deque</code>. Used for: sliding window maximum (monotonic deque), palindrome checking, work-stealing schedulers:</p>
+      <div class="tip-box info"><span class="tip-label">💡 MONOTONIC DEQUE</span>Maintain a deque where elements are always increasing or decreasing. Used to find the maximum/minimum in a sliding window in O(n) total time. Each element is added and removed at most once — amortized O(1) per element!</div>
+    `,
+                code: `from collections import deque
+
+print("=== STACKS & QUEUES ===\\n")
+
+# ── STACK: Balanced Brackets ──
+def is_balanced(s):
+    """O(n) — check if brackets are balanced."""
+    stack = []
+    pairs = {')':'(', ']':'[', '}':'{'}
+    for ch in s:
+        if ch in '([{':
+            stack.append(ch)
+        elif ch in ')]}':
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+    return len(stack) == 0
+
+print("Balanced Brackets:")
+tests = ["()[]{}", "([{}])", "([)]", "{[}", "(((())))"]
+for t in tests:
+    print(f"  '{t}': {'✅ Balanced' if is_balanced(t) else '❌ Unbalanced'}")
+
+# ── MONOTONIC STACK: Next Greater Element ──
+def next_greater(arr):
+    """O(n) — for each element, find the next greater element."""
+    result = [-1] * len(arr)
+    stack  = []  # stores indices
+    for i, val in enumerate(arr):
+        while stack and arr[stack[-1]] < val:
+            idx = stack.pop()
+            result[idx] = val
+        stack.append(i)
+    return result
+
+arr = [4, 5, 2, 10, 8, 7, 12, 3]
+nge = next_greater(arr)
+print(f"\\nNext Greater Element:")
+print(f"  Input:  {arr}")
+print(f"  Output: {nge}   (-1 = none)")
+
+# ── STACK: Evaluate RPN (Reverse Polish Notation) ──
+def eval_rpn(tokens):
+    """O(n) evaluate postfix expression."""
+    stack = []
+    ops = {
+        '+': lambda a,b: a+b,
+        '-': lambda a,b: a-b,
+        '*': lambda a,b: a*b,
+        '/': lambda a,b: int(a/b),
+    }
+    for t in tokens:
+        if t in ops:
+            b, a = stack.pop(), stack.pop()
+            stack.append(ops[t](a, b))
+        else:
+            stack.append(int(t))
+    return stack[0]
+
+expressions = [
+    (["2","1","+","3","*"], "(2+1)*3 = 9"),
+    (["4","13","5","/","+"], "4 + 13/5 = 6"),
+    (["10","6","9","3","+","-11","*","/","*","17","+","5","+"], "complex"),
+]
+print("\\nRPN Evaluation:")
+for tokens, desc in expressions:
+    print(f"  {desc} → {eval_rpn(tokens)}")
+
+# ── QUEUE: BFS level order ──
+def level_order(root):
+    """BFS using queue — returns list of levels."""
+    if not root: return []
+    from collections import namedtuple
+    Node = namedtuple('Node',['val','left','right'])
+    # Build a simple tree: 1->[2,3]->[4,5,6,7]
+    tree = Node(1,
+            Node(2, Node(4,None,None), Node(5,None,None)),
+            Node(3, Node(6,None,None), Node(7,None,None)))
+    q = deque([tree])
+    levels = []
+    while q:
+        level_size = len(q)
+        level = []
+        for _ in range(level_size):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+        levels.append(level)
+    return levels
+
+print("\\nBFS Level Order Traversal:")
+print("  Tree: 1->[2,3]->[4,5,6,7]")
+for i, level in enumerate(level_order(None)):
+    print(f"  Level {i}: {level}")
+
+# ── DEQUE: Sliding Window Maximum ──
+def sliding_window_max(arr, k):
+    """O(n) monotonic deque — max of each window of size k."""
+    dq = deque()  # stores indices, front = max
+    result = []
+    for i, val in enumerate(arr):
+        # Remove expired indices
+        while dq and dq[0] < i - k + 1: dq.popleft()
+        # Remove smaller values from back
+        while dq and arr[dq[-1]] < val: dq.pop()
+        dq.append(i)
+        if i >= k - 1: result.append(arr[dq[0]])
+    return result
+
+arr = [1,3,-1,-3,5,3,6,7]
+print(f"\\nSliding Window Max (k=3):")
+print(f"  Input:  {arr}")
+print(f"  Output: {sliding_window_max(arr, 3)}")`,
+                zenoHint: "Stacks and queues are deceptively simple but incredibly powerful! The monotonic stack is your O(n) weapon against 'next greater/smaller element' problems — instead of O(n²) brute force, the stack pops elements that are no longer useful. BFS ALWAYS uses a queue — this is non-negotiable. The sliding window maximum with a monotonic deque is one of the most elegant algorithms: O(n) to find the max in every window! 📚",
+                tips: ["Monotonic stack: O(n) for next greater/smaller element. Each element pushed/popped once!", "BFS = queue (FIFO). DFS = stack (LIFO or recursion). Remember this always.", "Python deque: O(1) append/popleft from both ends. Much better than list.pop(0) which is O(n)!"]
+            },
+
+            // ══ MODULE III ══════════════════════════════════════════════
+            {
+                id: 9, title: "Trees & Binary Search Trees", emoji: "🌳", dur: "20 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p>A <strong>tree</strong> is a hierarchical data structure with a root node and children connected by edges. Trees model hierarchical relationships — file systems, organization charts, HTML DOM, abstract syntax trees.</p>
+      <h3>🌳 TREE TERMINOLOGY</h3>
+      <ul>
+        <li><strong>Root</strong>: top node, no parent</li>
+        <li><strong>Leaf</strong>: node with no children</li>
+        <li><strong>Height</strong>: longest path from root to leaf</li>
+        <li><strong>Depth</strong>: distance from root to a node</li>
+        <li><strong>Subtree</strong>: node plus all its descendants</li>
+        <li><strong>Binary Tree</strong>: each node has at most 2 children (left, right)</li>
+      </ul>
+      <h3>🔍 TREE TRAVERSALS</h3>
+      <ul>
+        <li><strong>Inorder (L-Root-R)</strong>: for BST, gives sorted order!</li>
+        <li><strong>Preorder (Root-L-R)</strong>: copy/serialize tree structure</li>
+        <li><strong>Postorder (L-R-Root)</strong>: delete tree, evaluate expression trees</li>
+        <li><strong>Level Order (BFS)</strong>: visit level by level using queue</li>
+      </ul>
+      <h3>🔎 BINARY SEARCH TREE (BST)</h3>
+      <p>A binary tree where for every node: <strong>left subtree values &lt; node &lt; right subtree values</strong>. This property enables O(log n) search, insert, delete for balanced trees:</p>
+      <ul>
+        <li>Search: O(log n) balanced, O(n) degenerate (sorted insertion)</li>
+        <li>Insert: O(log n) average</li>
+        <li>Delete: O(log n) average — three cases: leaf, one child, two children</li>
+        <li>Inorder traversal gives sorted sequence!</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ DEGENERATE BST</span>Insert [1,2,3,4,5] in order → BST becomes a linked list! O(n) operations. Solution: self-balancing BSTs — AVL tree, Red-Black tree (used in Java's TreeMap, C++ std::map). They maintain O(log n) height automatically.</div>
+      <div class="tip-box info"><span class="tip-label">💡 BST vs HASH MAP</span>Hash map: O(1) average search but unordered. BST: O(log n) search but maintains sorted order. Use BST when you need: range queries, ordered iteration, predecessor/successor queries. Python's sorted containers library has SortedList for this!</div>
+    `,
+                code: `from collections import deque
+
+print("=== TREES & BST ===\\n")
+
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val   = val
+        self.left  = left
+        self.right = right
+
+# Build a BST
+class BST:
+    def __init__(self): self.root = None
+
+    def insert(self, val):
+        def _ins(node, val):
+            if not node: return TreeNode(val)
+            if val < node.val: node.left  = _ins(node.left, val)
+            elif val > node.val: node.right = _ins(node.right, val)
+            return node
+        self.root = _ins(self.root, val)
+
+    def search(self, val):
+        node = self.root
+        while node:
+            if val == node.val:   return True
+            elif val < node.val:  node = node.left
+            else:                 node = node.right
+        return False
+
+    def inorder(self):
+        result = []
+        def _in(node):
+            if node:
+                _in(node.left)
+                result.append(node.val)
+                _in(node.right)
+        _in(self.root)
+        return result
+
+    def height(self):
+        def _h(node):
+            if not node: return 0
+            return 1 + max(_h(node.left), _h(node.right))
+        return _h(self.root)
+
+# ── BST Demo ──
+bst = BST()
+values = [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45]
+for v in values: bst.insert(v)
+print(f"BST inserted: {values}")
+print(f"Inorder (sorted): {bst.inorder()}")
+print(f"Height: {bst.height()}")
+print(f"Search 40: {bst.search(40)}, Search 55: {bst.search(55)}")
+
+# ── TREE TRAVERSALS ──
+def make_tree():
+    """      1
+           /   \\
+          2     3
+         / \\   / \\
+        4   5 6   7"""
+    return TreeNode(1,
+        TreeNode(2, TreeNode(4), TreeNode(5)),
+        TreeNode(3, TreeNode(6), TreeNode(7)))
+
+root = make_tree()
+
+def inorder(node, res=[]):
+    res = []
+    def _in(n):
+        if n: _in(n.left); res.append(n.val); _in(n.right)
+    _in(node); return res
+
+def preorder(node):
+    res = []
+    def _pre(n):
+        if n: res.append(n.val); _pre(n.left); _pre(n.right)
+    _pre(node); return res
+
+def postorder(node):
+    res = []
+    def _post(n):
+        if n: _post(n.left); _post(n.right); res.append(n.val)
+    _post(node); return res
+
+def level_order(root):
+    if not root: return []
+    q, result = deque([root]), []
+    while q:
+        node = q.popleft()
+        result.append(node.val)
+        if node.left:  q.append(node.left)
+        if node.right: q.append(node.right)
+    return result
+
+print(f"\\nTree: 1→[2→[4,5], 3→[6,7]]")
+print(f"  Inorder   (L-N-R): {inorder(root)}")
+print(f"  Preorder  (N-L-R): {preorder(root)}")
+print(f"  Postorder (L-R-N): {postorder(root)}")
+print(f"  Level order (BFS): {level_order(root)}")
+
+# ── VALIDATE BST ──
+def is_valid_bst(root, lo=float('-inf'), hi=float('inf')):
+    if not root: return True
+    if root.val <= lo or root.val >= hi: return False
+    return (is_valid_bst(root.left,  lo, root.val) and
+            is_valid_bst(root.right, root.val, hi))
+
+valid_bst = bst.root
+print(f"\\nIs BST valid: {is_valid_bst(valid_bst)}")
+# Corrupt it
+bst.root.left.right.right = TreeNode(999)  # invalid
+print(f"After corruption: {is_valid_bst(valid_bst)}")
+
+# ── LCA (Lowest Common Ancestor) ──
+def lca(root, p, q):
+    if not root or root.val == p or root.val == q: return root
+    left  = lca(root.left,  p, q)
+    right = lca(root.right, p, q)
+    return root if left and right else left or right
+
+bst2 = BST()
+for v in [50,30,70,20,40,60,80]: bst2.insert(v)
+for p,q in [(20,40),(20,80),(60,80)]:
+    ancestor = lca(bst2.root, p, q)
+    print(f"  LCA({p},{q}) = {ancestor.val if ancestor else None}")`,
+                zenoHint: "Trees are the most important data structure after arrays! BST inorder traversal giving sorted order is the key insight — and it's how you can sort n elements using a BST in O(n log n). The validate BST problem teaches the crucial technique: pass a valid range [lo, hi] down the recursion instead of just checking parent-child relationship. LCA (Lowest Common Ancestor) is a fundamental tree problem with applications in network routing and version control! 🌳",
+                tips: ["BST inorder = sorted sequence. This is the BST property in action!", "Validate BST: pass min/max bounds down recursion, not just parent comparison.", "LCA: the split point where p and q go to different subtrees — that's the ancestor!"]
+            },
+
+            // ══ MODULE III ══════════════════════════════════════════════
+            {
+                id: 10, title: "Hash Maps & Sets", emoji: "#️⃣", dur: "14 min", mod: "Module III — Data Structures", modNum: 3,
+                theory: `
+      <p>A <strong>hash map</strong> (dictionary in Python) is the most powerful general-purpose data structure — O(1) average for insert, delete, and lookup. Understanding how it works and when to use it is essential for solving problems efficiently.</p>
+      <h3>#️⃣ HOW HASHING WORKS</h3>
+      <ul>
+        <li><strong>Hash function</strong>: maps any key to an integer index in [0, capacity)</li>
+        <li><strong>Collision</strong>: two keys map to same index. Handled by chaining (linked list per bucket) or open addressing (probe for next empty slot)</li>
+        <li><strong>Load factor</strong>: n/capacity. When > 0.75, rehash to double capacity — O(n) but amortized O(1)</li>
+        <li>Good hash functions: uniform distribution, fast to compute, deterministic</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">⚡ O(1) IS AMORTIZED</span>Hash map operations are O(1) AMORTIZED average, not guaranteed O(1) worst case. Worst case (all keys collide) = O(n). In practice with good hash functions and proper load factor, it's effectively O(1). Python's dict uses randomized hashing to prevent adversarial collisions.</div>
+      <h3>🔑 HASH MAP PATTERNS (Interview Gold!)</h3>
+      <ul>
+        <li><strong>Frequency counter</strong>: count occurrences — anagram check, top k elements</li>
+        <li><strong>Two sum</strong>: hash map for O(n) vs O(n²) brute force</li>
+        <li><strong>Grouping</strong>: group anagrams, group by some key property</li>
+        <li><strong>Seen set</strong>: track visited nodes in graph/matrix traversal</li>
+        <li><strong>Complement lookup</strong>: store what you need, look up as you scan</li>
+      </ul>
+      <h3>🗃️ PYTHON DICT SUPERPOWERS</h3>
+      <ul>
+        <li><code>collections.defaultdict</code> — default value for missing keys</li>
+        <li><code>collections.Counter</code> — frequency map with arithmetic operations</li>
+        <li><code>collections.OrderedDict</code> — maintains insertion order (dicts since 3.7 also do!)</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 LRU CACHE DESIGN</span>LRU (Least Recently Used) cache = hash map + doubly linked list. Hash map for O(1) lookup; linked list to track access order and evict the LRU item. This combination is the design behind CPU caches, browser caches, and CDN caches!</div>
+    `,
+                code: `from collections import defaultdict, Counter, OrderedDict
+
+print("=== HASH MAPS & SETS ===\\n")
+
+# ── TWO SUM — O(n) with hash map ──
+def two_sum(nums, target):
+    seen = {}  # value → index
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in seen:
+            return [seen[complement], i]
+        seen[num] = i
+    return []
+
+nums = [2, 7, 11, 15, 3, 6]
+print(f"Two Sum {nums}, target=9: {two_sum(nums, 9)}")
+print(f"Two Sum {nums}, target=18: {two_sum(nums, 18)}")
+
+# ── GROUP ANAGRAMS — O(n·k log k) ──
+def group_anagrams(words):
+    groups = defaultdict(list)
+    for word in words:
+        key = tuple(sorted(word))  # canonical form
+        groups[key].append(word)
+    return list(groups.values())
+
+words = ["eat","tea","tan","ate","nat","bat","arc","car"]
+print(f"\\nGroup Anagrams:")
+for group in group_anagrams(words):
+    print(f"  {sorted(group)}")
+
+# ── TOP K FREQUENT ELEMENTS ──
+def top_k(nums, k):
+    count = Counter(nums)
+    return count.most_common(k)
+
+nums = [1,1,1,2,2,3,3,3,3,4,4,4,5]
+print(f"\\nTop 3 frequent in {set(nums)}: {top_k(nums, 3)}")
+
+# ── SUBARRAY SUM EQUALS K (prefix sum + hash map) ──
+def subarray_sum_k(nums, k):
+    """O(n) — count subarrays with sum exactly k."""
+    count = 0
+    prefix_sum = 0
+    seen = defaultdict(int)
+    seen[0] = 1  # empty prefix
+    for num in nums:
+        prefix_sum += num
+        count += seen[prefix_sum - k]
+        seen[prefix_sum] += 1
+    return count
+
+arr = [1, 1, 1, 2, -1, 3]
+print(f"\\nSubarrays summing to 3 in {arr}: {subarray_sum_k(arr, 3)}")
+
+# ── LRU CACHE IMPLEMENTATION ──
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap   = capacity
+        self.cache = OrderedDict()
+
+    def get(self, key):
+        if key not in self.cache: return -1
+        self.cache.move_to_end(key)  # mark as recently used
+        return self.cache[key]
+
+    def put(self, key, value):
+        if key in self.cache:
+            self.cache.move_to_end(key)
+        self.cache[key] = value
+        if len(self.cache) > self.cap:
+            self.cache.popitem(last=False)  # evict LRU (front)
+
+lru = LRUCache(3)
+ops = [('put',1,1),('put',2,2),('put',3,3),('get',1,None),
+       ('put',4,4),('get',2,None),('get',3,None),('get',4,None)]
+print("\\nLRU Cache (cap=3):")
+for op in ops:
+    if op[0] == 'put':
+        lru.put(op[1], op[2])
+        print(f"  put({op[1]},{op[2]}) → cache: {dict(lru.cache)}")
+    else:
+        result = lru.get(op[1])
+        print(f"  get({op[1]})   → {result}    cache: {dict(lru.cache)}")
+
+# ── LONGEST CONSECUTIVE SEQUENCE ──
+def longest_consecutive(nums):
+    """O(n) — using hash set."""
+    num_set = set(nums)
+    best = 0
+    for n in num_set:
+        if n - 1 not in num_set:  # start of sequence
+            length = 1
+            while n + length in num_set:
+                length += 1
+            best = max(best, length)
+    return best
+
+arr = [100, 4, 200, 1, 3, 2, 5, 6]
+print(f"\\nLongest consecutive in {arr}: {longest_consecutive(arr)}")`,
+                zenoHint: "Hash maps are the Neon Forge's most versatile tool! The two-sum pattern is the gateway insight: instead of O(n²) brute force checking all pairs, store what you've seen and look up the complement in O(1). This transforms to: group anagrams (key = sorted tuple), subarray sum (key = prefix sum), and dozens more. The LRU cache combines hash map (O(1) lookup) + doubly linked list (O(1) eviction) — this exact design is used in operating systems! #️⃣",
+                tips: ["Two-sum pattern: store seen values, look up complement. Transforms O(n²) to O(n)!", "subarray_sum_k using prefix sums + hash map: elegant O(n) for a hard problem.", "LRU = OrderedDict in Python. move_to_end() tracks recency in O(1)!"]
+            },
+
+            // ══ MODULE IV: GRAPH ALGORITHMS ════════════════════════════
+            {
+                id: 11, title: "Graph Traversal: BFS & DFS", emoji: "🕸", dur: "20 min", mod: "Module IV — Graph Algorithms", modNum: 4,
+                theory: `
+      <p>A <strong>graph</strong> is a collection of <strong>vertices (nodes)</strong> connected by <strong>edges</strong>. Graphs model anything with relationships: social networks, maps, dependencies, the internet itself. BFS and DFS are the fundamental ways to explore them.</p>
+      <h3>🗺️ GRAPH REPRESENTATIONS</h3>
+      <ul>
+        <li><strong>Adjacency List</strong>: dict/array where node → list of neighbors. Space O(V+E). Good for sparse graphs.</li>
+        <li><strong>Adjacency Matrix</strong>: 2D array. Space O(V²). Good for dense graphs, O(1) edge lookup.</li>
+        <li><strong>Edge List</strong>: list of (u,v) pairs. Good for algorithms like Kruskal's MST.</li>
+      </ul>
+      <h3>🔵 BFS (Breadth-First Search)</h3>
+      <p>Explore level by level using a queue. Visits all neighbors before going deeper:</p>
+      <ul>
+        <li>Time: O(V + E). Space: O(V) for queue.</li>
+        <li><strong>Guarantees shortest path</strong> in unweighted graphs!</li>
+        <li>Use for: shortest path, level-order traversal, detecting bipartiteness</li>
+      </ul>
+      <h3>🔴 DFS (Depth-First Search)</h3>
+      <p>Explore as deep as possible before backtracking. Uses stack (or recursion):</p>
+      <ul>
+        <li>Time: O(V + E). Space: O(V) stack space.</li>
+        <li>Use for: cycle detection, topological sort, connected components, maze solving, SCC</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 BFS vs DFS DECISION</span>Need shortest path? → BFS. Need to explore entire connected component? → Either. Detecting cycles? → DFS. Topological sort? → DFS. Finding all possible paths? → DFS. Level-by-level analysis? → BFS. Maze solving (find any path)? → DFS.</div>
+      <div class="tip-box info"><span class="tip-label">💡 VISITED SET</span>Always maintain a visited set to avoid infinite loops in graphs with cycles. Without it, BFS/DFS on a cyclic graph will run forever. For grids (2D matrix), track visited coordinates or mark cells in-place.</div>
+    `,
+                code: `from collections import deque, defaultdict
+
+print("=== GRAPH TRAVERSAL: BFS & DFS ===\\n")
+
+# Build adjacency list
+def build_graph(edges, directed=False):
+    graph = defaultdict(list)
+    for u, v in edges:
+        graph[u].append(v)
+        if not directed:
+            graph[v].append(u)
+    return graph
+
+edges = [(0,1),(0,2),(1,3),(1,4),(2,5),(2,6),(3,7),(4,7)]
+graph = build_graph(edges)
+
+# ── BFS ──
+def bfs(graph, start):
+    visited = {start}
+    queue   = deque([start])
+    order   = []
+    levels  = {start: 0}
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbor in sorted(graph[node]):  # sorted for determinism
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+                levels[neighbor] = levels[node] + 1
+    return order, levels
+
+# ── DFS ──
+def dfs(graph, start, visited=None):
+    if visited is None: visited = set()
+    visited.add(start)
+    order = [start]
+    for neighbor in sorted(graph[start]):
+        if neighbor not in visited:
+            order += dfs(graph, neighbor, visited)
+    return order
+
+bfs_order, levels = bfs(graph, 0)
+dfs_order = dfs(graph, 0)
+print(f"Graph edges: {edges}")
+print(f"BFS from 0: {bfs_order}  (levels: {levels})")
+print(f"DFS from 0: {dfs_order}")
+
+# ── SHORTEST PATH (BFS) ──
+def shortest_path(graph, start, end):
+    if start == end: return [start]
+    visited  = {start}
+    queue    = deque([(start, [start])])
+    while queue:
+        node, path = queue.popleft()
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                new_path = path + [neighbor]
+                if neighbor == end: return new_path
+                visited.add(neighbor)
+                queue.append((neighbor, new_path))
+    return []
+
+print(f"\\nShortest path 0→7: {shortest_path(graph, 0, 7)}")
+print(f"Shortest path 0→6: {shortest_path(graph, 0, 6)}")
+
+# ── NUMBER OF ISLANDS (Grid BFS/DFS) ──
+def num_islands(grid):
+    """Classic LeetCode problem — count connected components."""
+    if not grid: return 0
+    rows, cols = len(grid), len(grid[0])
+    count = 0
+
+    def dfs_grid(r, c):
+        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != '1':
+            return
+        grid[r][c] = '0'  # mark visited in-place
+        dfs_grid(r+1,c); dfs_grid(r-1,c)
+        dfs_grid(r,c+1); dfs_grid(r,c-1)
+
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == '1':
+                count += 1
+                dfs_grid(r, c)
+    return count
+
+grid1 = [
+    ['1','1','0','0','0'],
+    ['1','1','0','0','0'],
+    ['0','0','1','0','0'],
+    ['0','0','0','1','1'],
+]
+print(f"\\nNumber of Islands:")
+print(f"  Grid 1: {num_islands([r[:] for r in grid1])} islands")
+
+# ── DETECT CYCLE (DFS) ──
+def has_cycle_undirected(graph, n):
+    visited = set()
+    def dfs_cycle(node, parent):
+        visited.add(node)
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                if dfs_cycle(neighbor, node): return True
+            elif neighbor != parent:  # back edge!
+                return True
+        return False
+    for node in range(n):
+        if node not in visited:
+            if dfs_cycle(node, -1): return True
+    return False
+
+print(f"\\nCycle detection:")
+print(f"  Graph 0-7 (no cycle): {has_cycle_undirected(graph, 8)}")
+cyclic = build_graph([(0,1),(1,2),(2,0)])  # triangle = cycle!
+print(f"  Triangle 0→1→2→0:    {has_cycle_undirected(cyclic, 3)}")`,
+                zenoHint: "BFS and DFS are the two lenses for exploring any graph! BFS is the shortest-path finder — it expands like ripples on water, level by level, guaranteeing the first path found is the shortest. DFS dives deep like spelunking — perfect for cycle detection (if you revisit a node that's still on your stack, that's a cycle!). The Number of Islands problem is the canonical grid graph problem and appears in nearly every coding interview! 🕸",
+                tips: ["BFS = queue = shortest path (unweighted). DFS = stack/recursion = cycle detection, components.", "Always mark visited BEFORE adding to queue/stack, not after processing — prevents duplicates!", "Grid problems are graph problems: each cell is a node, adjacent cells are edges."]
+            },
+
+            // ══ MODULE IV ══════════════════════════════════════════════
+            {
+                id: 12, title: "Shortest Path: Dijkstra & Bellman-Ford", emoji: "🗺", dur: "20 min", mod: "Module IV — Graph Algorithms", modNum: 4,
+                theory: `
+      <p><strong>Shortest path algorithms</strong> find the minimum-cost path between nodes in a weighted graph. They power GPS navigation, network routing, and game pathfinding. Choosing the right algorithm depends on your graph's properties.</p>
+      <h3>⭐ DIJKSTRA'S ALGORITHM — O((V+E) log V)</h3>
+      <p>Greedily selects the unvisited node with the smallest tentative distance. Works for <strong>non-negative edge weights only</strong>:</p>
+      <ul>
+        <li>Uses a min-heap (priority queue) to always process nearest unvisited node</li>
+        <li>Guarantees shortest path to all nodes from source</li>
+        <li><strong>Can't handle negative edges</strong> — greedy assumption breaks</li>
+        <li>Real-world: GPS shortest route, network packet routing (OSPF)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 DIJKSTRA INTUITION</span>Start at source (distance 0). Repeatedly: pick the node with smallest known distance → update its neighbors → mark as finalized. Once a node is finalized (popped from priority queue), its distance is optimal. This greedy strategy works ONLY because all edges are non-negative.</div>
+      <h3>⚡ BELLMAN-FORD — O(VE)</h3>
+      <p>Relax all edges V-1 times. Slower than Dijkstra but handles <strong>negative edge weights</strong>. Can also detect negative cycles:</p>
+      <ul>
+        <li>Relax = if dist[u] + w(u,v) &lt; dist[v], update dist[v]</li>
+        <li>After V-1 relaxations, all shortest paths are found</li>
+        <li>One more relaxation detects negative cycles</li>
+        <li>Use when: negative edges exist, detecting negative cycles (arbitrage detection in finance!)</li>
+      </ul>
+      <h3>📊 ALGORITHM COMPARISON</h3>
+      <table>
+        <tr><th>Algorithm</th><th>Complexity</th><th>Negative edges</th><th>Negative cycles</th></tr>
+        <tr><td>BFS</td><td>O(V+E)</td><td>No (unweighted only)</td><td>N/A</td></tr>
+        <tr><td>Dijkstra</td><td>O((V+E) log V)</td><td>❌ No</td><td>❌ No</td></tr>
+        <tr><td>Bellman-Ford</td><td>O(VE)</td><td>✅ Yes</td><td>✅ Detects</td></tr>
+        <tr><td>Floyd-Warshall</td><td>O(V³)</td><td>✅ Yes</td><td>✅ Detects</td></tr>
+      </table>
+      <div class="tip-box info"><span class="tip-label">💡 FLOYD-WARSHALL</span>All-pairs shortest path in O(V³). Simple DP: for each intermediate node k, check if going through k improves path from i to j. Use when you need shortest paths between ALL pairs of nodes (not just from one source).</div>
+    `,
+                code: `import heapq
+from collections import defaultdict
+
+print("=== SHORTEST PATH ALGORITHMS ===\\n")
+
+# ── DIJKSTRA'S ALGORITHM ──
+def dijkstra(graph, start, n):
+    """
+    O((V+E) log V) using min-heap.
+    graph: {node: [(neighbor, weight), ...]}
+    Returns dist array from start to all nodes.
+    """
+    dist = [float('inf')] * n
+    dist[start] = 0
+    prev = [-1] * n
+    heap = [(0, start)]  # (distance, node)
+
+    while heap:
+        d, u = heapq.heappop(heap)
+        if d > dist[u]: continue  # stale entry
+        for v, w in graph[u]:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                prev[v] = u
+                heapq.heappush(heap, (dist[v], v))
+    return dist, prev
+
+def reconstruct_path(prev, start, end):
+    path = []
+    node = end
+    while node != -1:
+        path.append(node)
+        node = prev[node]
+    return list(reversed(path)) if path[-1] == start else []
+
+# Build weighted graph (like a city map)
+graph_d = defaultdict(list)
+weighted_edges = [
+    (0,1,4),(0,2,1),(1,3,1),(2,1,2),(2,3,5),(3,4,3),(1,4,8),(2,4,10)
+]
+for u,v,w in weighted_edges:
+    graph_d[u].append((v,w))
+    graph_d[v].append((u,w))
+
+n = 5
+dist, prev = dijkstra(graph_d, 0, n)
+print("Dijkstra from node 0:")
+for node in range(n):
+    path = reconstruct_path(prev, 0, node)
+    print(f"  → node {node}: dist={dist[node]:3}  path={path}")
+
+# ── BELLMAN-FORD ──
+def bellman_ford(edges, start, n):
+    """
+    O(VE) — handles negative edges, detects negative cycles.
+    edges: list of (u, v, weight)
+    """
+    dist = [float('inf')] * n
+    dist[start] = 0
+    prev = [-1] * n
+
+    for i in range(n - 1):      # relax all edges n-1 times
+        for u, v, w in edges:
+            if dist[u] != float('inf') and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                prev[v] = u
+
+    # Detect negative cycle: one more relaxation
+    for u, v, w in edges:
+        if dist[u] != float('inf') and dist[u] + w < dist[v]:
+            return None, None   # Negative cycle!
+    return dist, prev
+
+print("\\nBellman-Ford (with negative edge):")
+neg_edges = [(0,1,4),(0,2,5),(1,3,-3),(2,3,2),(3,4,1)]
+dist_bf, _ = bellman_ford(neg_edges, 0, 5)
+print(f"  Edges: {neg_edges}")
+if dist_bf:
+    for i,d in enumerate(dist_bf):
+        print(f"  node {i}: dist={d}")
+
+# Negative cycle demo
+neg_cycle = [(0,1,1),(1,2,-5),(2,0,1)]  # Total: -3 cycle!
+result, _ = bellman_ford(neg_cycle, 0, 3)
+print(f"\\nNegative cycle detection: {'❌ Negative cycle found!' if result is None else '✅ No cycle'}")
+
+# ── FLOYD-WARSHALL ──
+def floyd_warshall(matrix, n):
+    """O(V³) — all-pairs shortest paths."""
+    dist = [row[:] for row in matrix]
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if dist[i][k] + dist[k][j] < dist[i][j]:
+                    dist[i][j] = dist[i][k] + dist[k][j]
+    return dist
+
+INF = float('inf')
+fw_matrix = [
+    [0,   3,   INF, 7  ],
+    [8,   0,   2,   INF],
+    [5,   INF, 0,   1  ],
+    [2,   INF, INF, 0  ],
+]
+fw_result = floyd_warshall(fw_matrix, 4)
+print("\\nFloyd-Warshall all-pairs shortest paths:")
+print("  From\\To  0    1    2    3")
+for i, row in enumerate(fw_result):
+    vals = "  ".join(f"{v:4}" if v != INF else " INF" for v in row)
+    print(f"  Node {i}: {vals}")`,
+                zenoHint: "Dijkstra is the GPS algorithm of the Neon Forge! Its greedy insight: once a node is popped from the priority queue, its distance is finalized — you've found the shortest path to it. But this breaks with negative edges (a later negative edge could improve a 'finalized' path). Bellman-Ford handles negatives by relaxing ALL edges V-1 times — brute force but correct. Negative cycle detection is how financial arbitrage detection works! 🗺",
+                tips: ["Dijkstra: use min-heap, O((V+E) log V). Non-negative edges ONLY!", "Bellman-Ford: O(VE) but handles negatives. One extra relaxation detects negative cycles.", "Floyd-Warshall: O(V³) all-pairs. k is the intermediate node — 'can I do better going through k?'"]
+            },
+
+            // ══ MODULE V: DYNAMIC PROGRAMMING ══════════════════════════
+            {
+                id: 13, title: "Dynamic Programming Fundamentals", emoji: "💎", dur: "22 min", mod: "Module V — Dynamic Programming", modNum: 5,
+                theory: `
+      <p><strong>Dynamic Programming (DP)</strong> is the most powerful algorithmic technique — it solves complex problems by breaking them into overlapping subproblems and storing results to avoid recomputation. Master DP and you master the hardest problems in CS.</p>
+      <h3>💎 WHEN TO USE DP</h3>
+      <p>A problem is suitable for DP if it has two properties:</p>
+      <ul>
+        <li><strong>Optimal Substructure</strong>: optimal solution to the whole contains optimal solutions to subproblems</li>
+        <li><strong>Overlapping Subproblems</strong>: same subproblems are solved repeatedly (unlike divide-and-conquer)</li>
+      </ul>
+      <h3>📐 TWO APPROACHES</h3>
+      <ul>
+        <li><strong>Top-Down (Memoization)</strong>: recursive + cache. Write recursion naturally, add cache dictionary. Intuitive!</li>
+        <li><strong>Bottom-Up (Tabulation)</strong>: fill DP table iteratively starting from base cases. No recursion overhead. Often space-optimizable.</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🔑 DP PROBLEM RECOGNITION</span>
+        Keywords: "minimum/maximum", "number of ways", "longest", "shortest", "can we reach", "optimal".
+        Patterns: Linear DP (1D array), Grid DP (2D array), Interval DP (range [i,j]), Tree DP, Knapsack variants.
+        Start by defining: what does dp[i] mean? What's the recurrence? What are the base cases?
+      </div>
+      <h3>🎒 THE KNAPSACK PROBLEMS</h3>
+      <ul>
+        <li><strong>0/1 Knapsack</strong>: each item taken or not. dp[i][w] = max value using items 0..i with capacity w</li>
+        <li><strong>Unbounded Knapsack</strong>: items can be taken multiple times (coin change, rod cutting)</li>
+        <li><strong>Fractional Knapsack</strong>: greedy (not DP) — take fractions of items</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 SPACE OPTIMIZATION</span>Many 2D DP tables can be reduced to 1D by observing that dp[i] only depends on dp[i-1]. LCS 2D→1D: iterate and keep only current and previous row. This is the key to fitting DP in tight memory constraints!</div>
+    `,
+                code: `import functools
+
+print("=== DYNAMIC PROGRAMMING ===\\n")
+
+# ── FIBONACCI (DP classic warmup) ──
+def fib_dp(n):
+    if n <= 1: return n
+    dp = [0] * (n+1)
+    dp[1] = 1
+    for i in range(2, n+1):
+        dp[i] = dp[i-1] + dp[i-2]
+    return dp[n]
+
+print("Bottom-up Fibonacci:")
+print(f"  fib(10)={fib_dp(10)}, fib(20)={fib_dp(20)}, fib(30)={fib_dp(30)}")
+
+# ── COIN CHANGE: Minimum coins — O(amount × coins) ──
+def coin_change(coins, amount):
+    """dp[i] = minimum coins to make amount i."""
+    dp = [float('inf')] * (amount + 1)
+    dp[0] = 0
+    for i in range(1, amount + 1):
+        for coin in coins:
+            if coin <= i:
+                dp[i] = min(dp[i], dp[i - coin] + 1)
+    return dp[amount] if dp[amount] != float('inf') else -1
+
+def coin_count_ways(coins, amount):
+    """Number of ways to make amount (unbounded knapsack)."""
+    dp = [0] * (amount + 1)
+    dp[0] = 1
+    for coin in coins:
+        for i in range(coin, amount + 1):
+            dp[i] += dp[i - coin]
+    return dp[amount]
+
+coins = [1, 5, 10, 25]
+print(f"\\nCoin Change (coins={coins}):")
+for amt in [11, 30, 41, 63]:
+    print(f"  {amt:2}¢: min={coin_change(coins,amt)} coins, ways={coin_count_ways(coins,amt):,}")
+
+# ── LONGEST COMMON SUBSEQUENCE (LCS) ——O(mn) ──
+def lcs(s1, s2):
+    m, n = len(s1), len(s2)
+    dp = [[0]*(n+1) for _ in range(m+1)]
+    for i in range(1, m+1):
+        for j in range(1, n+1):
+            if s1[i-1] == s2[j-1]:
+                dp[i][j] = dp[i-1][j-1] + 1
+            else:
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+    # Reconstruct LCS string
+    i, j = m, n
+    result = []
+    while i > 0 and j > 0:
+        if s1[i-1] == s2[j-1]:
+            result.append(s1[i-1]); i -= 1; j -= 1
+        elif dp[i-1][j] > dp[i][j-1]: i -= 1
+        else:                           j -= 1
+    return dp[m][n], ''.join(reversed(result))
+
+pairs = [("ABCBDAB","BDCAB"),("hikari","haiku"),("AGGTAB","GXTXAYB")]
+print("\\nLongest Common Subsequence:")
+for s1, s2 in pairs:
+    length, seq = lcs(s1, s2)
+    print(f"  LCS('{s1}','{s2}') = '{seq}' (len={length})")
+
+# ── 0/1 KNAPSACK ──
+def knapsack_01(weights, values, capacity):
+    """dp[i][w] = max value using items 0..i-1, capacity w."""
+    n  = len(weights)
+    dp = [[0]*(capacity+1) for _ in range(n+1)]
+    for i in range(1, n+1):
+        for w in range(capacity+1):
+            dp[i][w] = dp[i-1][w]  # don't take item i
+            if weights[i-1] <= w:
+                take = dp[i-1][w-weights[i-1]] + values[i-1]
+                dp[i][w] = max(dp[i][w], take)
+    return dp[n][capacity]
+
+weights = [2, 3, 4, 5]
+values  = [3, 4, 5, 6]
+capacity = 8
+print(f"\\n0/1 Knapsack (capacity={capacity}):")
+print(f"  Items: {list(zip(weights,values))} (weight,value)")
+print(f"  Max value: {knapsack_01(weights, values, capacity)}")
+
+# ── LONGEST INCREASING SUBSEQUENCE (LIS) — O(n log n) ──
+import bisect
+def lis(nums):
+    """O(n log n) — patience sorting."""
+    tails = []
+    for num in nums:
+        pos = bisect.bisect_left(tails, num)
+        if pos == len(tails): tails.append(num)
+        else:                  tails[pos] = num
+    return len(tails)
+
+arr = [10, 9, 2, 5, 3, 7, 101, 18, 6, 4]
+print(f"\\nLongest Increasing Subsequence:")
+print(f"  Input: {arr}")
+print(f"  LIS length: {lis(arr)}")`,
+                zenoHint: "Dynamic Programming is the ultimate weapon in the Neon Forge! The key insight: instead of recomputing the same subproblem exponentially many times, store the answer once. The coin change problem perfectly illustrates DP thinking: dp[i] = minimum coins to make amount i, and dp[i] = 1 + min(dp[i-coin] for each coin). LCS is the backbone of git diff and DNA sequence alignment. Knapsack is behind resource allocation everywhere! 💎",
+                tips: ["DP = recursion + cache. Start with the recursive solution, add memoization, then convert to bottom-up!", "Define dp[i] clearly FIRST. What does it mean? Then the recurrence comes naturally.", "LIS in O(n log n) using patience sorting — binary search maintains a 'tails' array!"]
+            },
+
+            // ══ MODULE V ═══════════════════════════════════════════════
+            {
+                id: 14, title: "Greedy Algorithms", emoji: "🏆", dur: "16 min", mod: "Module V — Dynamic Programming", modNum: 5,
+                theory: `
+      <p><strong>Greedy algorithms</strong> make the locally optimal choice at each step, hoping it leads to a globally optimal solution. When greediness works, it's elegant and efficient — but proving correctness requires care.</p>
+      <h3>🏆 WHEN GREEDY WORKS</h3>
+      <p>A problem has the <strong>greedy choice property</strong> if choosing the locally optimal option at each step leads to the globally optimal solution. This must be PROVEN, not assumed:</p>
+      <ul>
+        <li><strong>Activity Selection</strong>: pick activity finishing earliest → maximal non-overlapping set</li>
+        <li><strong>Huffman Coding</strong>: always merge two lowest-frequency nodes → optimal compression</li>
+        <li><strong>Fractional Knapsack</strong>: take item with highest value/weight ratio first</li>
+        <li><strong>Minimum Spanning Tree</strong>: Kruskal's (sort edges, add if no cycle) and Prim's</li>
+        <li><strong>Dijkstra's</strong>: greedy node selection by minimum distance</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-label">⚠️ GREEDY ≠ ALWAYS OPTIMAL</span>0/1 Knapsack: greedy (highest value/weight) does NOT work — items can't be fractionally taken. Coin change with arbitrary denominations: greedy doesn't always give minimum coins (counterexample: coins [1,3,4], amount=6 → greedy gives 4+1+1=3 coins, optimal is 3+3=2 coins). When greedy fails, use DP!</div>
+      <h3>📋 INTERVAL SCHEDULING PROBLEMS</h3>
+      <ul>
+        <li><strong>Maximum non-overlapping intervals</strong>: sort by end time, greedily pick</li>
+        <li><strong>Minimum intervals to remove</strong>: n - max_non_overlapping</li>
+        <li><strong>Meeting rooms II</strong>: minimum rooms = maximum concurrent meetings (sort by start, use min-heap of end times)</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">💡 GREEDY vs DP</span>Try greedy first — if it works, you get O(n log n) instead of O(n²). The exchange argument proves greedy: "suppose optimal doesn't make the greedy choice — swap it for the greedy choice and the solution can only improve or stay the same."</div>
+    `,
+                code: `import heapq
+
+print("=== GREEDY ALGORITHMS ===\\n")
+
+# ── ACTIVITY SELECTION: Maximum non-overlapping intervals ──
+def max_activities(intervals):
+    """Sort by end time, greedily pick non-overlapping intervals."""
+    intervals.sort(key=lambda x: x[1])   # sort by end time
+    selected = [intervals[0]]
+    for start, end in intervals[1:]:
+        if start >= selected[-1][1]:      # no overlap
+            selected.append((start, end))
+    return selected
+
+activities = [(0,6),(1,4),(3,5),(5,9),(3,8),(5,7),(8,11),(8,12),(2,14),(12,16)]
+selected = max_activities(activities)
+print(f"Activity Selection (from {len(activities)} intervals):")
+print(f"  All: {sorted(activities)}")
+print(f"  Max non-overlapping ({len(selected)}): {selected}")
+
+# ── MEETING ROOMS II: Minimum conference rooms ──
+def min_meeting_rooms(meetings):
+    """O(n log n) — minimum rooms = max concurrent meetings."""
+    if not meetings: return 0
+    meetings.sort()
+    rooms = []   # min-heap of end times
+    for start, end in meetings:
+        if rooms and rooms[0] <= start:
+            heapq.heapreplace(rooms, end)  # reuse room
+        else:
+            heapq.heappush(rooms, end)     # new room needed
+    return len(rooms)
+
+meetings = [(0,30),(5,10),(15,20),(20,30),(10,20),(25,35)]
+print(f"\\nMeeting Rooms II:")
+print(f"  Meetings: {sorted(meetings)}")
+print(f"  Min rooms needed: {min_meeting_rooms(meetings)}")
+
+# ── FRACTIONAL KNAPSACK ──
+def fractional_knapsack(items, capacity):
+    """Greedy: pick highest value/weight ratio first."""
+    # Sort by value per unit weight (descending)
+    items = sorted(items, key=lambda x: x[1]/x[0], reverse=True)
+    total_value = 0.0
+    taken = []
+    for weight, value in items:
+        if capacity >= weight:
+            taken.append((weight, value, 1.0))
+            total_value += value
+            capacity -= weight
+        else:
+            fraction = capacity / weight
+            taken.append((weight, value, fraction))
+            total_value += value * fraction
+            break
+    return total_value, taken
+
+items = [(10,60),(20,100),(30,120)]  # (weight, value)
+total, taken = fractional_knapsack(items, 50)
+print(f"\\nFractional Knapsack (capacity=50):")
+print(f"  Items (weight,value): {items}")
+for w, v, frac in taken:
+    print(f"  Take {frac*100:.0f}% of ({w},{v}) → value: {v*frac:.1f}")
+print(f"  Total value: {total:.1f}")
+
+# ── JUMP GAME: Can you reach the end? ──
+def can_jump(nums):
+    """O(n) greedy — track furthest reachable index."""
+    max_reach = 0
+    for i, jump in enumerate(nums):
+        if i > max_reach: return False   # stuck!
+        max_reach = max(max_reach, i + jump)
+    return True
+
+def min_jumps(nums):
+    """O(n) greedy — minimum jumps to reach end."""
+    jumps = current_end = farthest = 0
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == current_end:
+            jumps += 1
+            current_end = farthest
+    return jumps
+
+tests = [[2,3,1,1,4],[3,2,1,0,4],[2,3,0,1,4]]
+print("\\nJump Game:")
+for t in tests:
+    print(f"  {t}: reachable={can_jump(t)}, min jumps={min_jumps(t) if can_jump(t) else 'N/A'}")
+
+# ── GAS STATION (circular greedy) ──
+def can_complete_circuit(gas, cost):
+    """O(n) — find starting station for circular trip."""
+    total = current = start = 0
+    for i in range(len(gas)):
+        net = gas[i] - cost[i]
+        total   += net
+        current += net
+        if current < 0:
+            start   = i + 1  # restart from next
+            current = 0
+    return start if total >= 0 else -1
+
+gas  = [1, 2, 3, 4, 5]
+cost = [3, 4, 5, 1, 2]
+print(f"\\nGas Station: start at index {can_complete_circuit(gas, cost)}")`,
+                zenoHint: "Greedy algorithms are the Neon Forge's fastest spells — when they work, they're beautiful! The key to greedy correctness is the exchange argument: 'if the optimal solution doesn't use the greedy choice, we can swap it in without making things worse.' Activity selection by end time is the canonical example. The meeting rooms problem is real-world scheduling — exactly how Google Calendar decides when rooms conflict! 🏆",
+                tips: ["Sort by end time for maximum non-overlapping intervals. This greedy choice is provably optimal!", "Greedy fails on 0/1 Knapsack but works on Fractional Knapsack — the difference is divisibility.", "When greedy fails, DP saves you. Try greedy first (simpler), verify with small examples, then use DP if needed."]
+            },
+
+            // ══ MODULE V ═══════════════════════════════════════════════
+            {
+                id: 15, title: "Algorithm Mini Project", emoji: "🚀", dur: "30 min", mod: "Module V — Dynamic Programming", modNum: 5,
+                theory: `
+      <p>🎉 YOU ARE NOW AN <strong>ALGORITHM ARCHMAGE</strong>! You've forged through the Neon Forge and mastered the core algorithms and data structures. Now combine everything into a complete system — a <strong>Search Engine Backend</strong> using the algorithms you've learned!</p>
+      <h3>🚀 THE PROJECT: MINI SEARCH ENGINE</h3>
+      <p>Build a search engine backend that demonstrates algorithms in action:</p>
+      <ul>
+        <li><strong>Inverted Index (Hash Map)</strong> — maps words to documents that contain them</li>
+        <li><strong>TF-IDF Ranking (Greedy/Analytics)</strong> — score relevance of documents</li>
+        <li><strong>Autocomplete (Trie / Binary Search)</strong> — suggest completions for partial queries</li>
+        <li><strong>Edit Distance (DP)</strong> — spell correction using Levenshtein distance</li>
+        <li><strong>PageRank (Graph)</strong> — rank pages by link structure (simplified BFS-based)</li>
+        <li><strong>Top-K Results (Heap)</strong> — efficiently retrieve K best results</li>
+      </ul>
+      <div class="tip-box"><span class="tip-label">🏆 WHAT YOU'VE MASTERED</span>Big O analysis, two-pointer & sliding window, recursion & memoization, bubble/selection/insertion sort, merge sort & quick sort, binary search variants, linked lists, stacks & queues, trees & BSTs, hash maps & LRU cache, BFS & DFS, Dijkstra & Bellman-Ford, dynamic programming, and greedy algorithms!</div>
+      <h3>💎 NEXT STEPS</h3>
+      <ul>
+        <li><strong>LeetCode</strong> — solve 300+ problems systematically by pattern</li>
+        <li><strong>Competitive Programming</strong> — Codeforces, CodeChef for advanced problems</li>
+        <li><strong>Advanced DS</strong> — Segment Trees, Fenwick Trees, Tries, Disjoint Sets</li>
+        <li><strong>Advanced Algorithms</strong> — Network Flow, Convex Hull, FFT, String matching (KMP, Z-algorithm)</li>
+        <li><strong>System Design</strong> — apply these algorithms to design real distributed systems</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-label">💡 INTERVIEW READINESS</span>With these 15 lessons mastered, you can tackle 70% of FAANG coding interviews. The remaining 30% is advanced topics + practice. Consistency beats intensity — solve 2 problems/day for 6 months. Track patterns, not problems. You're ready! ⚙️</div>
+    `,
+                code: `import heapq, math
+from collections import defaultdict, Counter
+
+print("=== MINI SEARCH ENGINE — ALL ALGORITHMS ===\\n")
+
+# ════════════════════════════════════
+# DOCUMENT CORPUS
+# ════════════════════════════════════
+DOCS = {
+    "d1": "algorithms and data structures are fundamental to computer science",
+    "d2": "binary search trees enable fast data lookup and insertion",
+    "d3": "dynamic programming solves complex problems using memoization",
+    "d4": "graph algorithms like dijkstra find shortest paths efficiently",
+    "d5": "sorting algorithms including merge sort and quick sort are essential",
+    "d6": "hash maps provide constant time data lookup using hash functions",
+    "d7": "greedy algorithms make locally optimal choices for global solutions",
+    "d8": "recursion and memoization dramatically improve algorithm performance",
+}
+
+# ════════════════════════════════════
+# 1. INVERTED INDEX (Hash Map)
+# ════════════════════════════════════
+def build_inverted_index(docs):
+    index = defaultdict(set)
+    for doc_id, text in docs.items():
+        for word in text.lower().split():
+            word = word.strip(".,!?")
+            index[word].add(doc_id)
+    return index
+
+index = build_inverted_index(DOCS)
+print("1. Inverted Index (sample):")
+for word in ["algorithm", "data", "sorting", "memoization"]:
+    docs = sorted(index.get(word, set()))
+    print(f"   '{word}' → {docs}")
+
+# ════════════════════════════════════
+# 2. TF-IDF RANKING (Hash Map + Math)
+# ════════════════════════════════════
+def tfidf_score(query_words, docs, index):
+    N = len(docs)
+    scores = defaultdict(float)
+    for word in query_words:
+        if word not in index: continue
+        df  = len(index[word])   # document frequency
+        idf = math.log(N / df)   # inverse document frequency
+        for doc_id in index[word]:
+            tf = docs[doc_id].lower().count(word) / len(docs[doc_id].split())
+            scores[doc_id] += tf * idf
+    return scores
+
+print("\\n2. TF-IDF Ranked Search:")
+for query in ["sorting algorithms", "data lookup", "memoization recursion"]:
+    words  = query.split()
+    scores = tfidf_score(words, DOCS, index)
+    ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:3]
+    print(f"   Query: '{query}'")
+    for doc_id, score in ranked:
+        print(f"     {doc_id} (score={score:.4f}): {DOCS[doc_id][:50]}...")
+
+# ════════════════════════════════════
+# 3. TRIE for AUTOCOMPLETE
+# ════════════════════════════════════
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end   = False
+        self.word     = None
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+        node.word   = word
+
+    def autocomplete(self, prefix):
+        node = self.root
+        for ch in prefix:
+            if ch not in node.children: return []
+            node = node.children[ch]
+        results = []
+        def dfs(n):
+            if n.is_end: results.append(n.word)
+            for child in n.children.values(): dfs(child)
+        dfs(node)
+        return sorted(results)
+
+vocabulary = sorted(set(
+    w.strip(".,") for doc in DOCS.values() for w in doc.split()
+))
+trie = Trie()
+for word in vocabulary: trie.insert(word)
+
+print("\\n3. Autocomplete (Trie):")
+for prefix in ["alg", "so", "di", "me", "ha"]:
+    suggestions = trie.autocomplete(prefix)
+    print(f"   '{prefix}...' → {suggestions}")
+
+# ════════════════════════════════════
+# 4. SPELL CORRECTION (Edit Distance DP)
+# ════════════════════════════════════
+def edit_distance(s1, s2):
+    """Levenshtein distance — O(mn) DP."""
+    m, n = len(s1), len(s2)
+    dp = [[0]*(n+1) for _ in range(m+1)]
+    for i in range(m+1): dp[i][0] = i
+    for j in range(n+1): dp[0][j] = j
+    for i in range(1, m+1):
+        for j in range(1, n+1):
+            if s1[i-1] == s2[j-1]:
+                dp[i][j] = dp[i-1][j-1]
+            else:
+                dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])
+    return dp[m][n]
+
+def spell_correct(query, vocab, top_k=3):
+    distances = [(edit_distance(query, w), w) for w in vocab]
+    return heapq.nsmallest(top_k, distances)
+
+print("\\n4. Spell Correction (Edit Distance DP):")
+for typo in ["algorthm", "memoizaton", "hashmap", "sortiing"]:
+    suggestions = spell_correct(typo, vocabulary)
+    print(f"   '{typo}' → {[w for _,w in suggestions]}")
+
+# ════════════════════════════════════
+# 5. TOP-K RESULTS (Min-Heap)
+# ════════════════════════════════════
+def top_k_docs(query, k=3):
+    words  = query.lower().split()
+    scores = tfidf_score(words, DOCS, index)
+    return heapq.nlargest(k, scores.items(), key=lambda x: x[1])
+
+print("\\n5. Final Search Results (Top-K Heap):")
+query = "algorithm data structures"
+results = top_k_docs(query, k=3)
+print(f"   Query: '{query}'")
+for rank, (doc_id, score) in enumerate(results, 1):
+    print(f"   #{rank} [{doc_id}] (score={score:.4f})")
+    print(f"      {DOCS[doc_id]}")
+
+print("\\n🏆 ALGORITHM ARCHMAGE ACHIEVED! ⚙️🔥")
+print("   All 5 components used algorithms from your 15 lessons!")
+print("   Hash maps, DP, Trie (tree+DFS), Greedy, Heaps — ALL COMBINED!")`,
+                zenoHint: "YOU DID IT — ALGORITHM ARCHMAGE OF THE NEON FORGE! 🔥⚙️ This mini search engine weaves every lesson together: inverted index (hash maps), TF-IDF scoring (math + sorting), Trie autocomplete (tree + DFS), spell correction (edit distance DP — the same algorithm used by every spell checker since 1965!), and top-K results (heap). THIS is how Google, Elasticsearch, and every search system works at its core. Go build something legendary! ⚡",
+                tips: ["Edit distance DP is used in spell checkers, DNA sequence alignment, and git diff!", "Trie: O(L) insert and search where L = word length. Perfect for autocomplete features.", "You can now solve 70% of FAANG interview questions. The remaining 30%: practice + advanced topics!"]
+            }
+
+        ];
+
+        // ════════════════════════════════════════════
+        // APP STATE
+        // ════════════════════════════════════════════
+        const TOTAL = LESSONS.length;  // 15
+        const FIRST_FREE = 3;
+        let currentLesson = 1;
+        let monacoEditor = null;
+
+        function init() {
+            const params = new URLSearchParams(window.location.search);
+            const n = parseInt(params.get('lesson') || '1', 10);
+            currentLesson = Math.max(1, Math.min(n, TOTAL));
+
+            const name = sessionStorage.getItem('hikari_name') || '?';
+            document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('nav-xp').textContent = sessionStorage.getItem('hikari_xp') || '0';
+
+            spawnParticles();
+            renderLesson(currentLesson);
+            renderSidebarList();
+            renderStats();
+            showZenoFloat(getZenoGreeting());
+            initMonaco();
+        }
+
+        function spawnParticles() {
+            const c = document.getElementById('hero-particles');
+            const colors = ['#4ecdc4', '#81e6d9', '#a78bfa', '#f5c842'];
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement('div');
+                p.className = 'hero-particle';
+                p.style.cssText =
+                    `left:${Math.random() * 100}%;bottom:-10px;` +
+                    `animation-duration:${4 + Math.random() * 7}s;animation-delay:${Math.random() * 7}s;` +
+                    `opacity:${0.2 + Math.random() * 0.5};` +
+                    `width:${1 + Math.random() * 3}px;height:${1 + Math.random() * 3}px;` +
+                    `background:${colors[Math.floor(Math.random() * colors.length)]};`;
+                c.appendChild(p);
+            }
+        }
+
+        function renderLesson(n) {
+            const L = LESSONS[n - 1];
+            if (!L) return;
+
+            document.title = `Hikari — Algorithms: ${L.title}`;
+            document.getElementById('nav-lesson-name').textContent = L.title;
+            document.getElementById('hero-lesson-num').textContent = `LESSON ${String(n).padStart(2, '0')}`;
+            document.getElementById('hero-title').textContent = L.title;
+            document.getElementById('hero-dur').textContent = L.dur;
+            document.getElementById('hero-mod').textContent = L.mod;
+
+            const done = getDone();
+            const pct = Math.round((done / TOTAL) * 100);
+            document.getElementById('prog-bar').style.width = pct + '%';
+            document.getElementById('prog-pct').textContent = pct + '%';
+
+            document.getElementById('theory-content').innerHTML = L.theory;
+            document.getElementById('zeno-resp').classList.remove('show');
+
+            const tip = L.tips[Math.floor(Math.random() * L.tips.length)];
+            document.getElementById('zeno-sidebar-tip').textContent = tip;
+
+            if (monacoEditor) {
+                monacoEditor.setValue(L.code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+
+            const isCompleted = n <= done;
+            const isLocked = n > FIRST_FREE && n > done + 1;
+            const btnComplete = document.getElementById('btn-complete');
+            const btnNext = document.getElementById('btn-next');
+
+            if (isCompleted) {
+                btnComplete.style.display = 'none';
+                btnNext.style.display = 'flex';
+            } else if (isLocked) {
+                btnComplete.disabled = true;
+                btnComplete.textContent = '🔒 COMPLETE PREV LESSON FIRST';
+                btnNext.style.display = 'none';
+            } else {
+                btnComplete.disabled = false;
+                btnComplete.textContent = '✅ COMPLETE & CONTINUE →';
+                btnComplete.style.display = 'block';
+                btnNext.style.display = 'none';
+            }
+
+            document.getElementById('btn-prev').style.display = n === 1 ? 'none' : 'flex';
+            window.history.replaceState(null, '', `?lesson=${n}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderSidebarList() {
+            const done = getDone();
+            const list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+            let lastMod = 0;
+
+            LESSONS.forEach((L, i) => {
+                const n = i + 1;
+                const isUnlocked = n <= FIRST_FREE || n <= done + 1;
+                const isCompleted = n <= done;
+                const isActive = n === currentLesson;
+
+                if (L.modNum !== lastMod) {
+                    lastMod = L.modNum;
+                    const div = document.createElement('div');
+                    div.className = 'mod-div';
+                    div.textContent = `MOD ${String(L.modNum).padStart(2, '0')}`;
+                    list.appendChild(div);
+                }
+
+                const item = document.createElement('a');
+                item.className = 'll-item' +
+                    (isCompleted ? ' completed' : '') +
+                    (isActive ? ' active' : '') +
+                    (!isUnlocked ? ' locked' : '');
+                item.href = isUnlocked ? `?lesson=${n}` : '#';
+                item.innerHTML = `
+      <div class="ll-num">${String(n).padStart(2, '0')}</div>
+      <div class="ll-info">
+        <div class="ll-name">${L.emoji} ${L.title}</div>
+        <div class="ll-dur">${L.dur}</div>
+      </div>
+      <span class="ll-status">${isCompleted ? '✅' : isActive ? '▶' : isUnlocked ? '○' : '🔒'}</span>`;
+
+                if (isUnlocked) {
+                    item.addEventListener('click', e => {
+                        e.preventDefault();
+                        currentLesson = n;
+                        renderLesson(n);
+                        renderSidebarList();
+                        renderStats();
+                    });
+                }
+                list.appendChild(item);
+            });
+        }
+
+        function renderStats() {
+            const done = getDone();
+            const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            const L = LESSONS[currentLesson - 1];
+            document.getElementById('stat-done').textContent = `${done} / ${TOTAL}`;
+            document.getElementById('stat-xp').textContent = `${xp} XP`;
+            document.getElementById('stat-mod').textContent = L ? L.mod.split('—')[0].trim() : '';
+            document.getElementById('stat-pct').textContent = Math.round((done / TOTAL) * 100) + '%';
+        }
+
+        function completeLesson() {
+            const n = currentLesson;
+            const done = getDone();
+            if (n > done + 1 && n > FIRST_FREE) return;
+            if (n <= done) { goLesson(1); return; }
+
+            const newDone = Math.max(done, n);
+            sessionStorage.setItem('prog_algo', newDone);
+
+            let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+            xp += 50;
+            sessionStorage.setItem('hikari_xp', xp);
+            document.getElementById('nav-xp').textContent = xp;
+
+            showToast('⚡ +50 XP EARNED!');
+            if (n < TOTAL) setTimeout(() => showUnlock(), 800);
+
+            setTimeout(() => {
+                if (n < TOTAL) {
+                    currentLesson = n + 1;
+                    renderLesson(currentLesson);
+                    renderSidebarList();
+                    renderStats();
+                } else {
+                    showToast('🏆 ALGORITHMS COMPLETE! ARCHMAGE UNLOCKED!');
+                    setTimeout(() => { window.location.href = 'courses.html'; }, 2200);
+                }
+            }, 500);
+        }
+
+        function goLesson(dir) {
+            const n = currentLesson + dir;
+            if (n < 1 || n > TOTAL) return;
+            currentLesson = n;
+            renderLesson(n);
+            renderSidebarList();
+            renderStats();
+        }
+
+        function getDone() {
+            return parseInt(sessionStorage.getItem('prog_algo') || '0');
+        }
+
+        // ── MONACO EDITOR ──
+        function initMonaco() {
+            require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+            require(['vs/editor/editor.main'], function () {
+                monacoEditor = monaco.editor.create(document.getElementById('monaco-editor'), {
+                    value: LESSONS[currentLesson - 1].code,
+                    language: 'python',
+                    theme: 'vs-dark',
+                    minimap: { enabled: false },
+                    fontSize: 13,
+                    lineNumbers: 'on',
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    fontFamily: "'Courier New', monospace",
+                    padding: { top: 12, bottom: 12 }
+                });
+            });
+        }
+
+        function runCode() {
+            const output = document.getElementById('output-text');
+            output.className = 'output-text';
+            try {
+                const simOutput = simulatePython(monacoEditor ? monacoEditor.getValue() : '');
+                output.textContent = simOutput;
+            } catch (e) {
+                output.className = 'output-text err';
+                output.textContent = `Error: ${e.message}`;
+            }
+        }
+
+        function simulatePython(code) {
+            const results = [];
+            code.split('\n').forEach(line => {
+                const t = line.trim();
+                if (t.startsWith('#')) return;
+                if (t.startsWith('print(')) {
+                    const inner = t.slice(6, -1);
+                    if (inner.startsWith('"') || inner.startsWith("'")) {
+                        results.push(inner.slice(1, -1));
+                    } else if (/^[0-9]/.test(inner)) {
+                        try { results.push(String(eval(inner))); } catch (e) { }
+                    } else {
+                        results.push('[Run in Python environment for full output]');
+                    }
+                }
+            });
+            return results.length
+                ? results.join('\n')
+                : '✅ Code looks great! (Connect to Python backend for real execution)';
+        }
+
+        function resetCode() {
+            if (monacoEditor) {
+                monacoEditor.setValue(LESSONS[currentLesson - 1].code);
+                document.getElementById('output-text').textContent = '// Click ▶ RUN to execute your code';
+                document.getElementById('output-text').className = 'output-text';
+            }
+        }
+
+        // ── GEMINI / ASK ZENO ──
+        const GEMINI_KEY = "YOUR_GEMINI_API_KEY_HERE";
+
+        async function askZeno() {
+            const resp = document.getElementById('zeno-resp');
+            const body = document.getElementById('zeno-resp-body');
+            resp.classList.add('show');
+            body.innerHTML = '<div class="zeno-typing"><span></span><span></span><span></span></div>';
+
+            const L = LESSONS[currentLesson - 1];
+            const prompt = `You are Zeno, the Archmage of Wisdom and AI tutor for Hikari learning platform. A student is studying "${L.title}" in Algorithms & Data Structures course. Give a helpful, encouraging explanation (3-4 sentences), use simple language, add one neon/forge/circuit RPG metaphor. Context: ${L.zenoHint}`;
+
+            try {
+                let xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+                xp += 5;
+                sessionStorage.setItem('hikari_xp', xp);
+                document.getElementById('nav-xp').textContent = xp;
+
+                if (GEMINI_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+                    await simulateTyping(body, L.zenoHint);
+                    return;
+                }
+
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { maxOutputTokens: 300, temperature: 0.7 }
+                        })
+                    }
+                );
+                const data = await res.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || L.zenoHint;
+                await simulateTyping(body,
+                    text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/`([^`]+)`/g, '<code>$1</code>')
+                        .replace(/\n/g, '<br>')
+                );
+            } catch (e) {
+                await simulateTyping(body, L.zenoHint);
+            }
+        }
+
+        async function simulateTyping(el, text) {
+            el.innerHTML = '';
+            let i = 0;
+            return new Promise(resolve => {
+                const t = setInterval(() => {
+                    if (i >= text.length) { clearInterval(t); resolve(); return; }
+                    el.innerHTML += text[i++];
+                }, 12);
+            });
+        }
+
+        // ── ZENO FLOAT ──
+        function getZenoGreeting() {
+            const name = sessionStorage.getItem('hikari_name') || 'Adventurer';
+            const msgs = [
+                `Welcome to the Neon Forge, ${name}! Every algorithm is a circuit — understand the flow and you control the machine! ⚙️`,
+                `Big O is your compass, ${name}. An O(n²) algorithm on a million items will run for days. Choose wisely! ⚡`,
+                `Read the theory, trace through the code, and summon me when the recursion gets recursive! 🧙`,
+                `From Knuth's 1968 TAOCP to today's LeetCode — you're forging along the same path as the masters! 🔮`
+            ];
+            return msgs[Math.floor(Math.random() * msgs.length)];
+        }
+
+        function showZenoFloat(msg) {
+            const f = document.getElementById('zeno-float');
+            const t = document.getElementById('zeno-float-text');
+            f.style.display = 'flex';
+            t.textContent = '';
+            let i = 0;
+            const iv = setInterval(() => {
+                if (i >= msg.length) { clearInterval(iv); return; }
+                t.textContent += msg[i++];
+            }, 22);
+            setTimeout(() => { f.style.display = 'none'; }, 9000);
+        }
+
+        function dismissFloat() {
+            document.getElementById('zeno-float').style.display = 'none';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('xp-toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function showUnlock() {
+            const b = document.getElementById('unlock-banner');
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hikari — Profile</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #f5c842;
+      --gold-dark: #c9a020;
+      --teal: #4ecdc4;
+      --teal-dark: #3ab5ac;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --red: #e74c3c;
+      --orange: #f39c12;
+      --bg: #0a0e18;
+      --card: #111827;
+      --card2: #161f30;
+      --text: #f0f4f8;
+      --muted: #8b95a9;
+      --border: rgba(255, 255, 255, 0.07);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      height: 62px;
+      background: rgba(8, 12, 22, 0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 32px;
+    }
+
+    .nav-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      margin-left: auto;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-left: 24px;
+    }
+
+    .xp-chip {
+      background: rgba(245, 200, 66, 0.15);
+      border: 1px solid rgba(245, 200, 66, 0.3);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .nav-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      border: 2px solid var(--purple);
+    }
+
+    /* HERO */
+    .profile-hero {
+      padding-top: 62px;
+      background: linear-gradient(180deg, #0d0520 0%, #060b14 60%, var(--bg) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .hero-particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: particleFloat 6s ease-in-out infinite;
+      opacity: 0.3;
+    }
+
+    @keyframes particleFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-20px) scale(1.2);
+      }
+    }
+
+    .hero-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 48px 24px 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .big-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 900;
+      color: #fff;
+      border: 4px solid var(--purple);
+      box-shadow: 0 0 32px rgba(167, 139, 250, 0.4);
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .avatar-level {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      background: var(--gold);
+      color: #111;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--bg);
+    }
+
+    .hero-info {
+      padding-bottom: 8px;
+    }
+
+    .hero-username {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--purple);
+      margin-bottom: 12px;
+    }
+
+    .hero-stats-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hero-stat strong {
+      color: var(--text);
+    }
+
+    .hero-stat .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .xp-hero-wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px 24px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .xp-hero-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .xp-hero-label .cur {
+      color: var(--gold);
+    }
+
+    .xp-hero-label .nxt {
+      color: var(--muted);
+    }
+
+    .xp-hero-bar {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      height: 12px;
+      overflow: hidden;
+    }
+
+    .xp-hero-fill {
+      height: 100%;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--purple), var(--gold));
+      position: relative;
+      overflow: hidden;
+      transition: width 1s ease;
+    }
+
+    .xp-hero-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shine 2s ease infinite;
+    }
+
+    @keyframes shine {
+      0% {
+        left: -100%;
+      }
+
+      100% {
+        left: 100%;
+      }
+    }
+
+    .hero-tabs {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0;
+      margin-top: 24px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+      padding: 0 24px;
+    }
+
+    .htab {
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      background: transparent;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .htab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .htab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* CONTENT */
+    .content {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* PANELS */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* GRID */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media(max-width:700px) {
+
+      .two-col,
+      .three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(78, 205, 196, 0.2);
+    }
+
+    .card-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--teal);
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    /* STAT CARDS */
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-card .val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* RADAR CHART */
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    /* PROGRESS BARS */
+    .prog-item {
+      margin-bottom: 16px;
+    }
+
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .prog-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .prog-pct {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .prog-bar {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1s ease;
+    }
+
+    /* BADGES */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .badge-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      transition: all 0.2s;
+    }
+
+    .badge-item.earned {
+      background: rgba(245, 200, 66, 0.06);
+      border-color: rgba(245, 200, 66, 0.2);
+    }
+
+    .badge-item.earned:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(245, 200, 66, 0.15);
+    }
+
+    .badge-item.locked {
+      opacity: 0.4;
+      filter: grayscale(1);
+    }
+
+    .badge-emoji {
+      font-size: 28px;
+    }
+
+    .badge-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .badge-item.earned .badge-name {
+      color: var(--gold);
+    }
+
+    /* ACTIVITY FEED */
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .activity-text {
+      flex: 1;
+    }
+
+    .activity-text p {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .activity-text span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .activity-xp {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* XP CHART */
+    .xp-chart-wrap {
+      padding: 12px 0;
+      position: relative;
+      height: 140px;
+    }
+
+    /* Scroll reveal */
+    .rev {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .rev.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .d1 {
+      transition-delay: 0.1s;
+    }
+
+    .d2 {
+      transition-delay: 0.2s;
+    }
+
+    .d3 {
+      transition-delay: 0.3s;
+    }
+
+    /* EDIT BTN */
+    .edit-btn {
+      background: transparent;
+      border: 2px solid var(--teal);
+      color: var(--teal);
+      border-radius: 9px;
+      padding: 10px 20px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-left: auto;
+      display: block;
+      width: fit-content;
+      text-decoration: none;
+    }
+
+    .edit-btn:hover {
+      background: rgba(78, 205, 196, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 24px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 60px;
+    }
+
+    footer .logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    footer nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    footer nav a {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    footer nav a:hover {
+      color: var(--text);
+    }
+
+    footer .made {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">☀️ Hikari</a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="courses.html">Courses</a>
+      <a href="Quiz.HTML">Quiz</a>
+      <a href="Tutor.HTML">AI Tutor</a>
+      <a href="leaderboard.html">Leaderboard</a>
+
+    </div>
+    <div class="nav-right">
+      <div class="xp-chip">⚡ <span id="nav-xp">0</span> XP</div>
+      <div class="nav-avatar" id="nav-avatar">?</div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="profile-hero">
+    <div class="hero-particles" id="hero-particles"></div>
+    <div class="hero-inner">
+      <div class="avatar-wrap">
+        <div class="big-avatar" id="big-avatar">S</div>
+        <div class="avatar-level" id="avatar-level">LV 1</div>
+      </div>
+      <div class="hero-info">
+        <div class="hero-username" id="hero-username">ADVENTURER</div>
+        <div class="hero-title" id="hero-title">⚡ Initiate · Rank #8</div>
+        <div class="hero-stats-row">
+          <div class="hero-stat">
+            <div class="dot" style="background:var(--gold)"></div>
+            <span><strong id="stat-xp">0</strong> Total XP</span>
+          </div>
+          <div class="hero-stat">
+            <div class="dot" style="background:var(--orange)"></div>
+            <span><strong id="stat-streak">0</strong> Day Streak</span>
+          </div>
+          <div class="hero-stat">
+            <div class="dot" style="background:var(--teal)"></div>
+            <span><strong id="stat-quests">0</strong> Quests Done</span>
+          </div>
+          <div class="hero-stat">
+            <div class="dot" style="background:var(--purple)"></div>
+            <span>Member since <strong id="stat-joined">2025</strong></span>
+          </div>
+        </div>
+      </div>
+      <a href="settings.html" class="edit-btn" style="margin-bottom:8px;">✏️ Edit Profile</a>
+    </div>
+
+    <div class="xp-hero-wrap">
+      <div class="xp-hero-label">
+        <span class="cur" id="xp-cur-label">0 XP</span>
+        <span class="nxt" id="xp-next-label">Next level: 500 XP</span>
+      </div>
+      <div class="xp-hero-bar">
+        <div class="xp-hero-fill" id="xp-hero-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="hero-tabs">
+      <button class="htab active" onclick="showTab(this,'overview')">Overview</button>
+      <button class="htab" onclick="showTab(this,'badges')">Badges</button>
+      <button class="htab" onclick="showTab(this,'activity')">Activity</button>
+      <button class="htab" onclick="showTab(this,'progress')">Progress</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="three-col rev" style="margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="val" style="color:var(--gold)" id="ov-xp">0</div>
+          <div class="lbl">⚡ TOTAL XP</div>
+        </div>
+        <div class="stat-card">
+          <div class="val" style="color:var(--orange)" id="ov-streak">0</div>
+          <div class="lbl">🔥 DAY STREAK</div>
+        </div>
+        <div class="stat-card">
+          <div class="val" style="color:var(--teal)" id="ov-badges">1</div>
+          <div class="lbl">🏆 BADGES EARNED</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Radar chart -->
+        <div class="card rev d1">
+          <div class="card-title">SKILL MAP</div>
+          <div class="radar-wrap">
+            <canvas id="radar-canvas" width="260" height="240"></canvas>
+          </div>
+        </div>
+
+        <!-- Subject Progress -->
+        <div class="card rev d2">
+          <div class="card-title">SUBJECT PROGRESS</div>
+          <div id="subject-bars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BADGES TAB -->
+    <div class="tab-panel" id="tab-badges">
+      <div class="card rev">
+        <div class="card-title">ALL BADGES</div>
+        <div class="badges-grid" id="badges-grid"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY TAB -->
+    <div class="tab-panel" id="tab-activity">
+      <div class="card rev">
+        <div class="card-title">RECENT ACTIVITY</div>
+        <div id="activity-feed"></div>
+      </div>
+    </div>
+
+    <!-- PROGRESS TAB -->
+    <div class="tab-panel" id="tab-progress">
+      <div class="two-col">
+        <div class="card rev d1">
+          <div class="card-title">XP HISTORY (7 DAYS)</div>
+          <div class="xp-chart-wrap">
+            <canvas id="xp-chart" width="400" height="130"></canvas>
+          </div>
+        </div>
+        <div class="card rev d2">
+          <div class="card-title">LESSONS COMPLETED</div>
+          <div id="lesson-progress-bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="logo">☀️ Hikari</span>
+    <nav>
+      <a href="#">About</a><a href="#">Privacy</a>
+      <a href="#">Terms</a><a href="#">Contact</a>
+    </nav>
+    <span class="made">Made with ❤️ in India</span>
+  </footer>
+
+  <script>
+    // ── DATA ─────────────────────────────────────────────────
+    const LEVELS = ['Initiate', 'Apprentice', 'Scholar', 'Coder', 'Warrior', 'Wanderer', 'Seeker', 'Knight', 'Champion', 'Archmage', 'Legend'];
+    const BADGES = [
+      { name: 'First Step', icon: '🌟', desc: 'Created account', earned: true },
+      { name: 'Warrior', icon: '⚔️', desc: 'Complete 1 quest', earned: false },
+      { name: 'On Fire', icon: '🔥', desc: '3 day streak', earned: false },
+      { name: 'Scholar', icon: '📚', desc: 'Complete 5 lessons', earned: false },
+      { name: 'Pythonist', icon: '🐍', desc: 'Finish Python', earned: false },
+      { name: 'Data Sage', icon: '🗄️', desc: 'Finish DBMS', earned: false },
+      { name: 'Graph Master', icon: '🕸️', desc: 'Finish Graph', earned: false },
+      { name: 'IoT Pioneer', icon: '📡', desc: 'Finish IoT', earned: false },
+      { name: 'Archmage', icon: '🧙', desc: 'Reach level 10', earned: false },
+      { name: 'Legend', icon: '👑', desc: 'Rank #1 globally', earned: false },
+      { name: 'Speed Runner', icon: '⚡', desc: 'Quiz < 10 seconds', earned: false },
+      { name: 'Duelist', icon: '🤝', desc: 'Win first battle', earned: false },
+    ];
+
+    const ACTIVITY = [
+      { icon: '📚', bg: 'rgba(78,205,196,0.1)', text: 'Completed "Variables & Data Types"', sub: 'Python · Module I · 15 min ago', xp: '+50 XP' },
+      { icon: '🎯', bg: 'rgba(245,200,66,0.1)', text: 'Daily Quest completed', sub: '2 hours ago', xp: '+150 XP' },
+      { icon: '⭐', bg: 'rgba(167,139,250,0.1)', text: 'New badge unlocked: First Step', sub: 'Today · Account creation', xp: '🌟' },
+      { icon: '📚', bg: 'rgba(78,205,196,0.1)', text: 'Completed "Introduction to Python"', sub: 'Python · Module I · Yesterday', xp: '+50 XP' },
+      { icon: '🔐', bg: 'rgba(244,114,182,0.1)', text: 'Account created', sub: 'Welcome to Hikari!', xp: '🎉' },
+    ];
+
+    // ── INIT ─────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      const name = sessionStorage.getItem('hikari_name') || 'Adventurer';
+      const xp = parseInt(sessionStorage.getItem('hikari_xp') || '0');
+      const streak = parseInt(sessionStorage.getItem('hikari_streak') || '1');
+      const level = Math.max(1, Math.floor(xp / 500) + 1);
+      const levelTitle = LEVELS[Math.min(level - 1, LEVELS.length - 1)];
+      const xpInLevel = xp % 500;
+      const xpNeeded = 500;
+      const pct = (xpInLevel / xpNeeded) * 100;
+      const initials = name.charAt(0).toUpperCase();
+
+      // Nav
+      document.getElementById('nav-avatar').textContent = initials;
+      document.getElementById('nav-xp').textContent = xp;
+
+      // Hero
+      document.getElementById('big-avatar').textContent = initials;
+      document.getElementById('avatar-level').textContent = 'LV ' + level;
+      document.getElementById('hero-username').textContent = name.toUpperCase();
+      document.getElementById('hero-title').textContent = `⚡ ${levelTitle} · Rank #8`;
+      document.getElementById('stat-xp').textContent = xp.toLocaleString();
+      document.getElementById('stat-streak').textContent = streak;
+      document.getElementById('stat-quests').textContent = Math.floor(xp / 50);
+      document.getElementById('stat-joined').textContent = '2025';
+
+      // XP bar
+      setTimeout(() => {
+        document.getElementById('xp-hero-fill').style.width = pct + '%';
+      }, 400);
+      document.getElementById('xp-cur-label').textContent = xp + ' XP';
+      document.getElementById('xp-next-label').textContent = `Next level: ${level * 500} XP`;
+
+      // Overview stats
+      document.getElementById('ov-xp').textContent = xp.toLocaleString();
+      document.getElementById('ov-streak').textContent = streak;
+
+      // Subject data
+      const progData = {
+        python: { done: parseInt(sessionStorage.getItem('prog_python') || '0'), total: 20, color: 'var(--teal)' },
+        dbms: { done: parseInt(sessionStorage.getItem('prog_dbms') || '0'), total: 18, color: 'var(--orange)' },
+        graph: { done: parseInt(sessionStorage.getItem('prog_graph') || '0'), total: 22, color: 'var(--purple)' },
+        iot: { done: parseInt(sessionStorage.getItem('prog_iot') || '0'), total: 16, color: 'var(--pink)' },
+        aiml: { done: parseInt(sessionStorage.getItem('prog_aiml') || '0'), total: 24, color: 'var(--gold)' },
+        algo: { done: parseInt(sessionStorage.getItem('prog_algo') || '0'), total: 20, color: '#60a5fa' },
+      };
+
+      // Subject bars
+      const subjects = [
+        { label: '🐍 Python', key: 'python', color: 'var(--teal)' },
+        { label: '🗄️ DBMS', key: 'dbms', color: 'var(--orange)' },
+        { label: '🕸️ Graph Theory', key: 'graph', color: 'var(--purple)' },
+        { label: '📡 IoT', key: 'iot', color: 'var(--pink)' },
+        { label: '🤖 AI/ML', key: 'aiml', color: 'var(--gold)' },
+        { label: '⚡ Algorithms', key: 'algo', color: '#60a5fa' },
+      ];
+
+      document.getElementById('subject-bars').innerHTML = subjects.map(s => {
+        const p = progData[s.key];
+        const pct = Math.round((p.done / p.total) * 100);
+        return `
+      <div class="prog-item">
+        <div class="prog-header">
+          <span class="prog-name">${s.label}</span>
+          <span class="prog-pct">${p.done}/${p.total} · ${pct}%</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:${pct}%;background:${s.color};"></div>
+        </div>
+      </div>
+    `;
+      }).join('');
+
+      document.getElementById('lesson-progress-bars').innerHTML = subjects.map(s => {
+        const p = progData[s.key];
+        const pct = Math.round((p.done / p.total) * 100);
+        return `
+      <div class="prog-item">
+        <div class="prog-header">
+          <span class="prog-name" style="font-size:12px;">${s.label}</span>
+          <span class="prog-pct">${pct}%</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:${pct}%;background:${s.color};"></div>
+        </div>
+      </div>
+    `;
+      }).join('');
+
+      // Radar
+      setTimeout(() => drawRadar(progData), 300);
+
+      // Badges
+      const badgesEarned = BADGES.filter(b => b.earned).length;
+      document.getElementById('ov-badges').textContent = badgesEarned;
+      document.getElementById('badges-grid').innerHTML = BADGES.map(b => `
+    <div class="badge-item ${b.earned ? 'earned' : 'locked'}">
+      <div class="badge-emoji">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+    </div>
+  `).join('');
+
+      // Activity
+      document.getElementById('activity-feed').innerHTML = ACTIVITY.map(a => `
+    <div class="activity-item">
+      <div class="activity-icon" style="background:${a.bg}">${a.icon}</div>
+      <div class="activity-text">
+        <p>${a.text}</p>
+        <span>${a.sub}</span>
+      </div>
+      <span class="activity-xp">${a.xp}</span>
+    </div>
+  `).join('');
+
+      // XP chart
+      setTimeout(() => drawXPChart(xp), 300);
+
+      // Scroll reveal
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.rev').forEach(el => obs.observe(el));
+
+      // Particles
+      const pc = document.getElementById('hero-particles');
+      for (let i = 0; i < 14; i++) {
+        const d = document.createElement('div');
+        d.className = 'hero-particle';
+        const size = Math.random() * 6 + 2;
+        d.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;background:${['#f5c842', '#a78bfa', '#4ecdc4', '#f472b6'][Math.floor(Math.random() * 4)]};animation-delay:${Math.random() * 4}s;animation-duration:${5 + Math.random() * 4}s;`;
+        pc.appendChild(d);
+      }
+    });
+
+    // ── TABS ─────────────────────────────────────────────────
+    function showTab(btn, tab) {
+      document.querySelectorAll('.htab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    // ── RADAR CHART ───────────────────────────────────────────
+    function drawRadar(progData) {
+      const canvas = document.getElementById('radar-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = 130, cy = 120, r = 90;
+      const labels = ['Python', 'DBMS', 'Graph', 'IoT', 'AI/ML', 'Algo'];
+      const values = [
+        (progData.python.done / progData.python.total),
+        (progData.dbms.done / progData.dbms.total),
+        (progData.graph.done / progData.graph.total),
+        (progData.iot.done / progData.iot.total),
+        (progData.aiml.done / progData.aiml.total),
+        (progData.algo.done / progData.algo.total),
+      ];
+      const n = labels.length;
+      ctx.clearRect(0, 0, 260, 240);
+
+      // Gridlines
+      for (let g = 1; g <= 4; g++) {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+          const gr = (g / 4) * r;
+          const x = cx + gr * Math.cos(angle);
+          const y = cy + gr * Math.sin(angle);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+        ctx.lineWidth = 1; ctx.stroke();
+      }
+
+      // Axes
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+      }
+
+      // Data polygon
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+        const rv = values[i] * r;
+        const x = cx + rv * Math.cos(angle);
+        const y = cy + rv * Math.sin(angle);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(167,139,250,0.2)'; ctx.fill();
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Dots
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+        const rv = values[i] * r;
+        ctx.beginPath();
+        ctx.arc(cx + rv * Math.cos(angle), cy + rv * Math.sin(angle), 4, 0, 2 * Math.PI);
+        ctx.fillStyle = '#f5c842'; ctx.fill();
+      }
+
+      // Labels
+      ctx.font = 'bold 10px Nunito,sans-serif';
+      ctx.fillStyle = '#8b95a9'; ctx.textAlign = 'center';
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+        const lr = r + 18;
+        ctx.fillText(labels[i], cx + lr * Math.cos(angle), cy + lr * Math.sin(angle) + 4);
+      }
+    }
+
+    // ── XP CHART ─────────────────────────────────────────────
+    function drawXPChart(totalXP) {
+      const canvas = document.getElementById('xp-chart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = 400, h = 130, pad = 20;
+      // Mock 7-day data
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const raw = [20, 70, 50, 120, 60, 100, Math.min(totalXP, 150)];
+      const max = Math.max(...raw, 1);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      for (let i = 0; i <= 4; i++) {
+        const y = pad + (h - pad * 2) * (i / 4);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y);
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+
+      // Line
+      const pts = raw.map((v, i) => {
+        const x = pad + (i / (raw.length - 1)) * (w - pad * 2);
+        const y = pad + (1 - v / max) * (h - pad * 2);
+        return { x, y };
+      });
+
+      // Fill
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, h - pad);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length - 1].x, h - pad);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(167,139,250,0.1)'; ctx.fill();
+
+      // Line stroke
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.strokeStyle = 'var(--purple)'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Dots
+      pts.forEach(p => {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 2 * Math.PI);
+        ctx.fillStyle = '#f5c842'; ctx.fill();
+      });
+
+      // Labels
+      ctx.font = '10px Nunito,sans-serif';
+      ctx.fillStyle = '#8b95a9'; ctx.textAlign = 'center';
+      days.forEach((d, i) => {
+        const x = pad + (i / (days.length - 1)) * (w - pad * 2);
+        ctx.fillText(d, x, h - 4);
+      });
+    }
+  </script>
+</body>
+
+</html>

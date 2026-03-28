@@ -1,168 +1,169 @@
-Here’s a clean, professional **README.md** you can directly copy-paste into your GitHub repo 👇
+# 🎮 Hikari — Adaptive AI Gamified Learning Platform
 
 ---
 
-# 🎓 Adaptive AI Study Assistant (Learns Your Weaknesses)
+## 🚀 Project Overview
 
-## 📌 Project Overview
+**Hikari** is a next-generation **AI-powered gamified learning platform** designed for BCA students.
+It combines **RPG mechanics + Adaptive AI** to make learning **interactive, personalized, and engaging**.
 
-The **Adaptive AI Study Assistant** is an intelligent learning platform designed to help students study more efficiently by focusing on their weak areas.
+Unlike traditional platforms, Hikari integrates:
 
-It analyzes quiz performance, identifies weak topics, and provides **personalized explanations, adaptive questions, and curated video resources** to improve understanding.
+* 🎯 XP & Levels
+* 🔥 Streaks
+* 🏆 Leaderboards
+* 🤖 AI Tutor (Zeno)
 
-This project combines **AI + education** to create a smarter, more personalized learning experience.
+to boost motivation and improve learning outcomes.
 
 ---
 
 ## ✨ Features
 
-* 🧠 **Quiz System**
+### 🎮 Gamification
 
-  * Multiple Choice Questions (MCQs)
-  * Basic conceptual questions
+* XP-based progression system
+* Level unlocks & achievements
+* Daily streak tracking
+* Competitive leaderboards
 
-* 📊 **Weak Topic Detection**
+### 🤖 AI Tutor (Zeno)
 
-  * Identifies topics where the user performs poorly
+* Instant doubt solving
+* Personalized explanations
+* Context-aware responses
 
-* 🤖 **AI-Generated Explanations**
+### 📊 Adaptive Learning
 
-  * Provides explanations for incorrect answers
+* Smart quiz generation
+* Difficulty adjustment
+* Weak topic detection
 
-* 🔁 **Adaptive Learning**
+### 📈 Progress Tracking
 
-  * Generates more questions from weak areas
-
-* 📈 **Progress Dashboard**
-
-  * Tracks accuracy and improvement over time
-
-* 🎥 **Video Recommendations**
-
-  * Suggests learning videos based on weak topics
+* Performance analytics
+* Accuracy monitoring
+* Learning insights
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer    | Technology               |
-| -------- | ------------------------ |
-| Frontend | React                    |
-| Backend  | FastAPI (Python)         |
-| Database | SQLite                   |
-| AI/ML    | OpenAI API / HuggingFace |
+| Layer      | Technology            |
+| ---------- | --------------------- |
+| Frontend   | HTML, CSS, JavaScript |
+| Backend    | Node.js, Express.js   |
+| Database   | Supabase (PostgreSQL) |
+| AI Engine  | Google Gemini API     |
+| Deployment | Vercel + Render       |
 
 ---
 
-## ⚙️ Installation & Setup
+## ⚙️ Installation
 
-### 1️⃣ Clone the Repository
+### 1️⃣ Clone Repository
 
-```bash
-git clone https://github.com/your-username/adaptive-ai-study-assistant.git
-cd adaptive-ai-study-assistant
+```
+git clone https://github.com/your-username/hikari-learning-platform.git
+cd hikari-learning-platform
 ```
 
 ---
 
-### 2️⃣ Backend Setup (FastAPI)
+### 2️⃣ Backend Setup
 
-```bash
+```
 cd backend
-python -m venv venv
+npm install
 ```
 
-Activate virtual environment:
-
-* Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-* Mac/Linux:
-
-```bash
-source venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Run backend server:
-
-```bash
-uvicorn main:app --reload
-```
-
-Backend will run at:
+Create `.env` file:
 
 ```
-http://127.0.0.1:8000
+PORT=5000
+SUPABASE_URL=your_url
+SUPABASE_KEY=your_key
+GEMINI_API_KEY=your_key
+JWT_SECRET=your_secret
+```
+
+Run backend:
+
+```
+npm run dev
 ```
 
 ---
 
-### 3️⃣ Frontend Setup (React)
+### 3️⃣ Frontend Setup
 
-```bash
+```
 cd frontend
 npm install
 npm start
 ```
 
-Frontend will run at:
+---
 
-```
-http://localhost:3000
-```
+## ▶️ Run Project
+
+1. Start backend
+2. Start frontend
+3. Open browser → http://localhost:3000
 
 ---
 
-## ▶️ Running the Project Locally
+## 🔌 API Endpoints
 
-1. Start the **backend server** (FastAPI)
-2. Start the **frontend server** (React)
-3. Open browser and go to:
-
-```
-http://localhost:3000
-```
-
----
-
-## 🔌 API Endpoints (Basic)
-
-| Method | Endpoint           | Description             |
-| ------ | ------------------ | ----------------------- |
-| GET    | `/questions`       | Fetch quiz questions    |
-| POST   | `/submit`          | Submit quiz answers     |
-| GET    | `/analysis`        | Get weak topic analysis |
-| GET    | `/recommendations` | Get video suggestions   |
-| GET    | `/progress`        | Fetch user progress     |
+| Method | Endpoint     | Description    |
+| ------ | ------------ | -------------- |
+| POST   | /auth/signup | Register user  |
+| POST   | /auth/login  | Login          |
+| GET    | /quiz        | Get quiz       |
+| POST   | /submit      | Submit answers |
+| GET    | /progress    | User progress  |
+| GET    | /leaderboard | Rankings       |
+| POST   | /ai/ask      | AI tutor       |
 
 ---
 
-## 🚀 Future Improvements
+## 🧠 How It Works
 
-* 🔐 User authentication (Login/Signup)
-* 📊 Advanced analytics dashboard
-* 🧠 More accurate AI models for personalization
-* 📱 Mobile app version
-* 🌐 Multi-language support
-* 🧩 Gamification (badges, streaks, rewards)
+1. User signs up
+2. Learns concepts
+3. Attempts quizzes
+4. Weak areas detected
+5. AI provides explanations
+6. Adaptive quizzes improve learning
+7. Earn XP & level up
+
+---
+
+## 🚀 Future Scope
+
+* 📱 Mobile App
+* 🧑‍🤝‍🧑 Multiplayer Battles
+* 🌐 Multi-language Support
+* 📊 Advanced Analytics
+* 🎯 AI Personalization
 
 ---
 
 ## 👨‍💻 Contributors
-Shaurya Bhaskar
-Aman Chhimwal
-Akshat Sharma
-Yashasvi Pandey
+
+* Aman Chhimwal
+* Shaurya Bhaskar
+* Akshat Sharma
+* Yashasvi Pandey
 
 ---
 
+## ⭐ Support
 
+If you like this project, give it a ⭐ on GitHub!
+
+---
+
+## 📜 License
+
+This project is for academic purposes only.
